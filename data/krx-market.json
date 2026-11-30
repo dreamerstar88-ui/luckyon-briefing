@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-11-30T03:31:18Z",
+  "fetchedAt": "2026-11-30T11:11:16Z",
   "source": "stock.naver.com internal API (observed via browser probe 2026-09-21)",
   "notes": {
     "flowsScope": "«정규장(09:00~15:30) 마감» 기준으로 고정한다. 워크플로가 15:40 KST 에 먼저 받아 두고 그 뒤 조회는 flows 를 덮어쓰지 않는다. 시간외가 누적된 늦은 조회값은 flowsLate 로만 남으므로 카드에는 flows 를 쓴다.",
@@ -10,26 +10,26 @@
       "name": "코스피",
       "lastClose": 4915.68,
       "open": 5012.87,
-      "high": 5142.94,
+      "high": 5221.17,
       "low": 5012.87,
-      "tradingVolumeThousandShares": 115011,
-      "tradingValueMillionKrw": 9329618,
+      "tradingVolumeThousandShares": 255468,
+      "tradingValueMillionKrw": 25800460,
       "high52w": 9385.59,
       "low52w": 3892.08,
       "breadth": {
-        "up": 652,
-        "flat": 37,
-        "down": 219,
+        "up": 675,
+        "flat": 28,
+        "down": 206,
         "limitUp": 4,
         "limitDown": 0
       },
       "flows": {
         "bizdate": "20261130",
         "unit": "억원",
-        "individual": -12628,
-        "foreign": 11720,
-        "institution": -3960,
-        "capturedAt": "2026-11-30T03:31:18Z",
+        "individual": -27870,
+        "foreign": 29596,
+        "institution": -10237,
+        "capturedAt": "2026-11-30T11:11:16Z",
         "basis": "late"
       },
       "code": "KOSPI"
@@ -38,26 +38,26 @@
       "name": "코스닥",
       "lastClose": 708.99,
       "open": 721.9,
-      "high": 734.71,
+      "high": 736.55,
       "low": 716.02,
-      "tradingVolumeThousandShares": 344845,
-      "tradingValueMillionKrw": 4560610,
+      "tradingVolumeThousandShares": 557119,
+      "tradingValueMillionKrw": 7349902,
       "high52w": 1229.42,
       "low52w": 618.74,
       "breadth": {
-        "up": 1413,
-        "flat": 50,
-        "down": 286,
-        "limitUp": 16,
+        "up": 1417,
+        "flat": 52,
+        "down": 280,
+        "limitUp": 18,
         "limitDown": 0
       },
       "flows": {
         "bizdate": "20261130",
         "unit": "억원",
-        "individual": -453,
-        "foreign": -703,
-        "institution": 1201,
-        "capturedAt": "2026-11-30T03:31:18Z",
+        "individual": -1921,
+        "foreign": -872,
+        "institution": 2881,
+        "capturedAt": "2026-11-30T11:11:16Z",
         "basis": "late"
       },
       "code": "KOSDAQ"
@@ -67,171 +67,215 @@
     {
       "code": "282",
       "name": "전자장비와기기",
-      "changeRate": 8.49,
-      "up": 90,
+      "changeRate": 10.34,
+      "up": 89,
       "flat": 2,
-      "down": 11,
-      "marketCap": 104682982000000,
-      "tradingValue": 919391453000,
+      "down": 12,
+      "marketCap": 106448903000000,
+      "tradingValue": 1812543735000,
       "topByTradingValue": [
         {
           "code": "009150",
           "name": "삼성전기",
-          "value": 550112000000
+          "value": 1106344000000
+        },
+        {
+          "code": "011070",
+          "name": "LG이노텍",
+          "value": 143232000000
         },
         {
           "code": "222800",
           "name": "심텍",
-          "value": 65732993000
-        },
-        {
-          "code": "353200",
-          "name": "대덕전자",
-          "value": 50655000000
+          "value": 111219793000
         }
       ],
       "topByChangeRate": [
         {
-          "code": "364950",
-          "name": "에이아이코리아",
-          "changeRate": 17.78
-        },
-        {
           "code": "027040",
           "name": "서울전자통신",
-          "changeRate": 16.76
+          "changeRate": 21.16
         },
         {
-          "code": "078600",
-          "name": "대주전자재료",
-          "changeRate": 13.57
+          "code": "364950",
+          "name": "에이아이코리아",
+          "changeRate": 16.3
+        },
+        {
+          "code": "009155",
+          "name": "삼성전기우",
+          "changeRate": 15.8
         }
       ]
     },
     {
-      "code": "306",
-      "name": "전기장비",
-      "changeRate": 8.16,
-      "up": 30,
+      "code": "278",
+      "name": "반도체와반도체장비",
+      "changeRate": 9.22,
+      "up": 169,
       "flat": 2,
-      "down": 2,
-      "marketCap": 84044488000000,
-      "tradingValue": 297642833000,
+      "down": 3,
+      "marketCap": 2346842914000000,
+      "tradingValue": 15574345220000,
       "topByTradingValue": [
         {
-          "code": "298040",
-          "name": "효성중공업",
-          "value": 57609000000
+          "code": "000660",
+          "name": "SK하이닉스",
+          "value": 7689708000000
         },
         {
-          "code": "267260",
-          "name": "HD현대일렉트릭",
-          "value": 51133000000
+          "code": "005930",
+          "name": "삼성전자",
+          "value": 4321991000000
         },
         {
-          "code": "010120",
-          "name": "LS ELECTRIC",
-          "value": 42480000000
+          "code": "005935",
+          "name": "삼성전자우",
+          "value": 927854000000
         }
       ],
       "topByChangeRate": [
         {
-          "code": "000500",
-          "name": "가온전선",
-          "changeRate": 16.11
+          "code": "413300",
+          "name": "티엘엔지니어링",
+          "changeRate": 36.81
         },
         {
-          "code": "062040",
-          "name": "산일전기",
-          "changeRate": 9.86
+          "code": "025560",
+          "name": "미래산업",
+          "changeRate": 21.42
         },
         {
-          "code": "298040",
-          "name": "효성중공업",
-          "changeRate": 8.99
+          "code": "440110",
+          "name": "파두",
+          "changeRate": 18.83
         }
       ]
     },
     {
       "code": "330",
       "name": "생명보험",
-      "changeRate": 7.84,
+      "changeRate": 9.2,
       "up": 3,
       "flat": 0,
       "down": 0,
-      "marketCap": 56773837000000,
-      "tradingValue": 66531000000,
+      "marketCap": 57477199000000,
+      "tradingValue": 164028000000,
       "topByTradingValue": [
         {
           "code": "032830",
           "name": "삼성생명",
-          "value": 61230000000
+          "value": 154016000000
         },
         {
           "code": "088350",
           "name": "한화생명",
-          "value": 4305000000
+          "value": 8461000000
         },
         {
           "code": "085620",
           "name": "미래에셋생명",
-          "value": 996000000
+          "value": 1551000000
         }
       ],
       "topByChangeRate": [
         {
           "code": "032830",
           "name": "삼성생명",
-          "changeRate": 8.49
-        },
-        {
-          "code": "085620",
-          "name": "미래에셋생명",
-          "changeRate": 2.48
+          "changeRate": 9.98
         },
         {
           "code": "088350",
           "name": "한화생명",
-          "changeRate": 1.65
+          "changeRate": 2.61
+        },
+        {
+          "code": "085620",
+          "name": "미래에셋생명",
+          "changeRate": 1.35
+        }
+      ]
+    },
+    {
+      "code": "306",
+      "name": "전기장비",
+      "changeRate": 9.03,
+      "up": 31,
+      "flat": 3,
+      "down": 0,
+      "marketCap": 84739083000000,
+      "tradingValue": 630562748000,
+      "topByTradingValue": [
+        {
+          "code": "298040",
+          "name": "효성중공업",
+          "value": 141311000000
+        },
+        {
+          "code": "267260",
+          "name": "HD현대일렉트릭",
+          "value": 126638000000
+        },
+        {
+          "code": "010120",
+          "name": "LS ELECTRIC",
+          "value": 116961000000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "000500",
+          "name": "가온전선",
+          "changeRate": 16.35
+        },
+        {
+          "code": "062040",
+          "name": "산일전기",
+          "changeRate": 11.21
+        },
+        {
+          "code": "229640",
+          "name": "LS에코에너지",
+          "changeRate": 9.38
         }
       ]
     },
     {
       "code": "287",
       "name": "소프트웨어",
-      "changeRate": 7.33,
-      "up": 61,
-      "flat": 3,
-      "down": 7,
-      "marketCap": 7550734000000,
-      "tradingValue": 578570042000,
+      "changeRate": 7.17,
+      "up": 60,
+      "flat": 2,
+      "down": 9,
+      "marketCap": 7523250000000,
+      "tradingValue": 867627428000,
       "topByTradingValue": [
         {
           "code": "263860",
           "name": "지니언스",
-          "value": 178397371000
+          "value": 249236317000
         },
         {
           "code": "356680",
           "name": "엑스게이트",
-          "value": 135270349000
+          "value": 215805815000
         },
         {
           "code": "053800",
           "name": "안랩",
-          "value": 96380923000
+          "value": 159633649000
         }
       ],
       "topByChangeRate": [
         {
-          "code": "158430",
-          "name": "아톤",
-          "changeRate": 27.06
-        },
-        {
           "code": "356680",
           "name": "엑스게이트",
-          "changeRate": 23.2
+          "changeRate": 29.99
+        },
+        {
+          "code": "158430",
+          "name": "아톤",
+          "changeRate": 27.26
         },
         {
           "code": "263860",
@@ -243,295 +287,71 @@
     {
       "code": "321",
       "name": "증권",
-      "changeRate": 6.22,
-      "up": 37,
+      "changeRate": 6.67,
+      "up": 38,
       "flat": 0,
-      "down": 2,
-      "marketCap": 82209081000000,
-      "tradingValue": 241672587000,
+      "down": 1,
+      "marketCap": 82549612000000,
+      "tradingValue": 501564852000,
       "topByTradingValue": [
         {
           "code": "039490",
           "name": "키움증권",
-          "value": 65956000000
+          "value": 113029000000
         },
         {
           "code": "006800",
           "name": "미래에셋증권",
-          "value": 59186000000
+          "value": 104181000000
+        },
+        {
+          "code": "071050",
+          "name": "한국금융지주",
+          "value": 78357000000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "006805",
+          "name": "미래에셋증권우",
+          "changeRate": 11.44
+        },
+        {
+          "code": "071050",
+          "name": "한국금융지주",
+          "changeRate": 10.49
         },
         {
           "code": "016360",
           "name": "삼성증권",
-          "value": 40466000000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "039490",
-          "name": "키움증권",
-          "changeRate": 11.16
-        },
-        {
-          "code": "006805",
-          "name": "미래에셋증권우",
-          "changeRate": 10.14
-        },
-        {
-          "code": "00680K",
-          "name": "미래에셋증권2우B",
-          "changeRate": 9.63
-        }
-      ]
-    },
-    {
-      "code": "332",
-      "name": "문구류",
-      "changeRate": 6.05,
-      "up": 1,
-      "flat": 0,
-      "down": 0,
-      "marketCap": 19539000000,
-      "tradingValue": 880000000,
-      "topByTradingValue": [
-        {
-          "code": "005360",
-          "name": "모나미",
-          "value": 880000000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "005360",
-          "name": "모나미",
-          "changeRate": 6.05
-        }
-      ]
-    },
-    {
-      "code": "278",
-      "name": "반도체와반도체장비",
-      "changeRate": 5.93,
-      "up": 167,
-      "flat": 2,
-      "down": 5,
-      "marketCap": 2277074098000000,
-      "tradingValue": 6453738504000,
-      "topByTradingValue": [
-        {
-          "code": "000660",
-          "name": "SK하이닉스",
-          "value": 2943790000000
-        },
-        {
-          "code": "005930",
-          "name": "삼성전자",
-          "value": 1696225000000
-        },
-        {
-          "code": "005935",
-          "name": "삼성전자우",
-          "value": 374765000000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "413300",
-          "name": "티엘엔지니어링",
-          "changeRate": 59.51
-        },
-        {
-          "code": "025560",
-          "name": "미래산업",
-          "changeRate": 23.65
-        },
-        {
-          "code": "092870",
-          "name": "엑시콘",
-          "changeRate": 19.08
-        }
-      ]
-    },
-    {
-      "code": "292",
-      "name": "핸드셋",
-      "changeRate": 5.69,
-      "up": 51,
-      "flat": 0,
-      "down": 5,
-      "marketCap": 8023515000000,
-      "tradingValue": 209865334000,
-      "topByTradingValue": [
-        {
-          "code": "060720",
-          "name": "KH바텍",
-          "value": 123824776000
-        },
-        {
-          "code": "290550",
-          "name": "디케이티",
-          "value": 24525789000
-        },
-        {
-          "code": "190510",
-          "name": "나무가",
-          "value": 24080579000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "049070",
-          "name": "인탑스",
-          "changeRate": 29.94
-        },
-        {
-          "code": "070300",
-          "name": "퀀텀레일",
-          "changeRate": 29.79
-        },
-        {
-          "code": "060720",
-          "name": "KH바텍",
-          "changeRate": 20.81
-        }
-      ]
-    },
-    {
-      "code": "337",
-      "name": "카드",
-      "changeRate": 5.63,
-      "up": 1,
-      "flat": 0,
-      "down": 0,
-      "marketCap": 5109377000000,
-      "tradingValue": 3844000000,
-      "topByTradingValue": [
-        {
-          "code": "029780",
-          "name": "삼성카드",
-          "value": 3844000000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "029780",
-          "name": "삼성카드",
-          "changeRate": 5.63
-        }
-      ]
-    },
-    {
-      "code": "293",
-      "name": "컴퓨터와주변기기",
-      "changeRate": 5.6,
-      "up": 14,
-      "flat": 0,
-      "down": 4,
-      "marketCap": 1201880000000,
-      "tradingValue": 18629400000,
-      "topByTradingValue": [
-        {
-          "code": "046970",
-          "name": "우리로",
-          "value": 17091433000
-        },
-        {
-          "code": "049480",
-          "name": "오픈베이스",
-          "value": 808951000
-        },
-        {
-          "code": "094940",
-          "name": "푸른로보틱스",
-          "value": 316697000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "046970",
-          "name": "우리로",
-          "changeRate": 17.49
-        },
-        {
-          "code": "065650",
-          "name": "하이퍼코퍼레이션",
-          "changeRate": 7.55
-        },
-        {
-          "code": "094940",
-          "name": "푸른로보틱스",
-          "changeRate": 5.34
-        }
-      ]
-    },
-    {
-      "code": "307",
-      "name": "전자제품",
-      "changeRate": 5.42,
-      "up": 11,
-      "flat": 1,
-      "down": 3,
-      "marketCap": 26442523000000,
-      "tradingValue": 82771703000,
-      "topByTradingValue": [
-        {
-          "code": "066570",
-          "name": "LG전자",
-          "value": 79592000000
-        },
-        {
-          "code": "066575",
-          "name": "LG전자우",
-          "value": 1967000000
-        },
-        {
-          "code": "008700",
-          "name": "아남전자",
-          "value": 465000000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "115160",
-          "name": "휴맥스",
-          "changeRate": 9.49
-        },
-        {
-          "code": "092600",
-          "name": "앤씨앤",
-          "changeRate": 8.47
-        },
-        {
-          "code": "009140",
-          "name": "케이아이이",
-          "changeRate": 6.14
+          "changeRate": 10.44
         }
       ]
     },
     {
       "code": "294",
       "name": "통신장비",
-      "changeRate": 5.19,
-      "up": 47,
-      "flat": 1,
+      "changeRate": 6.64,
+      "up": 48,
+      "flat": 0,
       "down": 4,
-      "marketCap": 13056561000000,
-      "tradingValue": 355819280000,
+      "marketCap": 13225532000000,
+      "tradingValue": 555153304000,
       "topByTradingValue": [
         {
           "code": "0175C0",
           "name": "유캐스트",
-          "value": 163435465000
+          "value": 206632869000
+        },
+        {
+          "code": "069540",
+          "name": "빛과전자",
+          "value": 84864211000
         },
         {
           "code": "218410",
           "name": "RFHIC",
-          "value": 39581758000
-        },
-        {
-          "code": "456010",
-          "name": "아이씨티케이",
-          "value": 32171620000
+          "value": 65027172000
         }
       ],
       "topByChangeRate": [
@@ -548,34 +368,254 @@
         {
           "code": "056360",
           "name": "코위버",
-          "changeRate": 20.04
+          "changeRate": 23.91
+        }
+      ]
+    },
+    {
+      "code": "313",
+      "name": "석유와가스",
+      "changeRate": 6.6,
+      "up": 17,
+      "flat": 0,
+      "down": 1,
+      "marketCap": 75833963000000,
+      "tradingValue": 276845505000,
+      "topByTradingValue": [
+        {
+          "code": "034730",
+          "name": "SK",
+          "value": 139092000000
+        },
+        {
+          "code": "096770",
+          "name": "SK이노베이션",
+          "value": 58946000000
+        },
+        {
+          "code": "078930",
+          "name": "GS",
+          "value": 37423000000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "078930",
+          "name": "GS",
+          "changeRate": 10.86
+        },
+        {
+          "code": "034730",
+          "name": "SK",
+          "changeRate": 9.64
+        },
+        {
+          "code": "03473K",
+          "name": "SK우",
+          "changeRate": 6.41
+        }
+      ]
+    },
+    {
+      "code": "293",
+      "name": "컴퓨터와주변기기",
+      "changeRate": 6.54,
+      "up": 15,
+      "flat": 0,
+      "down": 3,
+      "marketCap": 1212411000000,
+      "tradingValue": 27052884000,
+      "topByTradingValue": [
+        {
+          "code": "046970",
+          "name": "우리로",
+          "value": 24696276000
+        },
+        {
+          "code": "049480",
+          "name": "오픈베이스",
+          "value": 1085468000
+        },
+        {
+          "code": "094940",
+          "name": "푸른로보틱스",
+          "value": 393221000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "046970",
+          "name": "우리로",
+          "changeRate": 18.51
+        },
+        {
+          "code": "065650",
+          "name": "하이퍼코퍼레이션",
+          "changeRate": 9.28
+        },
+        {
+          "code": "094940",
+          "name": "푸른로보틱스",
+          "changeRate": 7.11
+        }
+      ]
+    },
+    {
+      "code": "307",
+      "name": "전자제품",
+      "changeRate": 6.42,
+      "up": 10,
+      "flat": 0,
+      "down": 5,
+      "marketCap": 26691187000000,
+      "tradingValue": 204089575000,
+      "topByTradingValue": [
+        {
+          "code": "066570",
+          "name": "LG전자",
+          "value": 198965000000
+        },
+        {
+          "code": "066575",
+          "name": "LG전자우",
+          "value": 3340000000
+        },
+        {
+          "code": "008700",
+          "name": "아남전자",
+          "value": 692000000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "115160",
+          "name": "휴맥스",
+          "changeRate": 9.62
+        },
+        {
+          "code": "066570",
+          "name": "LG전자",
+          "changeRate": 6.63
+        },
+        {
+          "code": "078890",
+          "name": "가온그룹",
+          "changeRate": 6.46
+        }
+      ]
+    },
+    {
+      "code": "305",
+      "name": "항공사",
+      "changeRate": 6.41,
+      "up": 9,
+      "flat": 0,
+      "down": 0,
+      "marketCap": 33261950000000,
+      "tradingValue": 208895000000,
+      "topByTradingValue": [
+        {
+          "code": "180640",
+          "name": "한진칼",
+          "value": 82198000000
+        },
+        {
+          "code": "003490",
+          "name": "대한항공",
+          "value": 72898000000
+        },
+        {
+          "code": "18064K",
+          "name": "한진칼우",
+          "value": 41778000000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "180640",
+          "name": "한진칼",
+          "changeRate": 8.71
+        },
+        {
+          "code": "091810",
+          "name": "트리니티항공",
+          "changeRate": 8.26
+        },
+        {
+          "code": "272450",
+          "name": "진에어",
+          "changeRate": 7.24
+        }
+      ]
+    },
+    {
+      "code": "292",
+      "name": "핸드셋",
+      "changeRate": 6.3,
+      "up": 52,
+      "flat": 0,
+      "down": 4,
+      "marketCap": 8072233000000,
+      "tradingValue": 281641865000,
+      "topByTradingValue": [
+        {
+          "code": "060720",
+          "name": "KH바텍",
+          "value": 148224546000
+        },
+        {
+          "code": "290550",
+          "name": "디케이티",
+          "value": 37162650000
+        },
+        {
+          "code": "190510",
+          "name": "나무가",
+          "value": 36423463000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "049070",
+          "name": "인탑스",
+          "changeRate": 29.94
+        },
+        {
+          "code": "070300",
+          "name": "퀀텀레일",
+          "changeRate": 29.79
+        },
+        {
+          "code": "060720",
+          "name": "KH바텍",
+          "changeRate": 18.86
         }
       ]
     },
     {
       "code": "299",
       "name": "기계",
-      "changeRate": 5.19,
-      "up": 93,
+      "changeRate": 5.89,
+      "up": 96,
       "flat": 1,
-      "down": 9,
-      "marketCap": 80121059000000,
-      "tradingValue": 665437690000,
+      "down": 6,
+      "marketCap": 80657990000000,
+      "tradingValue": 1106538064000,
       "topByTradingValue": [
         {
           "code": "277810",
           "name": "레인보우로보틱스",
-          "value": 127689733000
-        },
-        {
-          "code": "108490",
-          "name": "로보티즈",
-          "value": 100505251000
+          "value": 230766233000
         },
         {
           "code": "034020",
           "name": "두산에너빌리티",
-          "value": 51630000000
+          "value": 163417000000
+        },
+        {
+          "code": "108490",
+          "name": "로보티즈",
+          "value": 153039697000
         }
       ],
       "topByChangeRate": [
@@ -587,215 +627,195 @@
         {
           "code": "0053F0",
           "name": "티앤이코리아",
-          "changeRate": 17.65
+          "changeRate": 18.8
         },
         {
-          "code": "160190",
-          "name": "하이젠알앤엠",
-          "changeRate": 13.45
-        }
-      ]
-    },
-    {
-      "code": "313",
-      "name": "석유와가스",
-      "changeRate": 4.64,
-      "up": 13,
-      "flat": 2,
-      "down": 3,
-      "marketCap": 74419428000000,
-      "tradingValue": 96052885000,
-      "topByTradingValue": [
-        {
-          "code": "034730",
-          "name": "SK",
-          "value": 53326000000
-        },
-        {
-          "code": "096770",
-          "name": "SK이노베이션",
-          "value": 20019000000
-        },
-        {
-          "code": "078930",
-          "name": "GS",
-          "value": 11177000000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "034730",
-          "name": "SK",
-          "changeRate": 8.81
-        },
-        {
-          "code": "03473K",
-          "name": "SK우",
-          "changeRate": 6.27
-        },
-        {
-          "code": "0001A0",
-          "name": "덕양에너젠",
-          "changeRate": 3.45
-        }
-      ]
-    },
-    {
-      "code": "288",
-      "name": "건강관리기술",
-      "changeRate": 4.29,
-      "up": 13,
-      "flat": 0,
-      "down": 0,
-      "marketCap": 3421171000000,
-      "tradingValue": 39571121000,
-      "topByTradingValue": [
-        {
-          "code": "328130",
-          "name": "루닛",
-          "value": 25862836000
-        },
-        {
-          "code": "394800",
-          "name": "쓰리빌리언",
-          "value": 6422187000
-        },
-        {
-          "code": "458870",
-          "name": "씨어스",
-          "value": 4034835000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "394800",
-          "name": "쓰리빌리언",
-          "changeRate": 7.71
-        },
-        {
-          "code": "458870",
-          "name": "씨어스",
-          "changeRate": 7.5
-        },
-        {
-          "code": "380550",
-          "name": "뉴로핏",
-          "changeRate": 5.75
+          "code": "129920",
+          "name": "대성하이텍",
+          "changeRate": 16.1
         }
       ]
     },
     {
       "code": "276",
       "name": "복합기업",
-      "changeRate": 4.15,
-      "up": 19,
-      "flat": 2,
-      "down": 3,
-      "marketCap": 86208747000000,
-      "tradingValue": 100211737000,
+      "changeRate": 5.39,
+      "up": 23,
+      "flat": 0,
+      "down": 1,
+      "marketCap": 87204422000000,
+      "tradingValue": 309074244000,
       "topByTradingValue": [
-        {
-          "code": "000150",
-          "name": "두산",
-          "value": 39230000000
-        },
         {
           "code": "028260",
           "name": "삼성물산",
-          "value": 30179000000
+          "value": 111942000000
+        },
+        {
+          "code": "000150",
+          "name": "두산",
+          "value": 109343000000
         },
         {
           "code": "003550",
           "name": "LG",
-          "value": 8822000000
+          "value": 37483000000
         }
       ],
       "topByChangeRate": [
         {
           "code": "000150",
           "name": "두산",
-          "changeRate": 8.99
-        },
-        {
-          "code": "004800",
-          "name": "효성",
-          "changeRate": 6.59
+          "changeRate": 12.35
         },
         {
           "code": "000157",
           "name": "두산2우B",
-          "changeRate": 5.55
+          "changeRate": 9.56
+        },
+        {
+          "code": "000155",
+          "name": "두산우",
+          "changeRate": 8.41
         }
       ]
     },
     {
-      "code": "305",
-      "name": "항공사",
-      "changeRate": 4.15,
-      "up": 8,
-      "flat": 1,
+      "code": "332",
+      "name": "문구류",
+      "changeRate": 5.33,
+      "up": 1,
+      "flat": 0,
       "down": 0,
-      "marketCap": 32573190000000,
-      "tradingValue": 111540000000,
+      "marketCap": 19407000000,
+      "tradingValue": 968000000,
       "topByTradingValue": [
         {
-          "code": "180640",
-          "name": "한진칼",
-          "value": 50479000000
-        },
-        {
-          "code": "18064K",
-          "name": "한진칼우",
-          "value": 28199000000
-        },
-        {
-          "code": "003490",
-          "name": "대한항공",
-          "value": 25740000000
+          "code": "005360",
+          "name": "모나미",
+          "value": 968000000
         }
       ],
       "topByChangeRate": [
         {
-          "code": "180640",
-          "name": "한진칼",
-          "changeRate": 5.25
+          "code": "005360",
+          "name": "모나미",
+          "changeRate": 5.33
+        }
+      ]
+    },
+    {
+      "code": "295",
+      "name": "에너지장비및서비스",
+      "changeRate": 4.8,
+      "up": 30,
+      "flat": 2,
+      "down": 3,
+      "marketCap": 15541649000000,
+      "tradingValue": 164016720000,
+      "topByTradingValue": [
+        {
+          "code": "009830",
+          "name": "한화솔루션",
+          "value": 54297000000
         },
         {
-          "code": "272450",
-          "name": "진에어",
-          "changeRate": 4.42
+          "code": "282720",
+          "name": "금양그린파워",
+          "value": 37870248000
         },
         {
-          "code": "020560",
-          "name": "아시아나항공",
-          "changeRate": 3.35
+          "code": "336260",
+          "name": "두산퓨얼셀",
+          "value": 17492000000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "060900",
+          "name": "에이전트AI",
+          "changeRate": 29.98
+        },
+        {
+          "code": "336260",
+          "name": "두산퓨얼셀",
+          "changeRate": 8.53
+        },
+        {
+          "code": "046120",
+          "name": "오르비텍",
+          "changeRate": 7.76
+        }
+      ]
+    },
+    {
+      "code": "279",
+      "name": "건설",
+      "changeRate": 4.5,
+      "up": 57,
+      "flat": 1,
+      "down": 12,
+      "marketCap": 40727138000000,
+      "tradingValue": 296453202000,
+      "topByTradingValue": [
+        {
+          "code": "028050",
+          "name": "삼성E&A",
+          "value": 84139000000
+        },
+        {
+          "code": "006360",
+          "name": "GS건설",
+          "value": 50274000000
+        },
+        {
+          "code": "000720",
+          "name": "현대건설",
+          "value": 49878000000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "056730",
+          "name": "CNT85",
+          "changeRate": 22.87
+        },
+        {
+          "code": "007680",
+          "name": "대원",
+          "changeRate": 17.42
+        },
+        {
+          "code": "317400",
+          "name": "자이에스앤디",
+          "changeRate": 17.03
         }
       ]
     },
     {
       "code": "269",
       "name": "디스플레이장비및부품",
-      "changeRate": 3.57,
-      "up": 59,
-      "flat": 3,
-      "down": 7,
-      "marketCap": 7127418000000,
-      "tradingValue": 30274923000,
+      "changeRate": 4.44,
+      "up": 57,
+      "flat": 4,
+      "down": 8,
+      "marketCap": 7186276000000,
+      "tradingValue": 66029941000,
       "topByTradingValue": [
-        {
-          "code": "171090",
-          "name": "선익시스템",
-          "value": 6277340000
-        },
         {
           "code": "141000",
           "name": "비아트론",
-          "value": 2779673000
+          "value": 18165089000
+        },
+        {
+          "code": "171090",
+          "name": "선익시스템",
+          "value": 9653391000
         },
         {
           "code": "001210",
           "name": "금호전기",
-          "value": 2560000000
+          "value": 3939000000
         }
       ],
       "topByChangeRate": [
@@ -817,73 +837,185 @@
       ]
     },
     {
-      "code": "273",
-      "name": "자동차",
-      "changeRate": 3.49,
-      "up": 10,
+      "code": "288",
+      "name": "건강관리기술",
+      "changeRate": 4.36,
+      "up": 12,
       "flat": 0,
       "down": 1,
-      "marketCap": 105091420000000,
-      "tradingValue": 121471191000,
+      "marketCap": 3422808000000,
+      "tradingValue": 55691824000,
       "topByTradingValue": [
         {
-          "code": "005380",
-          "name": "현대차",
-          "value": 66128000000
+          "code": "328130",
+          "name": "루닛",
+          "value": 35333267000
         },
         {
-          "code": "000270",
-          "name": "기아",
-          "value": 37059000000
+          "code": "394800",
+          "name": "쓰리빌리언",
+          "value": 9180792000
         },
         {
-          "code": "005387",
-          "name": "현대차2우B",
-          "value": 9919000000
+          "code": "458870",
+          "name": "씨어스",
+          "value": 5943157000
         }
       ],
       "topByChangeRate": [
         {
-          "code": "005380",
-          "name": "현대차",
-          "changeRate": 3.9
+          "code": "394800",
+          "name": "쓰리빌리언",
+          "changeRate": 8.91
         },
         {
-          "code": "000270",
-          "name": "기아",
-          "changeRate": 3.38
+          "code": "458870",
+          "name": "씨어스",
+          "changeRate": 7.03
         },
         {
-          "code": "005385",
-          "name": "현대차우",
-          "changeRate": 2.25
+          "code": "380550",
+          "name": "뉴로핏",
+          "changeRate": 5.92
+        }
+      ]
+    },
+    {
+      "code": "337",
+      "name": "카드",
+      "changeRate": 4.19,
+      "up": 1,
+      "flat": 0,
+      "down": 0,
+      "marketCap": 5039861000000,
+      "tradingValue": 7492000000,
+      "topByTradingValue": [
+        {
+          "code": "029780",
+          "name": "삼성카드",
+          "value": 7492000000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "029780",
+          "name": "삼성카드",
+          "changeRate": 4.19
+        }
+      ]
+    },
+    {
+      "code": "308",
+      "name": "인터넷과카탈로그소매",
+      "changeRate": 4.18,
+      "up": 6,
+      "flat": 0,
+      "down": 0,
+      "marketCap": 2665718000000,
+      "tradingValue": 24903403000,
+      "topByTradingValue": [
+        {
+          "code": "257720",
+          "name": "실리콘투",
+          "value": 23294295000
+        },
+        {
+          "code": "362320",
+          "name": "청담글로벌",
+          "value": 946403000
+        },
+        {
+          "code": "035080",
+          "name": "그래디언트",
+          "value": 427438000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "362320",
+          "name": "청담글로벌",
+          "changeRate": 8.38
+        },
+        {
+          "code": "257720",
+          "name": "실리콘투",
+          "changeRate": 4.3
+        },
+        {
+          "code": "035080",
+          "name": "그래디언트",
+          "changeRate": 3.34
+        }
+      ]
+    },
+    {
+      "code": "262",
+      "name": "생명과학도구및서비스",
+      "changeRate": 4.01,
+      "up": 27,
+      "flat": 3,
+      "down": 9,
+      "marketCap": 7812939000000,
+      "tradingValue": 90360807000,
+      "topByTradingValue": [
+        {
+          "code": "226950",
+          "name": "올릭스",
+          "value": 33814413000
+        },
+        {
+          "code": "340450",
+          "name": "지씨지놈",
+          "value": 23279464000
+        },
+        {
+          "code": "096530",
+          "name": "씨젠",
+          "value": 9836072000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "354200",
+          "name": "엔젠바이오",
+          "changeRate": 20.27
+        },
+        {
+          "code": "340450",
+          "name": "지씨지놈",
+          "changeRate": 11.79
+        },
+        {
+          "code": "199730",
+          "name": "바이오인프라",
+          "changeRate": 8.23
         }
       ]
     },
     {
       "code": "270",
       "name": "자동차부품",
-      "changeRate": 3.31,
-      "up": 114,
-      "flat": 4,
-      "down": 27,
-      "marketCap": 70010399000000,
-      "tradingValue": 297420011000,
+      "changeRate": 3.99,
+      "up": 123,
+      "flat": 3,
+      "down": 19,
+      "marketCap": 70486668000000,
+      "tradingValue": 555080972000,
       "topByTradingValue": [
         {
           "code": "437730",
           "name": "삼현",
-          "value": 130632316000
+          "value": 179705994000
         },
         {
           "code": "012330",
           "name": "현대모비스",
-          "value": 31744000000
+          "value": 144317000000
         },
         {
-          "code": "012860",
-          "name": "모베이스전자",
-          "value": 26645095000
+          "code": "161390",
+          "name": "한국타이어앤테크놀로지",
+          "value": 34990000000
         }
       ],
       "topByChangeRate": [
@@ -895,259 +1027,215 @@
         {
           "code": "437730",
           "name": "삼현",
-          "changeRate": 17.85
+          "changeRate": 14.71
         },
         {
-          "code": "448900",
-          "name": "한국피아이엠",
-          "changeRate": 13.26
+          "code": "128540",
+          "name": "에코캡",
+          "changeRate": 13.2
         }
       ]
     },
     {
-      "code": "295",
-      "name": "에너지장비및서비스",
-      "changeRate": 3.28,
-      "up": 30,
-      "flat": 2,
-      "down": 3,
-      "marketCap": 15317775000000,
-      "tradingValue": 86858253000,
+      "code": "273",
+      "name": "자동차",
+      "changeRate": 3.84,
+      "up": 11,
+      "flat": 0,
+      "down": 0,
+      "marketCap": 105452830000000,
+      "tradingValue": 430697883000,
       "topByTradingValue": [
         {
-          "code": "009830",
-          "name": "한화솔루션",
-          "value": 29239000000
+          "code": "005380",
+          "name": "현대차",
+          "value": 199213000000
         },
         {
-          "code": "282720",
-          "name": "금양그린파워",
-          "value": 19702905000
+          "code": "000270",
+          "name": "기아",
+          "value": 172027000000
         },
         {
-          "code": "112610",
-          "name": "씨에스윈드",
-          "value": 7458000000
+          "code": "005387",
+          "name": "현대차2우B",
+          "value": 33119000000
         }
       ],
       "topByChangeRate": [
         {
-          "code": "060900",
-          "name": "에이전트AI",
-          "changeRate": 29.98
+          "code": "005380",
+          "name": "현대차",
+          "changeRate": 4.46
         },
         {
-          "code": "046120",
-          "name": "오르비텍",
-          "changeRate": 8.97
+          "code": "000040",
+          "name": "다이나맥",
+          "changeRate": 3.5
         },
         {
-          "code": "018000",
-          "name": "유니슨",
-          "changeRate": 8.15
+          "code": "000270",
+          "name": "기아",
+          "changeRate": 3.38
         }
       ]
     },
     {
-      "code": "279",
-      "name": "건설",
-      "changeRate": 3,
-      "up": 52,
-      "flat": 3,
-      "down": 15,
-      "marketCap": 40152005000000,
-      "tradingValue": 125077072000,
+      "code": "267",
+      "name": "IT서비스",
+      "changeRate": 3.43,
+      "up": 99,
+      "flat": 5,
+      "down": 14,
+      "marketCap": 56533941000000,
+      "tradingValue": 401049844000,
       "topByTradingValue": [
         {
-          "code": "028050",
-          "name": "삼성E&A",
-          "value": 39826000000
+          "code": "018260",
+          "name": "삼성에스디에스",
+          "value": 81088000000
         },
         {
-          "code": "047040",
-          "name": "대우건설",
-          "value": 20562000000
+          "code": "0035S0",
+          "name": "빅웨이브로보틱스",
+          "value": 66269468000
         },
         {
-          "code": "006360",
-          "name": "GS건설",
-          "value": 14701000000
+          "code": "064400",
+          "name": "LG씨엔에스",
+          "value": 45432000000
         }
       ],
       "topByChangeRate": [
         {
-          "code": "056730",
-          "name": "CNT85",
-          "changeRate": 20.79
+          "code": "115500",
+          "name": "케이씨에스",
+          "changeRate": 18.72
         },
         {
-          "code": "224810",
-          "name": "엄지하우스",
-          "changeRate": 10.43
+          "code": "232830",
+          "name": "아이티센피엔에스",
+          "changeRate": 16.98
         },
         {
-          "code": "317400",
-          "name": "자이에스앤디",
-          "changeRate": 7.89
+          "code": "488280",
+          "name": "에스투더블유",
+          "changeRate": 14.89
         }
       ]
     },
     {
-      "code": "315",
-      "name": "손해보험",
-      "changeRate": 2.85,
-      "up": 10,
-      "flat": 1,
-      "down": 1,
-      "marketCap": 46423865000000,
-      "tradingValue": 58037565000,
+      "code": "314",
+      "name": "출판",
+      "changeRate": 3.42,
+      "up": 7,
+      "flat": 0,
+      "down": 0,
+      "marketCap": 462669000000,
+      "tradingValue": 544635000,
       "topByTradingValue": [
         {
-          "code": "000810",
-          "name": "삼성화재",
-          "value": 32085000000
+          "code": "016880",
+          "name": "웅진",
+          "value": 195000000
         },
         {
-          "code": "005830",
-          "name": "DB손해보험",
-          "value": 10933000000
+          "code": "418470",
+          "name": "KT밀리의서재",
+          "value": 109799000
         },
         {
-          "code": "001450",
-          "name": "현대해상",
-          "value": 8366000000
+          "code": "068290",
+          "name": "삼성출판사",
+          "value": 73000000
         }
       ],
       "topByChangeRate": [
         {
-          "code": "000810",
-          "name": "삼성화재",
-          "changeRate": 4.58
+          "code": "016880",
+          "name": "웅진",
+          "changeRate": 6.92
         },
         {
-          "code": "000400",
-          "name": "롯데손해보험",
-          "changeRate": 1.97
+          "code": "418470",
+          "name": "KT밀리의서재",
+          "changeRate": 3.77
         },
         {
-          "code": "244920",
-          "name": "에이플러스에셋",
-          "changeRate": 1.85
-        }
-      ]
-    },
-    {
-      "code": "284",
-      "name": "우주항공과국방",
-      "changeRate": 2.75,
-      "up": 33,
-      "flat": 1,
-      "down": 3,
-      "marketCap": 80618186000000,
-      "tradingValue": 217166884000,
-      "topByTradingValue": [
-        {
-          "code": "012450",
-          "name": "한화에어로스페이스",
-          "value": 34045000000
-        },
-        {
-          "code": "347700",
-          "name": "스피어",
-          "value": 31039142000
-        },
-        {
-          "code": "079550",
-          "name": "LIG디펜스앤에어로스페이스",
-          "value": 26952000000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "462350",
-          "name": "이노스페이스",
-          "changeRate": 11.85
-        },
-        {
-          "code": "474610",
-          "name": "RF시스템즈",
-          "changeRate": 9.46
-        },
-        {
-          "code": "005870",
-          "name": "휴니드",
-          "changeRate": 9.18
+          "code": "263720",
+          "name": "디앤씨미디어",
+          "changeRate": 2.9
         }
       ]
     },
     {
       "code": "326",
       "name": "항공화물운송과물류",
-      "changeRate": 2.68,
-      "up": 10,
-      "flat": 1,
+      "changeRate": 3.39,
+      "up": 11,
+      "flat": 0,
       "down": 2,
-      "marketCap": 18401105000000,
-      "tradingValue": 18030159000,
+      "marketCap": 18527552000000,
+      "tradingValue": 54681463000,
       "topByTradingValue": [
         {
           "code": "086280",
           "name": "현대글로비스",
-          "value": 12112000000
+          "value": 44400000000
         },
         {
           "code": "002320",
           "name": "한진",
-          "value": 3572000000
+          "value": 4979000000
         },
         {
           "code": "000120",
           "name": "CJ대한통운",
-          "value": 1482000000
+          "value": 3875000000
         }
       ],
       "topByChangeRate": [
         {
           "code": "223220",
           "name": "로지스몬",
-          "changeRate": 12.58
+          "changeRate": 11.32
+        },
+        {
+          "code": "014130",
+          "name": "한익스프레스",
+          "changeRate": 3.9
         },
         {
           "code": "086280",
           "name": "현대글로비스",
-          "changeRate": 2.96
-        },
-        {
-          "code": "000120",
-          "name": "CJ대한통운",
-          "changeRate": 1.87
+          "changeRate": 3.7
         }
       ]
     },
     {
       "code": "291",
       "name": "조선",
-      "changeRate": 2.58,
-      "up": 28,
+      "changeRate": 3.32,
+      "up": 29,
       "flat": 0,
-      "down": 1,
-      "marketCap": 97768995000000,
-      "tradingValue": 107580978000,
+      "down": 0,
+      "marketCap": 98465635000000,
+      "tradingValue": 341564707000,
       "topByTradingValue": [
         {
           "code": "010140",
           "name": "삼성중공업",
-          "value": 28117000000
+          "value": 89351000000
         },
         {
-          "code": "042660",
-          "name": "한화오션",
-          "value": 18255000000
+          "code": "009540",
+          "name": "HD한국조선해양",
+          "value": 67016000000
         },
         {
           "code": "329180",
           "name": "HD현대중공업",
-          "value": 17215000000
+          "value": 56271000000
         }
       ],
       "topByChangeRate": [
@@ -1157,261 +1245,129 @@
           "changeRate": 29.97
         },
         {
-          "code": "071970",
-          "name": "HD현대마린엔진",
-          "changeRate": 6.8
+          "code": "099410",
+          "name": "동방선기",
+          "changeRate": 22.34
         },
         {
-          "code": "267250",
-          "name": "HD현대",
-          "changeRate": 6.15
+          "code": "217590",
+          "name": "티엠씨",
+          "changeRate": 11.63
         }
       ]
     },
     {
-      "code": "267",
-      "name": "IT서비스",
-      "changeRate": 2.24,
-      "up": 94,
-      "flat": 6,
-      "down": 18,
-      "marketCap": 55889025000000,
-      "tradingValue": 193074214000,
-      "topByTradingValue": [
-        {
-          "code": "0035S0",
-          "name": "빅웨이브로보틱스",
-          "value": 29654093000
-        },
-        {
-          "code": "064400",
-          "name": "LG씨엔에스",
-          "value": 26969000000
-        },
-        {
-          "code": "307950",
-          "name": "현대오토에버",
-          "value": 26662000000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "355390",
-          "name": "크라우드웍스",
-          "changeRate": 22.5
-        },
-        {
-          "code": "121060",
-          "name": "유니포인트",
-          "changeRate": 14.69
-        },
-        {
-          "code": "115500",
-          "name": "케이씨에스",
-          "changeRate": 12.56
-        }
-      ]
-    },
-    {
-      "code": "262",
-      "name": "생명과학도구및서비스",
-      "changeRate": 2.21,
-      "up": 26,
-      "flat": 2,
-      "down": 11,
-      "marketCap": 7678706000000,
-      "tradingValue": 48455122000,
-      "topByTradingValue": [
-        {
-          "code": "226950",
-          "name": "올릭스",
-          "value": 16279426000
-        },
-        {
-          "code": "340450",
-          "name": "지씨지놈",
-          "value": 13748789000
-        },
-        {
-          "code": "096530",
-          "name": "씨젠",
-          "value": 4196641000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "354200",
-          "name": "엔젠바이오",
-          "changeRate": 14.93
-        },
-        {
-          "code": "199730",
-          "name": "바이오인프라",
-          "changeRate": 12.28
-        },
-        {
-          "code": "068330",
-          "name": "일신바이오",
-          "changeRate": 8.23
-        }
-      ]
-    },
-    {
-      "code": "314",
-      "name": "출판",
-      "changeRate": 2.21,
-      "up": 5,
+      "code": "315",
+      "name": "손해보험",
+      "changeRate": 3.17,
+      "up": 11,
       "flat": 1,
-      "down": 1,
-      "marketCap": 457392000000,
-      "tradingValue": 281807000,
+      "down": 0,
+      "marketCap": 46571599000000,
+      "tradingValue": 204168518000,
       "topByTradingValue": [
         {
-          "code": "016880",
-          "name": "웅진",
-          "value": 74000000
+          "code": "000810",
+          "name": "삼성화재",
+          "value": 114976000000
         },
         {
-          "code": "068290",
-          "name": "삼성출판사",
-          "value": 56000000
+          "code": "005830",
+          "name": "DB손해보험",
+          "value": 56381000000
         },
         {
-          "code": "036000",
-          "name": "예림당",
-          "value": 46527000
+          "code": "001450",
+          "name": "현대해상",
+          "value": 17306000000
         }
       ],
       "topByChangeRate": [
         {
-          "code": "016880",
-          "name": "웅진",
-          "changeRate": 3.93
+          "code": "000810",
+          "name": "삼성화재",
+          "changeRate": 4.58
         },
         {
-          "code": "263720",
-          "name": "디앤씨미디어",
-          "changeRate": 3.07
+          "code": "001450",
+          "name": "현대해상",
+          "changeRate": 3.36
         },
         {
-          "code": "127710",
-          "name": "아시아경제",
-          "changeRate": 2.36
+          "code": "000370",
+          "name": "한화손해보험",
+          "changeRate": 2.8
         }
       ]
     },
     {
-      "code": "289",
-      "name": "건축자재",
-      "changeRate": 2.17,
-      "up": 39,
+      "code": "284",
+      "name": "우주항공과국방",
+      "changeRate": 3.03,
+      "up": 32,
       "flat": 1,
-      "down": 10,
-      "marketCap": 9687076000000,
-      "tradingValue": 18847308000,
+      "down": 4,
+      "marketCap": 80833109000000,
+      "tradingValue": 515458290000,
       "topByTradingValue": [
         {
-          "code": "038500",
-          "name": "삼표시멘트",
-          "value": 4685881000
+          "code": "012450",
+          "name": "한화에어로스페이스",
+          "value": 107403000000
         },
         {
-          "code": "079650",
-          "name": "서산",
-          "value": 3053325000
+          "code": "079550",
+          "name": "LIG디펜스앤에어로스페이스",
+          "value": 64395000000
         },
         {
-          "code": "002380",
-          "name": "KCC",
-          "value": 2234000000
+          "code": "032820",
+          "name": "우리기술",
+          "value": 57786304000
         }
       ],
       "topByChangeRate": [
         {
-          "code": "007110",
-          "name": "일신석재",
-          "changeRate": 16.33
+          "code": "005870",
+          "name": "휴니드",
+          "changeRate": 10.96
         },
         {
-          "code": "025750",
-          "name": "한솔홈데코",
-          "changeRate": 14.99
+          "code": "474610",
+          "name": "RF시스템즈",
+          "changeRate": 10.59
         },
         {
-          "code": "011390",
-          "name": "부산산업",
-          "changeRate": 8.14
-        }
-      ]
-    },
-    {
-      "code": "297",
-      "name": "가정용품",
-      "changeRate": 2.08,
-      "up": 5,
-      "flat": 3,
-      "down": 2,
-      "marketCap": 318748000000,
-      "tradingValue": 328636000,
-      "topByTradingValue": [
-        {
-          "code": "0010S0",
-          "name": "와이즈플래닛컴퍼니",
-          "value": 116486000
-        },
-        {
-          "code": "012690",
-          "name": "모나리자",
-          "value": 68000000
-        },
-        {
-          "code": "009770",
-          "name": "삼정펄프",
-          "value": 47000000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "233990",
-          "name": "질경이",
-          "changeRate": 15
-        },
-        {
-          "code": "033050",
-          "name": "제이엠아이",
-          "changeRate": 10.61
-        },
-        {
-          "code": "0010S0",
-          "name": "와이즈플래닛컴퍼니",
-          "changeRate": 4.01
+          "code": "095270",
+          "name": "웨이브일렉트로",
+          "changeRate": 7.64
         }
       ]
     },
     {
       "code": "272",
       "name": "화학",
-      "changeRate": 2.05,
-      "up": 87,
-      "flat": 6,
-      "down": 28,
-      "marketCap": 83060852000000,
-      "tradingValue": 192179694000,
+      "changeRate": 2.93,
+      "up": 96,
+      "flat": 4,
+      "down": 21,
+      "marketCap": 83774882000000,
+      "tradingValue": 403788951000,
       "topByTradingValue": [
         {
           "code": "086520",
           "name": "에코프로",
-          "value": 35888316000
+          "value": 71213996000
         },
         {
           "code": "003670",
           "name": "포스코퓨처엠",
-          "value": 20778000000
+          "value": 67193000000
         },
         {
-          "code": "457190",
-          "name": "이수스페셜티케미컬",
-          "value": 18907000000
+          "code": "051910",
+          "name": "LG화학",
+          "value": 40659000000
         }
       ],
       "topByChangeRate": [
@@ -1421,349 +1377,617 @@
           "changeRate": 29.94
         },
         {
-          "code": "048830",
-          "name": "엔피케이",
-          "changeRate": 28.82
-        },
-        {
           "code": "177350",
           "name": "베셀",
-          "changeRate": 27.65
-        }
-      ]
-    },
-    {
-      "code": "25",
-      "name": "기타",
-      "changeRate": 2.01,
-      "up": 1066,
-      "flat": 109,
-      "down": 377,
-      "marketCap": 418606684000000,
-      "tradingValue": 10067817000000,
-      "topByTradingValue": [
-        {
-          "code": "069500",
-          "name": "KODEX 200",
-          "value": 918925000000
+          "changeRate": 21.32
         },
         {
-          "code": "122630",
-          "name": "KODEX 레버리지",
-          "value": 857821000000
-        },
-        {
-          "code": "114800",
-          "name": "KODEX 인버스",
-          "value": 746791000000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "0198D0",
-          "name": "1Q SK하이닉스선물단일종목레버리지",
-          "changeRate": 17.58
-        },
-        {
-          "code": "0194T0",
-          "name": "ACE SK하이닉스단일종목레버리지",
-          "changeRate": 17.41
-        },
-        {
-          "code": "520101",
-          "name": "미래에셋 레버리지 SK하이닉스 단일종목ETN",
-          "changeRate": 17
+          "code": "048830",
+          "name": "엔피케이",
+          "changeRate": 14.01
         }
       ]
     },
     {
       "code": "286",
       "name": "생물공학",
-      "changeRate": 1.92,
-      "up": 36,
-      "flat": 3,
-      "down": 18,
-      "marketCap": 36016435000000,
-      "tradingValue": 199519432000,
+      "changeRate": 2.93,
+      "up": 39,
+      "flat": 2,
+      "down": 16,
+      "marketCap": 36365957000000,
+      "tradingValue": 332554248000,
       "topByTradingValue": [
         {
           "code": "196170",
           "name": "알테오젠",
-          "value": 49013551000
+          "value": 97564605000
         },
         {
           "code": "298380",
           "name": "에이비엘바이오",
-          "value": 25657155000
+          "value": 40441566000
         },
         {
           "code": "347850",
           "name": "디앤디파마텍",
-          "value": 23705553000
+          "value": 36658938000
         }
       ],
       "topByChangeRate": [
         {
           "code": "199800",
           "name": "툴젠",
-          "changeRate": 14.58
+          "changeRate": 15.71
         },
         {
-          "code": "446440",
-          "name": "에피바이오텍",
-          "changeRate": 8.47
+          "code": "166480",
+          "name": "코아스템켐온",
+          "changeRate": 12.14
         },
         {
-          "code": "388610",
-          "name": "지에프씨생명과학",
-          "changeRate": 7.68
-        }
-      ]
-    },
-    {
-      "code": "327",
-      "name": "디스플레이패널",
-      "changeRate": 1.86,
-      "up": 3,
-      "flat": 0,
-      "down": 1,
-      "marketCap": 3667460000000,
-      "tradingValue": 7203099000,
-      "topByTradingValue": [
-        {
-          "code": "034220",
-          "name": "LG디스플레이",
-          "value": 6295000000
-        },
-        {
-          "code": "191410",
-          "name": "육일씨엔에쓰",
-          "value": 727396000
-        },
-        {
-          "code": "052330",
-          "name": "코텍",
-          "value": 171115000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "440320",
-          "name": "오픈놀",
-          "changeRate": 4.95
-        },
-        {
-          "code": "034220",
-          "name": "LG디스플레이",
-          "changeRate": 1.92
-        },
-        {
-          "code": "052330",
-          "name": "코텍",
-          "changeRate": 0.67
-        }
-      ]
-    },
-    {
-      "code": "322",
-      "name": "비철금속",
-      "changeRate": 1.81,
-      "up": 29,
-      "flat": 2,
-      "down": 7,
-      "marketCap": 23576778000000,
-      "tradingValue": 28005131000,
-      "topByTradingValue": [
-        {
-          "code": "295310",
-          "name": "에이치브이엠",
-          "value": 8980170000
-        },
-        {
-          "code": "006110",
-          "name": "삼아알미늄",
-          "value": 6804000000
-        },
-        {
-          "code": "010130",
-          "name": "고려아연",
-          "value": 4809000000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "054410",
-          "name": "케이피티유",
-          "changeRate": 15.75
-        },
-        {
-          "code": "006110",
-          "name": "삼아알미늄",
-          "changeRate": 8.7
-        },
-        {
-          "code": "900250",
-          "name": "크리스탈신소재",
-          "changeRate": 7.4
-        }
-      ]
-    },
-    {
-      "code": "316",
-      "name": "건강관리업체및서비스",
-      "changeRate": 1.77,
-      "up": 23,
-      "flat": 1,
-      "down": 7,
-      "marketCap": 4669146000000,
-      "tradingValue": 8504928000,
-      "topByTradingValue": [
-        {
-          "code": "085660",
-          "name": "차바이오텍",
-          "value": 2724063000
-        },
-        {
-          "code": "214370",
-          "name": "케어젠",
-          "value": 1573198000
-        },
-        {
-          "code": "0153R0",
-          "name": "바로팜",
-          "value": 870969000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "353190",
-          "name": "휴럼",
-          "changeRate": 11.35
-        },
-        {
-          "code": "377220",
-          "name": "프롬바이오",
-          "changeRate": 7.37
-        },
-        {
-          "code": "123840",
-          "name": "뉴온",
-          "changeRate": 6.93
+          "code": "092040",
+          "name": "아미코젠",
+          "changeRate": 9.26
         }
       ]
     },
     {
       "code": "283",
       "name": "전기제품",
-      "changeRate": 1.75,
-      "up": 54,
-      "flat": 3,
-      "down": 6,
-      "marketCap": 142840611000000,
-      "tradingValue": 293236992000,
+      "changeRate": 2.9,
+      "up": 55,
+      "flat": 1,
+      "down": 7,
+      "marketCap": 144433106000000,
+      "tradingValue": 716686937000,
       "topByTradingValue": [
         {
           "code": "006400",
           "name": "삼성SDI",
-          "value": 93110000000
+          "value": 280665000000
         },
         {
-          "code": "058610",
-          "name": "에스피지",
-          "value": 40404728000
+          "code": "373220",
+          "name": "LG에너지솔루션",
+          "value": 103232000000
         },
         {
           "code": "043260",
           "name": "성호전자",
-          "value": 39849989000
+          "value": 85432291000
         }
       ],
       "topByChangeRate": [
         {
+          "code": "382900",
+          "name": "범한퓨얼셀",
+          "changeRate": 28.44
+        },
+        {
           "code": "240600",
           "name": "유진테크놀로지",
-          "changeRate": 20.42
+          "changeRate": 15.38
         },
         {
-          "code": "469750",
-          "name": "아이비젼웍스",
-          "changeRate": 9.06
+          "code": "014910",
+          "name": "성문전자",
+          "changeRate": 9.93
+        }
+      ]
+    },
+    {
+      "code": "289",
+      "name": "건축자재",
+      "changeRate": 2.71,
+      "up": 42,
+      "flat": 0,
+      "down": 8,
+      "marketCap": 9738433000000,
+      "tradingValue": 33277685000,
+      "topByTradingValue": [
+        {
+          "code": "038500",
+          "name": "삼표시멘트",
+          "value": 7283743000
         },
         {
-          "code": "058610",
-          "name": "에스피지",
-          "changeRate": 7.84
+          "code": "002380",
+          "name": "KCC",
+          "value": 6120000000
+        },
+        {
+          "code": "079650",
+          "name": "서산",
+          "value": 5622229000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "025750",
+          "name": "한솔홈데코",
+          "changeRate": 15.8
+        },
+        {
+          "code": "007110",
+          "name": "일신석재",
+          "changeRate": 14.93
+        },
+        {
+          "code": "004870",
+          "name": "티웨이홀딩스",
+          "changeRate": 14
+        }
+      ]
+    },
+    {
+      "code": "316",
+      "name": "건강관리업체및서비스",
+      "changeRate": 2.69,
+      "up": 22,
+      "flat": 2,
+      "down": 7,
+      "marketCap": 4710681000000,
+      "tradingValue": 14506735000,
+      "topByTradingValue": [
+        {
+          "code": "085660",
+          "name": "차바이오텍",
+          "value": 4130156000
+        },
+        {
+          "code": "214370",
+          "name": "케어젠",
+          "value": 3258974000
+        },
+        {
+          "code": "0153R0",
+          "name": "바로팜",
+          "value": 1307539000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "353190",
+          "name": "휴럼",
+          "changeRate": 29.94
+        },
+        {
+          "code": "377220",
+          "name": "프롬바이오",
+          "changeRate": 8.24
+        },
+        {
+          "code": "217330",
+          "name": "싸이토젠",
+          "changeRate": 6.36
+        }
+      ]
+    },
+    {
+      "code": "25",
+      "name": "기타",
+      "changeRate": 2.53,
+      "up": 1043,
+      "flat": 33,
+      "down": 476,
+      "marketCap": 420493926000000,
+      "tradingValue": 14638923000000,
+      "topByTradingValue": [
+        {
+          "code": "069500",
+          "name": "KODEX 200",
+          "value": 1413991000000
+        },
+        {
+          "code": "122630",
+          "name": "KODEX 레버리지",
+          "value": 1274714000000
+        },
+        {
+          "code": "114800",
+          "name": "KODEX 인버스",
+          "value": 1062173000000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "520101",
+          "name": "미래에셋 레버리지 SK하이닉스 단일종목ETN",
+          "changeRate": 23.16
+        },
+        {
+          "code": "0198D0",
+          "name": "1Q SK하이닉스선물단일종목레버리지",
+          "changeRate": 20.18
+        },
+        {
+          "code": "0197W0",
+          "name": "SOL SK하이닉스단일종목레버리지",
+          "changeRate": 20.1
+        }
+      ]
+    },
+    {
+      "code": "325",
+      "name": "전기유틸리티",
+      "changeRate": 2.35,
+      "up": 5,
+      "flat": 0,
+      "down": 0,
+      "marketCap": 21716659000000,
+      "tradingValue": 62895931000,
+      "topByTradingValue": [
+        {
+          "code": "015760",
+          "name": "한국전력",
+          "value": 48141000000
+        },
+        {
+          "code": "052690",
+          "name": "한전기술",
+          "value": 9909000000
+        },
+        {
+          "code": "051600",
+          "name": "한전KPS",
+          "value": 4176000000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "052690",
+          "name": "한전기술",
+          "changeRate": 5.49
+        },
+        {
+          "code": "453450",
+          "name": "그리드위즈",
+          "changeRate": 5.17
+        },
+        {
+          "code": "130660",
+          "name": "한전산업",
+          "changeRate": 3.95
+        }
+      ]
+    },
+    {
+      "code": "333",
+      "name": "무선통신서비스",
+      "changeRate": 2.26,
+      "up": 2,
+      "flat": 0,
+      "down": 1,
+      "marketCap": 20723883000000,
+      "tradingValue": 117150859000,
+      "topByTradingValue": [
+        {
+          "code": "017670",
+          "name": "SK텔레콤",
+          "value": 79412000000
+        },
+        {
+          "code": "032640",
+          "name": "LG유플러스",
+          "value": 37682000000
+        },
+        {
+          "code": "065530",
+          "name": "와이어블",
+          "value": 56859000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "017670",
+          "name": "SK텔레콤",
+          "changeRate": 3.68
+        },
+        {
+          "code": "065530",
+          "name": "와이어블",
+          "changeRate": 1.75
+        },
+        {
+          "code": "032640",
+          "name": "LG유플러스",
+          "changeRate": -1.09
+        }
+      ]
+    },
+    {
+      "code": "339",
+      "name": "다각화된소비자서비스",
+      "changeRate": 2.24,
+      "up": 1,
+      "flat": 0,
+      "down": 0,
+      "marketCap": 67468000000,
+      "tradingValue": 30389000,
+      "topByTradingValue": [
+        {
+          "code": "080010",
+          "name": "이상네트웍스",
+          "value": 30389000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "080010",
+          "name": "이상네트웍스",
+          "changeRate": 2.24
+        }
+      ]
+    },
+    {
+      "code": "322",
+      "name": "비철금속",
+      "changeRate": 2.23,
+      "up": 33,
+      "flat": 0,
+      "down": 5,
+      "marketCap": 23673710000000,
+      "tradingValue": 48944331000,
+      "topByTradingValue": [
+        {
+          "code": "295310",
+          "name": "에이치브이엠",
+          "value": 14043599000
+        },
+        {
+          "code": "006110",
+          "name": "삼아알미늄",
+          "value": 11901000000
+        },
+        {
+          "code": "010130",
+          "name": "고려아연",
+          "value": 9559000000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "054410",
+          "name": "케이피티유",
+          "changeRate": 12.72
+        },
+        {
+          "code": "006110",
+          "name": "삼아알미늄",
+          "changeRate": 9.74
+        },
+        {
+          "code": "054920",
+          "name": "한컴위드",
+          "changeRate": 8.78
+        }
+      ]
+    },
+    {
+      "code": "327",
+      "name": "디스플레이패널",
+      "changeRate": 2.18,
+      "up": 2,
+      "flat": 0,
+      "down": 2,
+      "marketCap": 3678696000000,
+      "tradingValue": 19744111000,
+      "topByTradingValue": [
+        {
+          "code": "034220",
+          "name": "LG디스플레이",
+          "value": 18616000000
+        },
+        {
+          "code": "191410",
+          "name": "육일씨엔에쓰",
+          "value": 930344000
+        },
+        {
+          "code": "052330",
+          "name": "코텍",
+          "value": 184344000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "440320",
+          "name": "오픈놀",
+          "changeRate": 5.64
+        },
+        {
+          "code": "034220",
+          "name": "LG디스플레이",
+          "changeRate": 2.37
+        },
+        {
+          "code": "052330",
+          "name": "코텍",
+          "changeRate": -0.9
+        }
+      ]
+    },
+    {
+      "code": "331",
+      "name": "복합유틸리티",
+      "changeRate": 2.18,
+      "up": 1,
+      "flat": 0,
+      "down": 0,
+      "marketCap": 758407000000,
+      "tradingValue": 1070000000,
+      "topByTradingValue": [
+        {
+          "code": "071320",
+          "name": "지역난방공사",
+          "value": 1070000000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "071320",
+          "name": "지역난방공사",
+          "changeRate": 2.18
         }
       ]
     },
     {
       "code": "318",
       "name": "종이와목재",
-      "changeRate": 1.55,
-      "up": 12,
+      "changeRate": 2.01,
+      "up": 11,
       "flat": 0,
-      "down": 2,
-      "marketCap": 1187937000000,
-      "tradingValue": 4097126000,
+      "down": 3,
+      "marketCap": 1193120000000,
+      "tradingValue": 5371179000,
       "topByTradingValue": [
         {
           "code": "004540",
           "name": "깨끗한나라",
-          "value": 2626000000
+          "value": 3258000000
         },
         {
           "code": "009580",
           "name": "무림P&P",
-          "value": 671000000
+          "value": 783000000
         },
         {
-          "code": "004545",
-          "name": "깨끗한나라우",
-          "value": 181000000
+          "code": "078130",
+          "name": "에스엠국일",
+          "value": 318522000
         }
       ],
       "topByChangeRate": [
         {
           "code": "002820",
           "name": "SUN&L",
-          "changeRate": 8.65
+          "changeRate": 9.31
         },
         {
           "code": "009580",
           "name": "무림P&P",
-          "changeRate": 7.52
+          "changeRate": 7.85
         },
         {
           "code": "027970",
           "name": "한국제지",
-          "changeRate": 5
+          "changeRate": 5.81
+        }
+      ]
+    },
+    {
+      "code": "277",
+      "name": "창업투자",
+      "changeRate": 1.8,
+      "up": 44,
+      "flat": 15,
+      "down": 22,
+      "marketCap": 3720226000000,
+      "tradingValue": 84328497000,
+      "topByTradingValue": [
+        {
+          "code": "100790",
+          "name": "미래에셋벤처투자",
+          "value": 62855171000
+        },
+        {
+          "code": "027360",
+          "name": "아주IB투자",
+          "value": 10444502000
+        },
+        {
+          "code": "041190",
+          "name": "우리기술투자",
+          "value": 3382271000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "019550",
+          "name": "SBI인베스트먼트",
+          "changeRate": 7.07
+        },
+        {
+          "code": "277070",
+          "name": "린드먼아시아",
+          "changeRate": 6.86
+        },
+        {
+          "code": "027360",
+          "name": "아주IB투자",
+          "changeRate": 5.94
+        }
+      ]
+    },
+    {
+      "code": "323",
+      "name": "해운사",
+      "changeRate": 1.75,
+      "up": 11,
+      "flat": 0,
+      "down": 0,
+      "marketCap": 25786546000000,
+      "tradingValue": 62628222000,
+      "topByTradingValue": [
+        {
+          "code": "011200",
+          "name": "HMM",
+          "value": 46315000000
+        },
+        {
+          "code": "028670",
+          "name": "팬오션",
+          "value": 10539000000
+        },
+        {
+          "code": "005880",
+          "name": "대한해운",
+          "value": 2962000000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "465770",
+          "name": "STX그린로지스",
+          "changeRate": 12.57
+        },
+        {
+          "code": "005880",
+          "name": "대한해운",
+          "changeRate": 3.54
+        },
+        {
+          "code": "028670",
+          "name": "팬오션",
+          "changeRate": 2.94
         }
       ]
     },
     {
       "code": "311",
       "name": "포장재",
-      "changeRate": 1.46,
+      "changeRate": 1.66,
       "up": 20,
-      "flat": 2,
-      "down": 5,
-      "marketCap": 3605130000000,
-      "tradingValue": 5305476000,
+      "flat": 3,
+      "down": 4,
+      "marketCap": 3612029000000,
+      "tradingValue": 7794231000,
       "topByTradingValue": [
         {
           "code": "251970",
           "name": "펌텍코리아",
-          "value": 4048147000
+          "value": 5694054000
         },
         {
           "code": "008730",
           "name": "율촌화학",
-          "value": 251000000
+          "value": 390000000
         },
         {
-          "code": "002310",
-          "name": "아세아제지",
-          "value": 199000000
+          "code": "014820",
+          "name": "동원시스템즈",
+          "value": 367000000
         }
       ],
       "topByChangeRate": [
@@ -1773,309 +1997,129 @@
           "changeRate": 30
         },
         {
-          "code": "014160",
-          "name": "대영포장",
-          "changeRate": 4.91
+          "code": "009460",
+          "name": "한창제지",
+          "changeRate": 4.75
         },
         {
-          "code": "251970",
-          "name": "펌텍코리아",
-          "changeRate": 3.06
+          "code": "004780",
+          "name": "대륙제관",
+          "changeRate": 4.73
         }
       ]
     },
     {
-      "code": "331",
-      "name": "복합유틸리티",
-      "changeRate": 1.4,
-      "up": 1,
-      "flat": 0,
-      "down": 0,
-      "marketCap": 752618000000,
-      "tradingValue": 475000000,
-      "topByTradingValue": [
-        {
-          "code": "071320",
-          "name": "지역난방공사",
-          "value": 475000000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "071320",
-          "name": "지역난방공사",
-          "changeRate": 1.4
-        }
-      ]
-    },
-    {
-      "code": "325",
-      "name": "전기유틸리티",
-      "changeRate": 1.39,
-      "up": 5,
-      "flat": 0,
-      "down": 0,
-      "marketCap": 21512701000000,
-      "tradingValue": 16807081000,
-      "topByTradingValue": [
-        {
-          "code": "015760",
-          "name": "한국전력",
-          "value": 10100000000
-        },
-        {
-          "code": "052690",
-          "name": "한전기술",
-          "value": 4696000000
-        },
-        {
-          "code": "051600",
-          "name": "한전KPS",
-          "value": 1583000000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "453450",
-          "name": "그리드위즈",
-          "changeRate": 4.2
-        },
-        {
-          "code": "052690",
-          "name": "한전기술",
-          "changeRate": 3.96
-        },
-        {
-          "code": "130660",
-          "name": "한전산업",
-          "changeRate": 3.18
-        }
-      ]
-    },
-    {
-      "code": "308",
-      "name": "인터넷과카탈로그소매",
-      "changeRate": 1.26,
+      "code": "297",
+      "name": "가정용품",
+      "changeRate": 1.51,
       "up": 6,
       "flat": 0,
-      "down": 0,
-      "marketCap": 2591148000000,
-      "tradingValue": 11745758000,
+      "down": 4,
+      "marketCap": 317448000000,
+      "tradingValue": 533050000,
       "topByTradingValue": [
         {
-          "code": "257720",
-          "name": "실리콘투",
-          "value": 10589881000
+          "code": "0010S0",
+          "name": "와이즈플래닛컴퍼니",
+          "value": 238872000
         },
         {
-          "code": "362320",
-          "name": "청담글로벌",
-          "value": 821210000
+          "code": "012690",
+          "name": "모나리자",
+          "value": 90000000
         },
         {
-          "code": "035080",
-          "name": "그래디언트",
-          "value": 194859000
+          "code": "009770",
+          "name": "삼정펄프",
+          "value": 52000000
         }
       ],
       "topByChangeRate": [
         {
-          "code": "362320",
-          "name": "청담글로벌",
-          "changeRate": 7.02
+          "code": "033050",
+          "name": "제이엠아이",
+          "changeRate": 8.01
         },
         {
-          "code": "035080",
-          "name": "그래디언트",
-          "changeRate": 2.09
+          "code": "0010S0",
+          "name": "와이즈플래닛컴퍼니",
+          "changeRate": 3.63
         },
         {
-          "code": "053280",
-          "name": "예스24",
-          "changeRate": 1.32
+          "code": "331660",
+          "name": "한국미라클피플사",
+          "changeRate": 2.86
         }
       ]
     },
     {
-      "code": "323",
-      "name": "해운사",
-      "changeRate": 1.24,
-      "up": 11,
-      "flat": 0,
+      "code": "302",
+      "name": "식품과기본식료품소매",
+      "changeRate": 1.43,
+      "up": 6,
+      "flat": 1,
       "down": 0,
-      "marketCap": 25656147000000,
-      "tradingValue": 17990986000,
+      "marketCap": 569483000000,
+      "tradingValue": 363393000,
       "topByTradingValue": [
         {
-          "code": "011200",
-          "name": "HMM",
-          "value": 8832000000
+          "code": "223310",
+          "name": "한국첨단솔루션",
+          "value": 100660000
         },
         {
-          "code": "028670",
-          "name": "팬오션",
-          "value": 4955000000
+          "code": "227840",
+          "name": "현대코퍼레이션홀딩스",
+          "value": 91000000
         },
         {
-          "code": "005880",
-          "name": "대한해운",
-          "value": 2170000000
+          "code": "051500",
+          "name": "CJ프레시웨이",
+          "value": 71027000
         }
       ],
       "topByChangeRate": [
         {
-          "code": "465770",
-          "name": "STX그린로지스",
-          "changeRate": 13.18
+          "code": "289170",
+          "name": "바이오텐",
+          "changeRate": 12.2
         },
         {
-          "code": "005880",
-          "name": "대한해운",
-          "changeRate": 2.53
+          "code": "250000",
+          "name": "보라티알",
+          "changeRate": 5.61
         },
         {
-          "code": "109070",
-          "name": "주성코퍼레이션",
-          "changeRate": 2.51
-        }
-      ]
-    },
-    {
-      "code": "338",
-      "name": "사무용전자제품",
-      "changeRate": 1.2,
-      "up": 1,
-      "flat": 0,
-      "down": 0,
-      "marketCap": 408060000000,
-      "tradingValue": 334000000,
-      "topByTradingValue": [
-        {
-          "code": "029530",
-          "name": "신도리코",
-          "value": 334000000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "029530",
-          "name": "신도리코",
-          "changeRate": 1.2
-        }
-      ]
-    },
-    {
-      "code": "301",
-      "name": "은행",
-      "changeRate": 1.1,
-      "up": 11,
-      "flat": 0,
-      "down": 0,
-      "marketCap": 185814129000000,
-      "tradingValue": 241059000000,
-      "topByTradingValue": [
-        {
-          "code": "105560",
-          "name": "KB금융",
-          "value": 89296000000
-        },
-        {
-          "code": "086790",
-          "name": "하나금융지주",
-          "value": 52834000000
-        },
-        {
-          "code": "055550",
-          "name": "신한지주",
-          "value": 40286000000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "323410",
-          "name": "카카오뱅크",
-          "changeRate": 3.78
-        },
-        {
-          "code": "139130",
-          "name": "iM금융지주",
-          "changeRate": 1.95
-        },
-        {
-          "code": "006220",
-          "name": "제주은행",
-          "changeRate": 1.93
-        }
-      ]
-    },
-    {
-      "code": "333",
-      "name": "무선통신서비스",
-      "changeRate": 1.07,
-      "up": 2,
-      "flat": 0,
-      "down": 1,
-      "marketCap": 20490673000000,
-      "tradingValue": 34865775000,
-      "topByTradingValue": [
-        {
-          "code": "017670",
-          "name": "SK텔레콤",
-          "value": 28957000000
-        },
-        {
-          "code": "032640",
-          "name": "LG유플러스",
-          "value": 5881000000
-        },
-        {
-          "code": "065530",
-          "name": "와이어블",
-          "value": 27775000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "017670",
-          "name": "SK텔레콤",
-          "changeRate": 1.69
-        },
-        {
-          "code": "065530",
-          "name": "와이어블",
-          "changeRate": 0.58
-        },
-        {
-          "code": "032640",
-          "name": "LG유플러스",
-          "changeRate": -0.34
+          "code": "223310",
+          "name": "한국첨단솔루션",
+          "changeRate": 3.45
         }
       ]
     },
     {
       "code": "320",
       "name": "건축제품",
-      "changeRate": 0.93,
-      "up": 5,
+      "changeRate": 1.43,
+      "up": 7,
       "flat": 0,
-      "down": 5,
-      "marketCap": 504439000000,
-      "tradingValue": 1588365000,
+      "down": 3,
+      "marketCap": 507064000000,
+      "tradingValue": 1840809000,
       "topByTradingValue": [
         {
           "code": "060260",
           "name": "뉴보텍",
-          "value": 610226000
+          "value": 615299000
         },
         {
           "code": "006050",
           "name": "국영지앤엠",
-          "value": 320523000
+          "value": 325026000
         },
         {
           "code": "018310",
           "name": "삼목에스폼",
-          "value": 231181000
+          "value": 285173000
         }
       ],
       "topByChangeRate": [
@@ -2092,210 +2136,410 @@
         {
           "code": "052300",
           "name": "오션인더블유",
-          "changeRate": 5.03
+          "changeRate": 4.94
         }
       ]
     },
     {
-      "code": "277",
-      "name": "창업투자",
-      "changeRate": 0.92,
-      "up": 54,
-      "flat": 17,
-      "down": 10,
-      "marketCap": 3688165000000,
-      "tradingValue": 58681176000,
+      "code": "328",
+      "name": "전문소매",
+      "changeRate": 1.43,
+      "up": 3,
+      "flat": 0,
+      "down": 1,
+      "marketCap": 276788000000,
+      "tradingValue": 303376000,
       "topByTradingValue": [
         {
-          "code": "100790",
-          "name": "미래에셋벤처투자",
-          "value": 44537029000
+          "code": "064800",
+          "name": "포니링크",
+          "value": 177629000
         },
         {
-          "code": "027360",
-          "name": "아주IB투자",
-          "value": 6964803000
+          "code": "064240",
+          "name": "홈캐스트",
+          "value": 72600000
         },
         {
-          "code": "041190",
-          "name": "우리기술투자",
-          "value": 2245095000
+          "code": "071840",
+          "name": "롯데하이마트",
+          "value": 43000000
         }
       ],
       "topByChangeRate": [
         {
-          "code": "019550",
-          "name": "SBI인베스트먼트",
-          "changeRate": 9.77
+          "code": "064240",
+          "name": "홈캐스트",
+          "changeRate": 4.73
         },
         {
-          "code": "026890",
-          "name": "스틱인베스트먼트",
-          "changeRate": 4.86
+          "code": "178780",
+          "name": "일월지엠엘",
+          "changeRate": 1.88
         },
         {
-          "code": "277070",
-          "name": "린드먼아시아",
-          "changeRate": 4.66
-        }
-      ]
-    },
-    {
-      "code": "304",
-      "name": "철강",
-      "changeRate": 0.88,
-      "up": 39,
-      "flat": 4,
-      "down": 8,
-      "marketCap": 32600798000000,
-      "tradingValue": 36690362000,
-      "topByTradingValue": [
-        {
-          "code": "005490",
-          "name": "POSCO홀딩스",
-          "value": 21584000000
-        },
-        {
-          "code": "004020",
-          "name": "현대제철",
-          "value": 3218000000
-        },
-        {
-          "code": "001430",
-          "name": "세아베스틸지주",
-          "value": 2902000000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "002690",
-          "name": "동일제강",
-          "changeRate": 9.85
-        },
-        {
-          "code": "026910",
-          "name": "광진실업",
-          "changeRate": 6.01
-        },
-        {
-          "code": "092790",
-          "name": "넥스틸",
-          "changeRate": 4
+          "code": "071840",
+          "name": "롯데하이마트",
+          "changeRate": 0.59
         }
       ]
     },
     {
       "code": "298",
       "name": "가정용기기와용품",
-      "changeRate": 0.79,
-      "up": 15,
-      "flat": 2,
-      "down": 3,
-      "marketCap": 11130357000000,
-      "tradingValue": 12342265000,
+      "changeRate": 1.35,
+      "up": 16,
+      "flat": 3,
+      "down": 1,
+      "marketCap": 11191835000000,
+      "tradingValue": 29670347000,
       "topByTradingValue": [
         {
           "code": "021240",
           "name": "코웨이",
-          "value": 4824000000
+          "value": 16267000000
         },
         {
           "code": "065350",
           "name": "신성델타테크",
-          "value": 2906645000
-        },
-        {
-          "code": "270660",
-          "name": "에브리봇",
-          "value": 1849102000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "270660",
-          "name": "에브리봇",
-          "changeRate": 5.62
+          "value": 5112706000
         },
         {
           "code": "009450",
           "name": "경동나비엔",
-          "changeRate": 5.13
-        },
-        {
-          "code": "024940",
-          "name": "PN풍년",
-          "changeRate": 3.49
-        }
-      ]
-    },
-    {
-      "code": "303",
-      "name": "가구",
-      "changeRate": 0.61,
-      "up": 7,
-      "flat": 0,
-      "down": 3,
-      "marketCap": 1682709000000,
-      "tradingValue": 677845000,
-      "topByTradingValue": [
-        {
-          "code": "009240",
-          "name": "한샘",
-          "value": 240000000
-        },
-        {
-          "code": "071950",
-          "name": "코아스",
-          "value": 112000000
-        },
-        {
-          "code": "079430",
-          "name": "현대리바트",
-          "value": 112000000
+          "value": 3581000000
         }
       ],
       "topByChangeRate": [
         {
-          "code": "071950",
-          "name": "코아스",
-          "changeRate": 11.92
+          "code": "270660",
+          "name": "에브리봇",
+          "changeRate": 7.21
         },
         {
-          "code": "079430",
-          "name": "현대리바트",
-          "changeRate": 2.76
+          "code": "009450",
+          "name": "경동나비엔",
+          "changeRate": 4.97
         },
         {
-          "code": "415380",
-          "name": "스튜디오삼익",
-          "changeRate": 2.4
+          "code": "256150",
+          "name": "한독크린텍",
+          "changeRate": 4.91
+        }
+      ]
+    },
+    {
+      "code": "304",
+      "name": "철강",
+      "changeRate": 1.35,
+      "up": 41,
+      "flat": 2,
+      "down": 8,
+      "marketCap": 32751299000000,
+      "tradingValue": 117636694000,
+      "topByTradingValue": [
+        {
+          "code": "005490",
+          "name": "POSCO홀딩스",
+          "value": 87138000000
+        },
+        {
+          "code": "004020",
+          "name": "현대제철",
+          "value": 8181000000
+        },
+        {
+          "code": "001430",
+          "name": "세아베스틸지주",
+          "value": 5092000000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "002690",
+          "name": "동일제강",
+          "changeRate": 7.9
+        },
+        {
+          "code": "026910",
+          "name": "광진실업",
+          "changeRate": 7.27
+        },
+        {
+          "code": "001230",
+          "name": "동국홀딩스",
+          "changeRate": 6.78
+        }
+      ]
+    },
+    {
+      "code": "324",
+      "name": "상업서비스와공급품",
+      "changeRate": 1.33,
+      "up": 20,
+      "flat": 1,
+      "down": 6,
+      "marketCap": 8721886000000,
+      "tradingValue": 93906536000,
+      "topByTradingValue": [
+        {
+          "code": "203650",
+          "name": "드림시큐리티",
+          "value": 72384207000
+        },
+        {
+          "code": "012750",
+          "name": "에스원",
+          "value": 11397000000
+        },
+        {
+          "code": "030190",
+          "name": "NICE평가정보",
+          "value": 3793000000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "203650",
+          "name": "드림시큐리티",
+          "changeRate": 25.33
+        },
+        {
+          "code": "185190",
+          "name": "수프로",
+          "changeRate": 14.13
+        },
+        {
+          "code": "276240",
+          "name": "엘리비젼",
+          "changeRate": 3.47
+        }
+      ]
+    },
+    {
+      "code": "338",
+      "name": "사무용전자제품",
+      "changeRate": 1.2,
+      "up": 1,
+      "flat": 0,
+      "down": 0,
+      "marketCap": 408060000000,
+      "tradingValue": 495000000,
+      "topByTradingValue": [
+        {
+          "code": "029530",
+          "name": "신도리코",
+          "value": 495000000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "029530",
+          "name": "신도리코",
+          "changeRate": 1.2
+        }
+      ]
+    },
+    {
+      "code": "334",
+      "name": "무역회사와판매업체",
+      "changeRate": 1.19,
+      "up": 6,
+      "flat": 1,
+      "down": 0,
+      "marketCap": 11977607000000,
+      "tradingValue": 34888000000,
+      "topByTradingValue": [
+        {
+          "code": "047050",
+          "name": "포스코인터내셔널",
+          "value": 20714000000
+        },
+        {
+          "code": "001120",
+          "name": "LX인터내셔널",
+          "value": 7489000000
+        },
+        {
+          "code": "298020",
+          "name": "효성티앤씨",
+          "value": 2986000000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "001250",
+          "name": "GS글로벌",
+          "changeRate": 6.73
+        },
+        {
+          "code": "298020",
+          "name": "효성티앤씨",
+          "changeRate": 2.67
+        },
+        {
+          "code": "011760",
+          "name": "현대코퍼레이션",
+          "changeRate": 2.07
+        }
+      ]
+    },
+    {
+      "code": "285",
+      "name": "방송과엔터테인먼트",
+      "changeRate": 1.03,
+      "up": 36,
+      "flat": 3,
+      "down": 12,
+      "marketCap": 19305427000000,
+      "tradingValue": 142764562000,
+      "topByTradingValue": [
+        {
+          "code": "352820",
+          "name": "하이브",
+          "value": 50713000000
+        },
+        {
+          "code": "035900",
+          "name": "JYP Ent.",
+          "value": 26228249000
+        },
+        {
+          "code": "253450",
+          "name": "스튜디오드래곤",
+          "value": 19353955000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "302920",
+          "name": "더콘텐츠온",
+          "changeRate": 10.1
+        },
+        {
+          "code": "131100",
+          "name": "티엔엔터테인먼트",
+          "changeRate": 9.67
+        },
+        {
+          "code": "389140",
+          "name": "포바이포",
+          "changeRate": 8.48
+        }
+      ]
+    },
+    {
+      "code": "329",
+      "name": "도로와철도운송",
+      "changeRate": 1.03,
+      "up": 5,
+      "flat": 0,
+      "down": 3,
+      "marketCap": 3540822000000,
+      "tradingValue": 30175659000,
+      "topByTradingValue": [
+        {
+          "code": "084670",
+          "name": "동양고속",
+          "value": 14668000000
+        },
+        {
+          "code": "089860",
+          "name": "롯데렌탈",
+          "value": 6889000000
+        },
+        {
+          "code": "045390",
+          "name": "대아티아이",
+          "value": 4495443000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "045390",
+          "name": "대아티아이",
+          "changeRate": 13.2
+        },
+        {
+          "code": "024800",
+          "name": "유성티엔에스",
+          "changeRate": 11.21
+        },
+        {
+          "code": "095570",
+          "name": "AJ네트웍스",
+          "changeRate": 1.78
+        }
+      ]
+    },
+    {
+      "code": "301",
+      "name": "은행",
+      "changeRate": 1.01,
+      "up": 11,
+      "flat": 0,
+      "down": 0,
+      "marketCap": 185655899000000,
+      "tradingValue": 1010945000000,
+      "topByTradingValue": [
+        {
+          "code": "105560",
+          "name": "KB금융",
+          "value": 303132000000
+        },
+        {
+          "code": "086790",
+          "name": "하나금융지주",
+          "value": 249245000000
+        },
+        {
+          "code": "055550",
+          "name": "신한지주",
+          "value": 183531000000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "139130",
+          "name": "iM금융지주",
+          "changeRate": 2.28
+        },
+        {
+          "code": "279570",
+          "name": "케이뱅크",
+          "changeRate": 2.11
+        },
+        {
+          "code": "006220",
+          "name": "제주은행",
+          "changeRate": 1.93
         }
       ]
     },
     {
       "code": "274",
       "name": "섬유,의류,신발,호화품",
-      "changeRate": 0.57,
-      "up": 54,
-      "flat": 4,
-      "down": 21,
-      "marketCap": 17362927000000,
-      "tradingValue": 33788459000,
+      "changeRate": 0.97,
+      "up": 57,
+      "flat": 5,
+      "down": 17,
+      "marketCap": 17429205000000,
+      "tradingValue": 57630792000,
       "topByTradingValue": [
         {
           "code": "047770",
           "name": "코데즈컴바인",
-          "value": 6294523000
+          "value": 8838084000
+        },
+        {
+          "code": "111770",
+          "name": "영원무역",
+          "value": 8090000000
         },
         {
           "code": "014990",
           "name": "인디에프",
-          "value": 5340000000
-        },
-        {
-          "code": "033340",
-          "name": "좋은사람들",
-          "value": 4005788000
+          "value": 5385000000
         }
       ],
       "topByChangeRate": [
@@ -2312,34 +2556,34 @@
         {
           "code": "033340",
           "name": "좋은사람들",
-          "changeRate": 22.73
+          "changeRate": 29.73
         }
       ]
     },
     {
       "code": "281",
       "name": "건강관리장비와용품",
-      "changeRate": 0.57,
-      "up": 60,
-      "flat": 9,
-      "down": 27,
-      "marketCap": 23012803000000,
-      "tradingValue": 98939048000,
+      "changeRate": 0.95,
+      "up": 68,
+      "flat": 8,
+      "down": 20,
+      "marketCap": 23104418000000,
+      "tradingValue": 162168345000,
       "topByTradingValue": [
-        {
-          "code": "491000",
-          "name": "리브스메드",
-          "value": 18966729000
-        },
         {
           "code": "028300",
           "name": "HLB",
-          "value": 18087142000
+          "value": 33792142000
+        },
+        {
+          "code": "491000",
+          "name": "리브스메드",
+          "value": 24977639000
         },
         {
           "code": "214450",
           "name": "파마리서치",
-          "value": 9822385000
+          "value": 21813700000
         }
       ],
       "topByChangeRate": [
@@ -2356,718 +2600,210 @@
         {
           "code": "376900",
           "name": "로킷헬스케어",
-          "changeRate": 11.89
-        }
-      ]
-    },
-    {
-      "code": "329",
-      "name": "도로와철도운송",
-      "changeRate": 0.54,
-      "up": 5,
-      "flat": 0,
-      "down": 3,
-      "marketCap": 3525736000000,
-      "tradingValue": 20364532000,
-      "topByTradingValue": [
-        {
-          "code": "084670",
-          "name": "동양고속",
-          "value": 11117000000
-        },
-        {
-          "code": "045390",
-          "name": "대아티아이",
-          "value": 3241085000
-        },
-        {
-          "code": "089860",
-          "name": "롯데렌탈",
-          "value": 3127000000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "045390",
-          "name": "대아티아이",
-          "changeRate": 10.74
-        },
-        {
-          "code": "024800",
-          "name": "유성티엔에스",
-          "changeRate": 2.51
-        },
-        {
-          "code": "095570",
-          "name": "AJ네트웍스",
-          "changeRate": 1.14
-        }
-      ]
-    },
-    {
-      "code": "310",
-      "name": "광고",
-      "changeRate": 0.52,
-      "up": 12,
-      "flat": 2,
-      "down": 5,
-      "marketCap": 3583029000000,
-      "tradingValue": 11225351000,
-      "topByTradingValue": [
-        {
-          "code": "0039P0",
-          "name": "매드업",
-          "value": 6192031000
-        },
-        {
-          "code": "030000",
-          "name": "제일기획",
-          "value": 3552000000
-        },
-        {
-          "code": "214320",
-          "name": "이노션",
-          "value": 361000000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "351870",
-          "name": "차이커뮤니케이션",
-          "changeRate": 17.37
-        },
-        {
-          "code": "236810",
-          "name": "엔비티",
-          "changeRate": 3.76
-        },
-        {
-          "code": "0039P0",
-          "name": "매드업",
-          "changeRate": 2.99
-        }
-      ]
-    },
-    {
-      "code": "324",
-      "name": "상업서비스와공급품",
-      "changeRate": 0.47,
-      "up": 17,
-      "flat": 0,
-      "down": 10,
-      "marketCap": 8657208000000,
-      "tradingValue": 46709094000,
-      "topByTradingValue": [
-        {
-          "code": "203650",
-          "name": "드림시큐리티",
-          "value": 36938472000
-        },
-        {
-          "code": "012750",
-          "name": "에스원",
-          "value": 4574000000
-        },
-        {
-          "code": "383310",
-          "name": "에코프로에이치엔",
-          "value": 1554489000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "185190",
-          "name": "수프로",
-          "changeRate": 14.84
-        },
-        {
-          "code": "203650",
-          "name": "드림시큐리티",
-          "changeRate": 14
-        },
-        {
-          "code": "043910",
-          "name": "자연과환경",
-          "changeRate": 3.21
-        }
-      ]
-    },
-    {
-      "code": "302",
-      "name": "식품과기본식료품소매",
-      "changeRate": 0.46,
-      "up": 5,
-      "flat": 0,
-      "down": 2,
-      "marketCap": 564099000000,
-      "tradingValue": 228973000,
-      "topByTradingValue": [
-        {
-          "code": "223310",
-          "name": "한국첨단솔루션",
-          "value": 92998000
-        },
-        {
-          "code": "227840",
-          "name": "현대코퍼레이션홀딩스",
-          "value": 73000000
-        },
-        {
-          "code": "051500",
-          "name": "CJ프레시웨이",
-          "value": 23637000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "289170",
-          "name": "바이오텐",
-          "changeRate": 12.2
-        },
-        {
-          "code": "223310",
-          "name": "한국첨단솔루션",
-          "changeRate": 3.22
-        },
-        {
-          "code": "250000",
-          "name": "보라티알",
-          "changeRate": 1.27
-        }
-      ]
-    },
-    {
-      "code": "285",
-      "name": "방송과엔터테인먼트",
-      "changeRate": 0.45,
-      "up": 33,
-      "flat": 5,
-      "down": 13,
-      "marketCap": 19194570000000,
-      "tradingValue": 73000492000,
-      "topByTradingValue": [
-        {
-          "code": "352820",
-          "name": "하이브",
-          "value": 18781000000
-        },
-        {
-          "code": "253450",
-          "name": "스튜디오드래곤",
-          "value": 13762874000
-        },
-        {
-          "code": "035900",
-          "name": "JYP Ent.",
-          "value": 12690577000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "058400",
-          "name": "KNN",
-          "changeRate": 9.77
-        },
-        {
-          "code": "408900",
-          "name": "스튜디오미르",
-          "changeRate": 5.62
-        },
-        {
-          "code": "047820",
-          "name": "초록뱀미디어",
-          "changeRate": 5.19
-        }
-      ]
-    },
-    {
-      "code": "334",
-      "name": "무역회사와판매업체",
-      "changeRate": 0.45,
-      "up": 5,
-      "flat": 1,
-      "down": 1,
-      "marketCap": 11890361000000,
-      "tradingValue": 15186000000,
-      "topByTradingValue": [
-        {
-          "code": "047050",
-          "name": "포스코인터내셔널",
-          "value": 10998000000
-        },
-        {
-          "code": "298020",
-          "name": "효성티앤씨",
-          "value": 1356000000
-        },
-        {
-          "code": "001120",
-          "name": "LX인터내셔널",
-          "value": 1351000000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "298020",
-          "name": "효성티앤씨",
-          "changeRate": 1.9
-        },
-        {
-          "code": "001120",
-          "name": "LX인터내셔널",
-          "changeRate": 1.68
-        },
-        {
-          "code": "001250",
-          "name": "GS글로벌",
-          "changeRate": 1.54
-        }
-      ]
-    },
-    {
-      "code": "328",
-      "name": "전문소매",
-      "changeRate": 0.44,
-      "up": 3,
-      "flat": 0,
-      "down": 1,
-      "marketCap": 274121000000,
-      "tradingValue": 156058000,
-      "topByTradingValue": [
-        {
-          "code": "064800",
-          "name": "포니링크",
-          "value": 72224000
-        },
-        {
-          "code": "064240",
-          "name": "홈캐스트",
-          "value": 45364000
-        },
-        {
-          "code": "071840",
-          "name": "롯데하이마트",
-          "value": 33000000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "064240",
-          "name": "홈캐스트",
-          "changeRate": 2.28
-        },
-        {
-          "code": "178780",
-          "name": "일월지엠엘",
-          "changeRate": 1.88
-        },
-        {
-          "code": "071840",
-          "name": "롯데하이마트",
-          "changeRate": 0.39
-        }
-      ]
-    },
-    {
-      "code": "312",
-      "name": "가스유틸리티",
-      "changeRate": 0.34,
-      "up": 10,
-      "flat": 1,
-      "down": 1,
-      "marketCap": 7684339000000,
-      "tradingValue": 5736489000,
-      "topByTradingValue": [
-        {
-          "code": "036460",
-          "name": "한국가스공사",
-          "value": 2100000000
-        },
-        {
-          "code": "004690",
-          "name": "삼천리",
-          "value": 1767000000
-        },
-        {
-          "code": "018670",
-          "name": "SK가스",
-          "value": 938000000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "004690",
-          "name": "삼천리",
-          "changeRate": 5.02
-        },
-        {
-          "code": "053050",
-          "name": "지에스이",
-          "changeRate": 1.58
-        },
-        {
-          "code": "017940",
-          "name": "E1",
-          "changeRate": 1.33
-        }
-      ]
-    },
-    {
-      "code": "339",
-      "name": "다각화된소비자서비스",
-      "changeRate": 0.3,
-      "up": 1,
-      "flat": 0,
-      "down": 0,
-      "marketCap": 66190000000,
-      "tradingValue": 25254000,
-      "topByTradingValue": [
-        {
-          "code": "080010",
-          "name": "이상네트웍스",
-          "value": 25254000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "080010",
-          "name": "이상네트웍스",
-          "changeRate": 0.3
-        }
-      ]
-    },
-    {
-      "code": "296",
-      "name": "운송인프라",
-      "changeRate": 0.16,
-      "up": 8,
-      "flat": 0,
-      "down": 0,
-      "marketCap": 6618442000000,
-      "tradingValue": 4444252000,
-      "topByTradingValue": [
-        {
-          "code": "088980",
-          "name": "맥쿼리인프라",
-          "value": 3334000000
-        },
-        {
-          "code": "005430",
-          "name": "한국공항",
-          "value": 306000000
-        },
-        {
-          "code": "121890",
-          "name": "에스디시스템",
-          "value": 264806000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "121890",
-          "name": "에스디시스템",
-          "changeRate": 3.26
-        },
-        {
-          "code": "045340",
-          "name": "토탈소프트",
-          "changeRate": 2.17
-        },
-        {
-          "code": "038620",
-          "name": "위즈코프",
-          "changeRate": 0.94
-        }
-      ]
-    },
-    {
-      "code": "319",
-      "name": "기타금융",
-      "changeRate": 0.16,
-      "up": 4,
-      "flat": 1,
-      "down": 1,
-      "marketCap": 981761000000,
-      "tradingValue": 4375608000,
-      "topByTradingValue": [
-        {
-          "code": "204620",
-          "name": "글로벌텍스프리",
-          "value": 4266813000
-        },
-        {
-          "code": "023760",
-          "name": "한국캐피탈",
-          "value": 45893000
-        },
-        {
-          "code": "007330",
-          "name": "푸른저축은행",
-          "value": 24251000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "038540",
-          "name": "상상인",
-          "changeRate": 0.79
-        },
-        {
-          "code": "021880",
-          "name": "메이슨캐피탈",
-          "changeRate": 0.69
-        },
-        {
-          "code": "023760",
-          "name": "한국캐피탈",
-          "changeRate": 0.49
-        }
-      ]
-    },
-    {
-      "code": "261",
-      "name": "제약",
-      "changeRate": 0.1,
-      "up": 115,
-      "flat": 8,
-      "down": 41,
-      "marketCap": 200394758000000,
-      "tradingValue": 336196241000,
-      "topByTradingValue": [
-        {
-          "code": "068270",
-          "name": "셀트리온",
-          "value": 53660000000
-        },
-        {
-          "code": "207940",
-          "name": "삼성바이오로직스",
-          "value": 35435000000
-        },
-        {
-          "code": "128940",
-          "name": "한미약품",
-          "value": 32511000000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "034940",
-          "name": "조아제약",
-          "changeRate": 29.94
-        },
-        {
-          "code": "118000",
-          "name": "메타케어",
-          "changeRate": 13.83
-        },
-        {
-          "code": "475830",
-          "name": "오름테라퓨틱",
-          "changeRate": 9.54
-        }
-      ]
-    },
-    {
-      "code": "290",
-      "name": "교육서비스",
-      "changeRate": -0.03,
-      "up": 12,
-      "flat": 1,
-      "down": 9,
-      "marketCap": 2066967000000,
-      "tradingValue": 4480680000,
-      "topByTradingValue": [
-        {
-          "code": "068930",
-          "name": "디지털대성",
-          "value": 1879293000
-        },
-        {
-          "code": "215200",
-          "name": "메가스터디교육",
-          "value": 702984000
-        },
-        {
-          "code": "215100",
-          "name": "로보로보",
-          "value": 427186000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "084440",
-          "name": "유비온",
-          "changeRate": 7.26
-        },
-        {
-          "code": "215100",
-          "name": "로보로보",
-          "changeRate": 3.57
-        },
-        {
-          "code": "373160",
-          "name": "데이원컴퍼니",
-          "changeRate": 2.23
+          "changeRate": 12.14
         }
       ]
     },
     {
       "code": "300",
       "name": "양방향미디어와서비스",
-      "changeRate": -0.07,
-      "up": 7,
-      "flat": 1,
-      "down": 8,
-      "marketCap": 41377338000000,
-      "tradingValue": 81907938000,
+      "changeRate": 0.86,
+      "up": 13,
+      "flat": 0,
+      "down": 3,
+      "marketCap": 41760710000000,
+      "tradingValue": 253602500000,
       "topByTradingValue": [
         {
           "code": "035420",
           "name": "NAVER",
-          "value": 52546000000
+          "value": 185212000000
         },
         {
           "code": "035720",
           "name": "카카오",
-          "value": 23205000000
+          "value": 58464000000
         },
         {
           "code": "020120",
           "name": "키다리스튜디오",
-          "value": 1849000000
+          "value": 2773000000
         }
       ],
       "topByChangeRate": [
         {
           "code": "202960",
           "name": "판도라티비",
-          "changeRate": 13.59
+          "changeRate": 11.15
         },
         {
           "code": "134580",
           "name": "엔키AX",
-          "changeRate": 1.35
+          "changeRate": 5.89
         },
         {
-          "code": "317530",
-          "name": "에피소드컴퍼니",
-          "changeRate": 1.32
+          "code": "214270",
+          "name": "FSN",
+          "changeRate": 1.94
         }
       ]
     },
     {
-      "code": "265",
-      "name": "판매업체",
-      "changeRate": -0.09,
-      "up": 7,
+      "code": "312",
+      "name": "가스유틸리티",
+      "changeRate": 0.84,
+      "up": 10,
       "flat": 1,
-      "down": 4,
-      "marketCap": 1047961000000,
-      "tradingValue": 2872317000,
+      "down": 1,
+      "marketCap": 7723480000000,
+      "tradingValue": 11876390000,
       "topByTradingValue": [
         {
-          "code": "051160",
-          "name": "지어소프트",
-          "value": 1941740000
+          "code": "036460",
+          "name": "한국가스공사",
+          "value": 5029000000
         },
         {
-          "code": "052020",
-          "name": "에스티큐브",
-          "value": 739849000
+          "code": "004690",
+          "name": "삼천리",
+          "value": 2544000000
         },
         {
-          "code": "003580",
-          "name": "HLB글로벌",
-          "value": 60000000
+          "code": "018670",
+          "name": "SK가스",
+          "value": 2540000000
         }
       ],
       "topByChangeRate": [
         {
-          "code": "051160",
-          "name": "지어소프트",
-          "changeRate": 6.41
+          "code": "004690",
+          "name": "삼천리",
+          "changeRate": 4.79
         },
         {
-          "code": "032860",
-          "name": "더라미",
-          "changeRate": 5.1
+          "code": "017940",
+          "name": "E1",
+          "changeRate": 2.66
         },
         {
-          "code": "063170",
-          "name": "서울옥션",
-          "changeRate": 2.17
+          "code": "053050",
+          "name": "지에스이",
+          "changeRate": 1.45
         }
       ]
     },
     {
-      "code": "268",
-      "name": "식품",
-      "changeRate": -0.12,
-      "up": 55,
-      "flat": 1,
+      "code": "290",
+      "name": "교육서비스",
+      "changeRate": 0.72,
+      "up": 15,
+      "flat": 2,
+      "down": 5,
+      "marketCap": 2082501000000,
+      "tradingValue": 6205156000,
+      "topByTradingValue": [
+        {
+          "code": "068930",
+          "name": "디지털대성",
+          "value": 2228566000
+        },
+        {
+          "code": "215200",
+          "name": "메가스터디교육",
+          "value": 1112370000
+        },
+        {
+          "code": "215100",
+          "name": "로보로보",
+          "value": 560868000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "373160",
+          "name": "데이원컴퍼니",
+          "changeRate": 6.9
+        },
+        {
+          "code": "215100",
+          "name": "로보로보",
+          "changeRate": 5.28
+        },
+        {
+          "code": "134060",
+          "name": "이퓨쳐",
+          "changeRate": 5.27
+        }
+      ]
+    },
+    {
+      "code": "261",
+      "name": "제약",
+      "changeRate": 0.43,
+      "up": 129,
+      "flat": 3,
       "down": 32,
-      "marketCap": 39409451000000,
-      "tradingValue": 50181584000,
+      "marketCap": 201074670000000,
+      "tradingValue": 728971058000,
       "topByTradingValue": [
         {
-          "code": "003230",
-          "name": "삼양식품",
-          "value": 15972000000
+          "code": "068270",
+          "name": "셀트리온",
+          "value": 137538000000
         },
         {
-          "code": "097950",
-          "name": "CJ제일제당",
-          "value": 4652000000
+          "code": "207940",
+          "name": "삼성바이오로직스",
+          "value": 126677000000
         },
         {
-          "code": "271560",
-          "name": "오리온",
-          "value": 4648000000
+          "code": "128940",
+          "name": "한미약품",
+          "value": 56527000000
         }
       ],
       "topByChangeRate": [
         {
-          "code": "003680",
-          "name": "한성기업",
-          "changeRate": 29.86
+          "code": "034940",
+          "name": "조아제약",
+          "changeRate": 22.41
         },
         {
-          "code": "178600",
-          "name": "대동고려삼",
-          "changeRate": 8.89
+          "code": "000225",
+          "name": "유유제약1우",
+          "changeRate": 12.68
         },
         {
-          "code": "030720",
-          "name": "동원수산",
-          "changeRate": 7.27
+          "code": "001360",
+          "name": "삼성제약",
+          "changeRate": 11.55
         }
       ]
     },
     {
       "code": "271",
       "name": "레저용장비와제품",
-      "changeRate": -0.14,
-      "up": 7,
+      "changeRate": 0.41,
+      "up": 9,
       "flat": 0,
-      "down": 6,
-      "marketCap": 953170000000,
-      "tradingValue": 1061984000,
+      "down": 4,
+      "marketCap": 958403000000,
+      "tradingValue": 1746476000,
       "topByTradingValue": [
         {
           "code": "039830",
           "name": "오로라",
-          "value": 549828000
-        },
-        {
-          "code": "002450",
-          "name": "삼익악기",
-          "value": 167000000
+          "value": 834680000
         },
         {
           "code": "024950",
           "name": "삼천리자전거",
-          "value": 151063000
+          "value": 254874000
+        },
+        {
+          "code": "121440",
+          "name": "골프존홀딩스",
+          "value": 237023000
         }
       ],
       "topByChangeRate": [
@@ -3079,195 +2815,347 @@
         {
           "code": "900270",
           "name": "헝셩그룹",
-          "changeRate": 6.48
+          "changeRate": 7.05
         },
         {
-          "code": "066910",
-          "name": "손오공",
-          "changeRate": 3.25
+          "code": "088390",
+          "name": "이녹스",
+          "changeRate": 5.36
+        }
+      ]
+    },
+    {
+      "code": "303",
+      "name": "가구",
+      "changeRate": 0.4,
+      "up": 7,
+      "flat": 0,
+      "down": 3,
+      "marketCap": 1679191000000,
+      "tradingValue": 1221096000,
+      "topByTradingValue": [
+        {
+          "code": "009240",
+          "name": "한샘",
+          "value": 496000000
+        },
+        {
+          "code": "071950",
+          "name": "코아스",
+          "value": 149000000
+        },
+        {
+          "code": "079430",
+          "name": "현대리바트",
+          "value": 141000000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "071950",
+          "name": "코아스",
+          "changeRate": 9.46
+        },
+        {
+          "code": "415380",
+          "name": "스튜디오삼익",
+          "changeRate": 4.97
+        },
+        {
+          "code": "309930",
+          "name": "온길 넥스트",
+          "changeRate": 4.86
+        }
+      ]
+    },
+    {
+      "code": "310",
+      "name": "광고",
+      "changeRate": 0.36,
+      "up": 15,
+      "flat": 0,
+      "down": 4,
+      "marketCap": 3576728000000,
+      "tradingValue": 24869993000,
+      "topByTradingValue": [
+        {
+          "code": "0039P0",
+          "name": "매드업",
+          "value": 13832332000
+        },
+        {
+          "code": "030000",
+          "name": "제일기획",
+          "value": 8008000000
+        },
+        {
+          "code": "214320",
+          "name": "이노션",
+          "value": 807000000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "351870",
+          "name": "차이커뮤니케이션",
+          "changeRate": 13.13
+        },
+        {
+          "code": "236810",
+          "name": "엔비티",
+          "changeRate": 8.24
+        },
+        {
+          "code": "397810",
+          "name": "애드포러스",
+          "changeRate": 6.7
+        }
+      ]
+    },
+    {
+      "code": "296",
+      "name": "운송인프라",
+      "changeRate": 0.34,
+      "up": 7,
+      "flat": 1,
+      "down": 0,
+      "marketCap": 6629143000000,
+      "tradingValue": 8644998000,
+      "topByTradingValue": [
+        {
+          "code": "088980",
+          "name": "맥쿼리인프라",
+          "value": 5613000000
+        },
+        {
+          "code": "005430",
+          "name": "한국공항",
+          "value": 1775000000
+        },
+        {
+          "code": "121890",
+          "name": "에스디시스템",
+          "value": 376835000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "121890",
+          "name": "에스디시스템",
+          "changeRate": 11.52
+        },
+        {
+          "code": "005430",
+          "name": "한국공항",
+          "changeRate": 3.65
+        },
+        {
+          "code": "045340",
+          "name": "토탈소프트",
+          "changeRate": 3.33
+        }
+      ]
+    },
+    {
+      "code": "268",
+      "name": "식품",
+      "changeRate": 0.29,
+      "up": 60,
+      "flat": 4,
+      "down": 24,
+      "marketCap": 39571280000000,
+      "tradingValue": 136588585000,
+      "topByTradingValue": [
+        {
+          "code": "003230",
+          "name": "삼양식품",
+          "value": 62863000000
+        },
+        {
+          "code": "097950",
+          "name": "CJ제일제당",
+          "value": 11850000000
+        },
+        {
+          "code": "271560",
+          "name": "오리온",
+          "value": 10787000000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "003680",
+          "name": "한성기업",
+          "changeRate": 29.86
+        },
+        {
+          "code": "178600",
+          "name": "대동고려삼",
+          "changeRate": 8.83
+        },
+        {
+          "code": "277410",
+          "name": "인산가",
+          "changeRate": 8.3
         }
       ]
     },
     {
       "code": "264",
       "name": "백화점과일반상점",
-      "changeRate": -0.25,
-      "up": 8,
-      "flat": 1,
+      "changeRate": 0.24,
+      "up": 9,
+      "flat": 0,
       "down": 5,
-      "marketCap": 14877756000000,
-      "tradingValue": 28998535000,
+      "marketCap": 14949986000000,
+      "tradingValue": 66867801000,
       "topByTradingValue": [
         {
           "code": "004170",
           "name": "신세계",
-          "value": 10043000000
+          "value": 21208000000
         },
         {
           "code": "069960",
           "name": "현대백화점",
-          "value": 5900000000
+          "value": 11720000000
         },
         {
-          "code": "008770",
-          "name": "호텔신라",
-          "value": 3299000000
+          "code": "023530",
+          "name": "롯데쇼핑",
+          "value": 8247000000
         }
       ],
       "topByChangeRate": [
         {
           "code": "45226K",
           "name": "한화갤러리아우",
-          "changeRate": 5.63
-        },
-        {
-          "code": "006370",
-          "name": "대구백화점",
-          "changeRate": 2.37
+          "changeRate": 5.92
         },
         {
           "code": "037710",
           "name": "광주신세계",
-          "changeRate": 1.29
+          "changeRate": 2.72
+        },
+        {
+          "code": "452260",
+          "name": "한화갤러리아",
+          "changeRate": 2.68
         }
       ]
     },
     {
-      "code": "309",
-      "name": "음료",
-      "changeRate": -0.61,
-      "up": 8,
-      "flat": 1,
-      "down": 6,
-      "marketCap": 2927830000000,
-      "tradingValue": 1803051000,
+      "code": "266",
+      "name": "화장품",
+      "changeRate": 0.22,
+      "up": 41,
+      "flat": 3,
+      "down": 19,
+      "marketCap": 42570695000000,
+      "tradingValue": 393364089000,
       "topByTradingValue": [
         {
-          "code": "000080",
-          "name": "하이트진로",
-          "value": 599000000
+          "code": "278470",
+          "name": "에이피알",
+          "value": 123680000000
         },
         {
-          "code": "005300",
-          "name": "롯데칠성",
-          "value": 541000000
+          "code": "090430",
+          "name": "아모레퍼시픽",
+          "value": 54480000000
         },
         {
-          "code": "276730",
-          "name": "한울앤제주",
-          "value": 324782000
+          "code": "192820",
+          "name": "코스맥스",
+          "value": 50109000000
         }
       ],
       "topByChangeRate": [
         {
-          "code": "276730",
-          "name": "한울앤제주",
-          "changeRate": 2.08
+          "code": "032940",
+          "name": "원익",
+          "changeRate": 7.32
         },
         {
-          "code": "189980",
-          "name": "흥국에프엔비",
-          "changeRate": 1.05
+          "code": "226340",
+          "name": "본느",
+          "changeRate": 6.99
         },
         {
-          "code": "033920",
-          "name": "무학",
-          "changeRate": 1
+          "code": "080530",
+          "name": "코디",
+          "changeRate": 6.37
         }
       ]
     },
     {
-      "code": "317",
-      "name": "호텔,레스토랑,레저",
-      "changeRate": -0.71,
-      "up": 10,
-      "flat": 1,
-      "down": 9,
-      "marketCap": 8657608000000,
-      "tradingValue": 31148018000,
-      "topByTradingValue": [
-        {
-          "code": "025980",
-          "name": "아난티",
-          "value": 9927491000
-        },
-        {
-          "code": "034230",
-          "name": "파라다이스",
-          "value": 5537000000
-        },
-        {
-          "code": "035250",
-          "name": "강원랜드",
-          "value": 4600000000
-        }
-      ],
-      "topByChangeRate": [
-        {
-          "code": "025980",
-          "name": "아난티",
-          "changeRate": 9.08
-        },
-        {
-          "code": "111710",
-          "name": "남화산업",
-          "changeRate": 3.85
-        },
-        {
-          "code": "019010",
-          "name": "베뉴지",
-          "changeRate": 3.62
-        }
-      ]
-    },
-    {
-      "code": "275",
-      "name": "담배",
-      "changeRate": -0.74,
-      "up": 0,
+      "code": "319",
+      "name": "기타금융",
+      "changeRate": 0.14,
+      "up": 3,
       "flat": 0,
-      "down": 1,
-      "marketCap": 18156448000000,
-      "tradingValue": 38621000000,
+      "down": 3,
+      "marketCap": 981532000000,
+      "tradingValue": 7830806000,
       "topByTradingValue": [
         {
-          "code": "033780",
-          "name": "KT&G",
-          "value": 38621000000
+          "code": "204620",
+          "name": "글로벌텍스프리",
+          "value": 7635264000
+        },
+        {
+          "code": "023760",
+          "name": "한국캐피탈",
+          "value": 75101000
+        },
+        {
+          "code": "021880",
+          "name": "메이슨캐피탈",
+          "value": 47322000
         }
       ],
       "topByChangeRate": [
         {
-          "code": "033780",
-          "name": "KT&G",
-          "changeRate": -0.74
+          "code": "179720",
+          "name": "머니무브",
+          "changeRate": 3.39
+        },
+        {
+          "code": "023760",
+          "name": "한국캐피탈",
+          "changeRate": 0.71
+        },
+        {
+          "code": "007330",
+          "name": "푸른저축은행",
+          "changeRate": 0.1
         }
       ]
     },
     {
       "code": "263",
       "name": "게임엔터테인먼트",
-      "changeRate": -0.78,
-      "up": 16,
+      "changeRate": -0.1,
+      "up": 20,
       "flat": 1,
-      "down": 14,
-      "marketCap": 26036030000000,
-      "tradingValue": 36174297000,
+      "down": 10,
+      "marketCap": 26217049000000,
+      "tradingValue": 97655784000,
       "topByTradingValue": [
         {
           "code": "259960",
           "name": "크래프톤",
-          "value": 8293000000
-        },
-        {
-          "code": "263750",
-          "name": "펄어비스",
-          "value": 6222569000
+          "value": 41247000000
         },
         {
           "code": "036570",
           "name": "NC",
-          "value": 5287000000
+          "value": 13384000000
+        },
+        {
+          "code": "263750",
+          "name": "펄어비스",
+          "value": 11278626000
         }
       ],
       "topByChangeRate": [
@@ -3277,136 +3165,224 @@
           "changeRate": 29.92
         },
         {
-          "code": "047080",
-          "name": "한빛소프트",
-          "changeRate": 5.65
+          "code": "331520",
+          "name": "밸로프",
+          "changeRate": 7.92
         },
         {
-          "code": "204610",
-          "name": "티쓰리",
-          "changeRate": 5.34
+          "code": "047080",
+          "name": "한빛소프트",
+          "changeRate": 6.9
         }
       ]
     },
     {
-      "code": "266",
-      "name": "화장품",
-      "changeRate": -0.78,
-      "up": 36,
-      "flat": 3,
-      "down": 24,
-      "marketCap": 42156398000000,
-      "tradingValue": 203869098000,
+      "code": "317",
+      "name": "호텔,레스토랑,레저",
+      "changeRate": -0.2,
+      "up": 14,
+      "flat": 0,
+      "down": 6,
+      "marketCap": 8695242000000,
+      "tradingValue": 57918764000,
       "topByTradingValue": [
         {
-          "code": "278470",
-          "name": "에이피알",
-          "value": 62166000000
+          "code": "025980",
+          "name": "아난티",
+          "value": 17856289000
         },
         {
-          "code": "192820",
-          "name": "코스맥스",
-          "value": 27762000000
+          "code": "034230",
+          "name": "파라다이스",
+          "value": 10896000000
         },
         {
-          "code": "090430",
-          "name": "아모레퍼시픽",
-          "value": 19633000000
+          "code": "035250",
+          "name": "강원랜드",
+          "value": 8341000000
         }
       ],
       "topByChangeRate": [
         {
-          "code": "453860",
-          "name": "에이에스텍",
-          "changeRate": 6.02
+          "code": "025980",
+          "name": "아난티",
+          "changeRate": 14.64
         },
         {
-          "code": "226340",
-          "name": "본느",
-          "changeRate": 5.59
+          "code": "070960",
+          "name": "모나용평",
+          "changeRate": 5.86
         },
         {
-          "code": "032940",
-          "name": "원익",
-          "changeRate": 5.3
+          "code": "019010",
+          "name": "베뉴지",
+          "changeRate": 5.43
+        }
+      ]
+    },
+    {
+      "code": "309",
+      "name": "음료",
+      "changeRate": -0.23,
+      "up": 8,
+      "flat": 0,
+      "down": 7,
+      "marketCap": 2938710000000,
+      "tradingValue": 3880890000,
+      "topByTradingValue": [
+        {
+          "code": "000080",
+          "name": "하이트진로",
+          "value": 1430000000
+        },
+        {
+          "code": "005300",
+          "name": "롯데칠성",
+          "value": 1298000000
+        },
+        {
+          "code": "276730",
+          "name": "한울앤제주",
+          "value": 573882000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "189980",
+          "name": "흥국에프엔비",
+          "changeRate": 2.39
+        },
+        {
+          "code": "033920",
+          "name": "무학",
+          "changeRate": 1.87
+        },
+        {
+          "code": "023150",
+          "name": "MH에탄올",
+          "changeRate": 1.72
+        }
+      ]
+    },
+    {
+      "code": "265",
+      "name": "판매업체",
+      "changeRate": -0.83,
+      "up": 9,
+      "flat": 1,
+      "down": 2,
+      "marketCap": 1039858000000,
+      "tradingValue": 3839293000,
+      "topByTradingValue": [
+        {
+          "code": "051160",
+          "name": "지어소프트",
+          "value": 2464185000
+        },
+        {
+          "code": "052020",
+          "name": "에스티큐브",
+          "value": 1021189000
+        },
+        {
+          "code": "003580",
+          "name": "HLB글로벌",
+          "value": 128000000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "019660",
+          "name": "글로본",
+          "changeRate": 8.75
+        },
+        {
+          "code": "051160",
+          "name": "지어소프트",
+          "changeRate": 4.76
+        },
+        {
+          "code": "039740",
+          "name": "한국정보공학",
+          "changeRate": 3.52
         }
       ]
     },
     {
       "code": "280",
       "name": "부동산",
-      "changeRate": -0.87,
+      "changeRate": -0.88,
       "up": 13,
       "flat": 1,
       "down": 13,
-      "marketCap": 8332936000000,
-      "tradingValue": 3360556000,
+      "marketCap": 8331483000000,
+      "tradingValue": 7754882000,
       "topByTradingValue": [
         {
-          "code": "365550",
-          "name": "ESR켄달스퀘어리츠",
-          "value": 447000000
+          "code": "330590",
+          "name": "롯데리츠",
+          "value": 1291000000
         },
         {
           "code": "395400",
           "name": "SK리츠",
-          "value": 387000000
+          "value": 1013000000
         },
         {
-          "code": "330590",
-          "name": "롯데리츠",
-          "value": 353000000
+          "code": "293940",
+          "name": "신한알파리츠",
+          "value": 935000000
         }
       ],
       "topByChangeRate": [
         {
           "code": "001000",
           "name": "신라섬유",
-          "changeRate": 9.07
+          "changeRate": 12.22
         },
         {
           "code": "210980",
           "name": "SK디앤디",
-          "changeRate": 3.41
+          "changeRate": 4.19
         },
         {
-          "code": "432320",
-          "name": "KB스타리츠",
-          "changeRate": 3.3
+          "code": "357120",
+          "name": "코람코라이프인프라리츠",
+          "changeRate": 2.97
         }
       ]
     },
     {
       "code": "336",
       "name": "다각화된통신서비스",
-      "changeRate": -0.91,
+      "changeRate": -0.89,
       "up": 1,
       "flat": 0,
       "down": 2,
-      "marketCap": 11336042000000,
-      "tradingValue": 11366542000,
+      "marketCap": 11338379000000,
+      "tradingValue": 27073824000,
       "topByTradingValue": [
         {
           "code": "030200",
           "name": "KT",
-          "value": 11310000000
+          "value": 26989000000
         },
         {
           "code": "036630",
           "name": "세종텔레콤",
-          "value": 32530000
+          "value": 53270000
         },
         {
           "code": "122830",
           "name": "원포유",
-          "value": 24012000
+          "value": 31554000
         }
       ],
       "topByChangeRate": [
         {
           "code": "122830",
           "name": "원포유",
-          "changeRate": 3.91
+          "changeRate": 2.54
         },
         {
           "code": "030200",
@@ -3416,7 +3392,31 @@
         {
           "code": "036630",
           "name": "세종텔레콤",
-          "changeRate": -3.59
+          "changeRate": -1.27
+        }
+      ]
+    },
+    {
+      "code": "275",
+      "name": "담배",
+      "changeRate": -0.96,
+      "up": 0,
+      "flat": 0,
+      "down": 1,
+      "marketCap": 18114924000000,
+      "tradingValue": 101962000000,
+      "topByTradingValue": [
+        {
+          "code": "033780",
+          "name": "KT&G",
+          "value": 101962000000
+        }
+      ],
+      "topByChangeRate": [
+        {
+          "code": "033780",
+          "name": "KT&G",
+          "changeRate": -0.96
         }
       ]
     }
