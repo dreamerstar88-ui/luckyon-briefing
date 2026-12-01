@@ -50,7 +50,9 @@ if (['youtube', 'captions', 'comment'].some((s) => ONLY.has(s))) {
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
   const age = issued ? Math.round((Date.parse(today) - Date.parse(issued)) / 864e5) : null;
   const how = '`backtest-reels` 폴더에서 node --env-file="C:/Users/PSJ_1/.claude/SJ PARK Project/api-keys/keys.env" scripts/authorize-youtube.mjs → 뜬 주소를 대표님이 열어 허용';
+  // 2026-12-01 오후 동의 화면을 프로덕션으로 게시 — 이날부터 받은 토큰은 7일 만료가 없다(backtest-reels lib/token-age.mjs 와 같은 기준).
   if (age === null) console.log('⚠ 유튜브 인증 발급일(GOOGLE_REFRESH_TOKEN_ISSUED)이 keys.env 에 없다 — 만료 여부를 미리 못 본다');
+  else if (issued >= '2026-12-01') console.log(`· 유튜브 인증: 발급 ${issued} · 만료 없음(프로덕션 게시 뒤 받은 토큰)`);
   else if (age >= 7) (GO ? die : console.log)(`유튜브 인증이 만료됐다 — 발급 ${issued}, 오늘(한국) ${today}로 ${age}일째(7일에 만료). 다시 받기: ${how}`);
   else console.log(`· 유튜브 인증: 발급 ${issued} · ${age}일째 · 만료까지 ${7 - age}일`);
 }
