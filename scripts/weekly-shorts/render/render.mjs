@@ -154,6 +154,10 @@ const sh=await page.evaluate(()=>SCHED.filter(s=>s.hold).map(s=>+(s.t1-s.t0).toF
 if(sh.length!==M.video.holds.length||sh.some((h,k)=>Math.abs(h-M.video.holds[k])>0.002))
   die('정지 시간이 매니페스트와 다르다',sh.join('/'),M.video.holds.join('/'));
 console.log('구간',nseg,'· 정지 시간',sh.join('/'));
+// 화면에서 세는 넘나듦 숫자(scene.js)의 마지막 값이 정답과 같아야 한다(13회차 crossDots).
+if(COPY.crossDots){const n=await page.evaluate(()=>crossCount(BARS.length-1));
+  if(n!==M.question.answer_value)die('화면의 넘나듦 숫자가 정답과 다르다',n,M.question.answer_value);
+  console.log('넘나듦 점·숫자:',n,'번 = 정답');}
 // 사건이 멈추는 시각(영상 기준 초). 표본 프레임은 이 구간 안에서 고른다.
 const ht=await page.evaluate(R0=>SCHED.filter(s=>s.hold).map(s=>[+(R0+s.t0).toFixed(2),+(R0+s.t1).toFixed(2)]),5.0);
 console.log('사건 멈춤(초):',ht.map((h,k)=>`${k+1}번 ${h[0]}~${h[1]}`).join(' · '));

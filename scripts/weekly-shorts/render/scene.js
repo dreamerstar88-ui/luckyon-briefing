@@ -381,6 +381,18 @@ function athDots(ctx,upto){
   for(const i of athIdx()){if(i>upto)break;ctx.beginPath();ctx.arc(X(i),Y(BARS[i].h),4.5,0,7);ctx.fill();}
   ctx.restore();
 }
+// 기준선을 넘나든 봉(종가가 기준선 반대편으로 간 봉)마다 기준선 위에 점을 찍는다(COPY.crossDots, 13회차).
+// 질문 은행 crossopen 과 같은 계산이다. 봉 간격이 0.77px 라 47번이 선으로는 안 보여서 점과 세는 숫자를 단다.
+// 주가 선 위에 그린다 — 넘어간 자리가 선에 가려지지 않게.
+let XO=null;
+function crossIdx(){if(XO)return XO;XO=[];const o=refV();let up=BARS[0].c>=o;BARS.forEach((b,i)=>{const u=b.c>=o;if(u!==up){XO.push(i);up=u;}});return XO;}
+const crossCount=(upto)=>crossIdx().filter(i=>i<=upto).length;
+function crossDots(ctx,upto){
+  if(!COPY.crossDots)return;
+  const y=Y(refV());ctx.save();ctx.fillStyle=C.hi;ctx.lineWidth=1.5;ctx.strokeStyle='rgba(0,0,0,.7)';
+  for(const i of crossIdx()){if(i>upto)break;ctx.beginPath();ctx.arc(X(i),y,5,0,7);ctx.fill();ctx.stroke();}
+  ctx.restore();
+}
 function openLine(ctx,a=1){
   const y=Y(refV());
   ctx.save();ctx.globalAlpha*=a;
@@ -478,7 +490,8 @@ function boxCurveGaps(){
   });
 }
 function polyline(ctx,upto){
-  ctx.save();ctx.strokeStyle=C.line;ctx.lineWidth=5;ctx.lineJoin='round';ctx.lineCap='round';
+  // 13회차부터 매니페스트로 굵기를 바꿀 수 있다(그 회차는 2px — 대표 결정 «b로 해줘» 2026-12-05). 안 적으면 5px.
+  ctx.save();ctx.strokeStyle=C.line;ctx.lineWidth=COPY.lineWidth||5;ctx.lineJoin='round';ctx.lineCap='round';
   ctx.beginPath();
   for(let i=0;i<=upto;i++){const x=X(i),y=Y(BARS[i].c);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
   ctx.stroke();ctx.restore();
@@ -572,8 +585,9 @@ function drawReplay(ctx,t){
   numT(ctx,bar.kst,60,400,'700 44px PD','#d8d8d8');
   txt(ctx,'고점 대비',1024,300,'700 36px PD',C.muted,'right');
   numT(ctx,dd.toFixed(2)+'%',1024,372,'900 76px PD',dd<-0.05?C.down:C.muted,'right');
+  if(COPY.crossDots)numT(ctx,'시가 넘나듦 '+crossCount(i)+'번',1024,436,'800 38px PD',C.hi,'right');
   chartPanel(ctx);dayShade(ctx);if(COPY.openLine)openLine(ctx);
-  eventLines(ctx,i,'lines');athDots(ctx,i);eventLines(ctx,i,'labels');polyline(ctx,i);
+  eventLines(ctx,i,'lines');athDots(ctx,i);eventLines(ctx,i,'labels');polyline(ctx,i);crossDots(ctx,i);
   const px=X(i),py=Y(bar.c);
   ctx.save();ctx.fillStyle=C.line;ctx.beginPath();ctx.arc(px,py,11,0,7);ctx.fill();
   ctx.strokeStyle=C.line;ctx.globalAlpha=.45;ctx.lineWidth=3;ctx.beginPath();ctx.arc(px,py,24,0,7);ctx.stroke();ctx.restore();
@@ -653,7 +667,7 @@ function drawAnswer(ctx,t){
       ctx.save();ctx.globalAlpha=s*.40;ctx.fillStyle=C.down;
       ctx.fillRect(xw-30,CY,60,CH);ctx.restore();}
   }
-  eventLines(ctx,BARS.length-1,'lines');athDots(ctx,BARS.length-1);eventLines(ctx,BARS.length-1,'labels');polyline(ctx,BARS.length-1);dayAxis(ctx);
+  eventLines(ctx,BARS.length-1,'lines');athDots(ctx,BARS.length-1);eventLines(ctx,BARS.length-1,'labels');polyline(ctx,BARS.length-1);crossDots(ctx,BARS.length-1);dayAxis(ctx);
   // 구분선(y634)이 바로 위 줄(ansSub2, y632)의 글자 아랫부분을 지나갔다 — 4회차 표본에서 발견.
   // 이 화면에서는 선을 빼고 글자만 둔다(두 줄 사이 약 28px).
   enBand(ctx,COPY.enAnswer,q,690,false);
@@ -690,7 +704,7 @@ function drawSumm(ctx,t){
     ctx.restore();
   });
   chartPanel(ctx);dayShade(ctx);if(COPY.openLine)openLine(ctx);
-  eventLines(ctx,BARS.length-1,'lines');athDots(ctx,BARS.length-1);eventLines(ctx,BARS.length-1,'labels');polyline(ctx,BARS.length-1);dayAxis(ctx);
+  eventLines(ctx,BARS.length-1,'lines');athDots(ctx,BARS.length-1);eventLines(ctx,BARS.length-1,'labels');polyline(ctx,BARS.length-1);crossDots(ctx,BARS.length-1);dayAxis(ctx);
   const c=easeOut(seg(st,0.95,1.35));
   if(c>0){ctx.save();ctx.globalAlpha=(1-fadeOut)*c;
     txt(ctx,'몇 번 고르셨나요?',60,1512,'400 88px PEN',C.hi);

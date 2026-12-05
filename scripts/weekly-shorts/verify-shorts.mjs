@@ -676,6 +676,9 @@ try {
       warn(`사건${e.n} 캘린더 값 비어 있음`, `실제 ${e.actual} · ${e.compare_field} ${e.compare} 는 통신사 ${srcN}곳으로 확인 — ${CM.reason}`);
       continue;
     }
+    // FXStreet 는 고용처럼 천 단위로 내는 값에 단위를 안 붙인다(ADP 76 = 7.6만 명). 매니페스트 cal_scale:'K' 인 사건만
+    // 캘린더 값 끝에 K 를 붙여 대조한다(13회차부터). 사건마다 적어야 하므로 다른 지표 값이 말없이 바뀌지 않는다.
+    if (e.cal_scale === 'K') for (const k of ['actual', 'previous', 'consensus', 'revised']) if (row[k] && !/[KMB%]$/.test(row[k])) row[k] = `${row[k]}K`;
     cmp(`사건${e.n} 실제값`, row.actual, e.actual);
     // 기자회견·연설은 발표값이 없어 비교 필드도 비어 있다. 6장에서 캘린더가 정말로
     // 비어 있는지 따로 확인하므로 여기서는 건너뛴다.
@@ -771,17 +774,18 @@ try {
 console.log(`\n[6] 화면 문구와 숫자 일치`);
 // 캘린더는 162K·7.271M 로, 화면은 16.2만·727만 으로 쓴다. 같은 값인지 보려면 단위를 맞춰야 한다.
 const toNum = (raw) => {
-  const m = String(raw).match(/(-?[\d.,]+)\s*([KMB만억%]?)/);
+  // «천» 은 13회차부터(비농업 고용 -6천 명 — 만 단위로는 -0.6만이 된다).
+  const m = String(raw).match(/(-?[\d.,]+)\s*([KMB만억천%]?)/);
   if (!m) return null;
   const v = parseFloat(m[1].replace(/,/g, ''));
   if (Number.isNaN(v)) return null;
-  const mul = { K: 1e3, M: 1e6, B: 1e9, '만': 1e4, '억': 1e8 }[m[2]] || 1;
+  const mul = { K: 1e3, M: 1e6, B: 1e9, '천': 1e3, '만': 1e4, '억': 1e8 }[m[2]] || 1;
   return v * mul;
 };
 const near = (a, b) => a != null && b != null && Math.abs(a - b) <= Math.max(Math.abs(b) * 0.005, 1e-9);
 const lineHas = (line, want) => {
   const w = toNum(want);
-  for (const tok of line.match(/-?[\d.,]+\s*[KMB만억]?/g) || []) if (near(toNum(tok), w)) return true;
+  for (const tok of line.match(/-?[\d.,]+\s*[KMB만억천]?/g) || []) if (near(toNum(tok), w)) return true;
   return false;
 };
 for (const e of M.events) {
