@@ -1,0 +1,634 @@
+{
+ "date": "2026-12-07",
+ "session": "am",
+ "dateLabel_ko": "2026.12.07(월) 아침",
+ "dateLabel_en": "Mon, Dec 7, 2026 · Morning",
+ "headline_ko": "나스닥 2.37% 급락, 반도체지수 6.4%↓ · 엔비디아 7.8% 폭락",
+ "headline_sub_ko": "오픈AI 매출 목표 미달 보도 · 엔비디아 10-Q 연기 · 美 11월 고용 -6천명 · 비트코인 4만달러대",
+ "headline_en": "Nasdaq Sinks 2.37%, Chip Index Falls 6.4% as Nvidia Plunges 7.8%",
+ "headline_sub_en": "OpenAI revenue-miss report · Nvidia 10-Q delay · US Nov payrolls −6K · Bitcoin in the $40Ks",
+ "cover_kicker": {
+  "ko": "금요일 미국장 · 12/4 마감",
+  "en": "US Friday · Dec 4 Close"
+ },
+ "cover_facts": [
+  [
+   "shield",
+   {
+    "ko": "나스닥 -2.37% · S&P 500 -1.47%",
+    "en": "Nasdaq −2.37% · S&P 500 −1.47%"
+   },
+   {
+    "ko": "24,186.78 / 7,297.07 · 다우 -0.77%",
+    "en": "24,186.78 / 7,297.07 · Dow −0.77%"
+   }
+  ],
+  [
+   "chip",
+   {
+    "ko": "반도체지수 -6.40% · 엔비디아 -7.81%",
+    "en": "Chip index −6.40% · Nvidia −7.81%"
+   },
+   {
+    "ko": "AMD -8.01% · 마이크론 -4.47% · 코스피 5,241.55",
+    "en": "AMD −8.01% · Micron −4.47% · KOSPI 5,241.55"
+   }
+  ],
+  [
+   "bond",
+   {
+    "ko": "美 11월 고용 -6천명 · 실업률 4.0%",
+    "en": "US Nov payrolls −6K · jobless rate 4.0%"
+   },
+   {
+    "ko": "10년물 5.01% · 비트코인 46,387달러 · 금 3,783달러",
+    "en": "10Y 5.01% · Bitcoin $46,387 · gold $3,783"
+   }
+  ]
+ ],
+ "summary": {
+  "lines_ko": [
+   "금요일(12/4) 나스닥은 586.24포인트(2.37%) 내린 24,186.78, S&P 500은 1.47% 내린 7,297.07에 마감했다. 다우는 396.08포인트(0.77%) 내린 50,760.79였다.",
+   "필라델피아 반도체지수는 6.40% 내려 9,362.48이 됐다. 엔비디아 7.81%, AMD 8.01%, 마이크론 4.47% 내렸고, 엔비디아의 분기보고서(10-Q) 제출 연기 신고와 오픈AI 매출 목표 미달 보도가 겹쳤다.",
+   "美 11월 비농업 고용은 6천명 줄어 예상(+9만명)을 크게 밑돌았고 실업률은 4.0%로 내렸다. 10년물은 5.08%에서 5.01%로 내렸고 VIX는 17.39% 오른 21.67이었다.",
+   "비트코인은 주말 한때 4만864달러까지 밀렸다가 46,387달러로 올랐고, Fear&Greed는 47에서 40으로 내려 공포 구간이다. 한국시간 10일 04:00에는 연준 금리 결정이 나온다."
+  ],
+  "lines_en": [
+   "On Friday (Dec 4) the Nasdaq fell 586.24 points (2.37%) to 24,186.78 and the S&P 500 fell 1.47% to 7,297.07. The Dow fell 396.08 points (0.77%) to 50,760.79.",
+   "The Philadelphia semiconductor index fell 6.40% to 9,362.48. Nvidia dropped 7.81%, AMD 8.01% and Micron 4.47%, as reports of Nvidia’s delayed quarterly filing (10-Q) and an OpenAI revenue-target miss hit together.",
+   "US November payrolls fell 6,000 versus a +90,000 estimate, and the unemployment rate dipped to 4.0%. The 10-year yield slipped from 5.08% to 5.01% and the VIX rose 17.39% to 21.67.",
+   "Bitcoin dipped to $40,864 over the weekend before rebounding to $46,387, and Fear&Greed fell from 47 to 40, in the fear zone. The Fed decision follows at 04:00 KST on Dec 10."
+  ]
+ },
+ "markets": [
+  {
+   "label": "NASDAQ",
+   "value": "24,186.78",
+   "value_sub": null,
+   "delta": "▼2.37%",
+   "dir": "down",
+   "note_ko": "12/4 종가 · 12/3 24,773.02 대비",
+   "note_en": "Dec 4 close · vs 24,773.02 Dec 3"
+  },
+  {
+   "label": "S&P 500",
+   "value": "7,297.07",
+   "value_sub": null,
+   "delta": "▼1.47%",
+   "dir": "down",
+   "note_ko": "12/4 종가 · 12/3 7,405.98 대비",
+   "note_en": "Dec 4 close · vs 7,405.98 Dec 3"
+  },
+  {
+   "label": "KOSPI",
+   "value": "5,241.55",
+   "value_sub": null,
+   "delta": "▼5.01%",
+   "dir": "down",
+   "note_ko": "12/4 종가 · 장 열리기 전 · 전일 5,518.27",
+   "note_en": "Dec 4 close · pre-open · prior 5,518.27"
+  },
+  {
+   "label": "VIX",
+   "value": "21.67",
+   "value_sub": null,
+   "delta": "▲17.39%",
+   "dir": "up",
+   "note_ko": "12/4 종가 · 12/3 18.46 대비",
+   "note_en": "Dec 4 close · vs 18.46 Dec 3"
+  },
+  {
+   "label": "Fear&Greed",
+   "value": "47 → 40",
+   "value_sub": {
+    "ko": "· 공포",
+    "en": "· Fear"
+   },
+   "delta": "▼",
+   "dir": "down",
+   "note_ko": "공포 구간(25~44) · 1주 전 29 · 1개월 전 34",
+   "note_en": "Fear zone (25-44) · 1 week ago 29 · 1 month ago 34"
+  },
+  {
+   "label": "US 10Y",
+   "value": "5.08% → 5.01%",
+   "value_sub": null,
+   "delta": "▼",
+   "dir": "down",
+   "note_ko": "12/3 → 12/4 美 재무부 고시 10년물 수익률",
+   "note_en": "Dec 3 → Dec 4 US Treasury 10Y par yield"
+  },
+  {
+   "label": "USD/KRW",
+   "value": "1,316",
+   "value_sub": "· DXY 104.9",
+   "delta": "▼0.69%",
+   "dir": "down",
+   "note_ko": "12/4 종가 · 12/3 1,326 대비",
+   "note_en": "Dec 4 close · vs 1,326 Dec 3"
+  },
+  {
+   "label": "Gold",
+   "value": "3,783",
+   "value_sub": null,
+   "delta": "▲0.33%",
+   "dir": "up",
+   "note_ko": "12/4 종가 · 12/3 3,771 대비",
+   "note_en": "Dec 4 close · vs 3,771 Dec 3"
+  },
+  {
+   "label": "WTI",
+   "value": "83.15",
+   "value_sub": null,
+   "delta": "▼1.43%",
+   "dir": "down",
+   "note_ko": "1월물 12/4 종가 · 12/3 84.36 대비",
+   "note_en": "Jan contract Dec 4 close · vs 84.36 Dec 3"
+  },
+  {
+   "label": "Bitcoin",
+   "value": "46,387",
+   "value_sub": null,
+   "delta": "▲7.83%",
+   "dir": "up",
+   "note_ko": "12/6 시세 · 12/5 종가 43,018 대비",
+   "note_en": "Dec 6 quote · vs 43,018 Dec 5 close"
+  }
+ ],
+ "tile_main": "NASDAQ",
+ "tile_side": [
+  "S&P 500",
+  "KOSPI"
+ ],
+ "tile_rest": [
+  "VIX",
+  "Fear&Greed",
+  "US 10Y",
+  "USD/KRW",
+  "Gold",
+  "WTI",
+  "Bitcoin"
+ ],
+ "main_tile_note": {
+  "ko": "하루 -586.24p · 반도체 급락",
+  "en": "−586.24 pts on the day · chips sold off"
+ },
+ "market_note_ko": "미국 지수·VIX는 12/4 종가, 코스피는 12/4 종가(장 열리기 전), 10년물은 12/3→12/4 재무부 고시금리, 원/달러·금·WTI는 12/4 종가, 비트코인은 12/6 시세, Fear&Greed는 전 거래일 종가 대비",
+ "market_note_en": "US indexes and VIX: Dec 4 close; KOSPI: Dec 4 close (pre-open); 10Y: Dec 3→Dec 4 Treasury par yield; USD/KRW, gold, WTI: Dec 4 close; Bitcoin: Dec 6 quote; Fear&Greed vs prior close",
+ "chart_series_values": [
+  24089.56,
+  23733.54,
+  23585.8,
+  24129.5,
+  24479.21,
+  24800.05,
+  24689.01,
+  24773.02,
+  24186.78
+ ],
+ "chart_series_labels": [
+  "11.23",
+  "11.24",
+  "11.25",
+  "11.27",
+  "11.30",
+  "12.01",
+  "12.02",
+  "12.03",
+  "12.04"
+ ],
+ "chart_title": {
+  "ko": "나스닥, 하루 만에 586포인트 빠졌다",
+  "en": "Nasdaq Drops 586 Points in a Day"
+ },
+ "chart_sub": {
+  "ko": "나스닥종합 종가 · 최근 9거래일",
+  "en": "Nasdaq Composite close · last 9 sessions"
+ },
+ "chart_note": {
+  "ko": "11.23 24,089.56  →  12.03 24,773.02  →  12.04 24,186.78",
+  "en": "Nov 23 24,089.56  →  Dec 3 24,773.02  →  Dec 4 24,186.78"
+ },
+ "record_section": "미국장 기록",
+ "record_kicker": "TODAY",
+ "sector_section": "섹터별 등락",
+ "rank_kicker": "TOP TURNOVER",
+ "econ_kicker": "US · DATA",
+ "tech_section": "AI · 반도체 기술",
+ "stories_section": "주요 소식",
+ "schedule_kicker": "KEY SCHEDULE",
+ "schedule_title_ko": "주요 일정",
+ "schedule_title_en": "Key Schedule",
+ "market_hours": {
+  "title_ko": "한국 증시 운영시간",
+  "title_en": "Korea Market Hours",
+  "lines_ko": [
+   "정규장 09:00 ~ 15:30 · 동시호가 08:30~09:00 / 15:20~15:30"
+  ],
+  "lines_en": [
+   "Regular session 09:00 - 15:30 · call auctions 08:30-09:00 / 15:20-15:30 KST"
+  ]
+ },
+ "next_brief_ko": "🌙 다음 브리핑 — 오늘 밤 9시, 미국장 개장 전",
+ "next_brief_en": "🌙 Next brief — 9 PM KST, before the US open",
+ "outro_tagline_ko": "",
+ "outro_tagline_en": "",
+ "rank_title": {
+  "ko": "거래대금 상위",
+  "en": "Top Turnover"
+ },
+ "rank_unit": {
+  "ko": "단위 · 십억달러",
+  "en": "Unit · $ billion"
+ },
+ "econ_title": {
+  "ko": "실적 · 지표 발표",
+  "en": "Earnings & Data"
+ },
+ "schedule_sub": {
+  "ko": "한국시간 기준 · 노란 점 = 주목 · 12/8 이후는 미리 보기",
+  "en": "KST · yellow dot = key event · items from Dec 8 are previews"
+ },
+ "sector_title": {
+  "ko": "헬스케어 +1.57%… 반도체 -6.40%",
+  "en": "Health +1.57%; Chips −6.40%"
+ },
+ "sector_sub": {
+  "ko": "미국 섹터 ETF(SPDR) · 반도체는 필라델피아 반도체지수 · 12/4 종가",
+  "en": "US sector ETFs (SPDR) · chips = Philadelphia semiconductor index · Dec 4 close"
+ },
+ "rank_sub": {
+  "ko": "12/4 미국 · 막대 옆은 등락률",
+  "en": "Dec 4 US · change shown beside bars"
+ },
+ "econ_sub": {
+  "ko": "예상·이전 대비 · 12/4~12/5 발표",
+  "en": "vs estimate / prior · released Dec 4-5"
+ },
+ "sections": [
+  {
+   "title_ko": "미국장 기록",
+   "title_en": "US Market Scorecard",
+   "color": "#3987e5",
+   "type": "stats",
+   "cols": 1,
+   "stats": [
+    {
+     "label_ko": "나스닥",
+     "label_en": "Nasdaq",
+     "value": "24,186.78",
+     "delta": "▼2.37%",
+     "dir": "down",
+     "sub_ko": "586.24포인트 하락 · 전일 24,773.02",
+     "sub_en": "Down 586.24 pts · prior 24,773.02"
+    },
+    {
+     "label_ko": "S&P 500",
+     "label_en": "S&P 500",
+     "value": "7,297.07",
+     "delta": "▼1.47%",
+     "dir": "down",
+     "sub_ko": "108.91포인트 하락 · 전일 7,405.98",
+     "sub_en": "Down 108.91 pts · prior 7,405.98"
+    }
+   ],
+   "note_ko": "다우는 396.08포인트(0.77%) 내린 50,760.79로 마감했다. 거래 활발 209종목 중 상승 73·하락 136.",
+   "note_en": "The Dow fell 396.08 points (0.77%) to 50,760.79. Among 209 most-active stocks, 73 rose and 136 fell."
+  },
+  {
+   "title_ko": "섹터별 등락",
+   "title_en": "Sector Moves",
+   "color": "#4a9d7f",
+   "type": "bars",
+   "bars": [
+    {
+     "label_ko": "헬스케어 (XLV)",
+     "label_en": "Health (XLV)",
+     "value": 1.57
+    },
+    {
+     "label_ko": "부동산 (XLRE)",
+     "label_en": "Real Est. (XLRE)",
+     "value": 1.07
+    },
+    {
+     "label_ko": "필수소비 (XLP)",
+     "label_en": "Staples (XLP)",
+     "value": 1.0
+    },
+    {
+     "label_ko": "소재 (XLB)",
+     "label_en": "Materials (XLB)",
+     "value": 0.75
+    },
+    {
+     "label_ko": "에너지 (XLE)",
+     "label_en": "Energy (XLE)",
+     "value": 0.13
+    },
+    {
+     "label_ko": "금융 (XLF)",
+     "label_en": "Financials (XLF)",
+     "value": -0.27
+    },
+    {
+     "label_ko": "유틸리티 (XLU)",
+     "label_en": "Utilities (XLU)",
+     "value": -0.54
+    },
+    {
+     "label_ko": "통신 (XLC)",
+     "label_en": "Comm. (XLC)",
+     "value": -0.55
+    },
+    {
+     "label_ko": "경기소비 (XLY)",
+     "label_en": "Disc. (XLY)",
+     "value": -0.68
+    },
+    {
+     "label_ko": "산업재 (XLI)",
+     "label_en": "Indus. (XLI)",
+     "value": -0.96
+    },
+    {
+     "label_ko": "기술 (XLK)",
+     "label_en": "Tech (XLK)",
+     "value": -3.76
+    },
+    {
+     "label_ko": "반도체 (SOX)",
+     "label_en": "Semis (SOX)",
+     "value": -6.4
+    }
+   ],
+   "note_ko": "12개 그룹 중 5개만 올랐다. 반도체(필라델피아 반도체지수 -6.40%)와 기술이 급락했고 헬스케어·부동산·필수소비가 올랐다. 나머지는 SPDR 섹터 ETF.",
+   "note_en": "Only 5 of 12 groups rose. Chips (Philadelphia semiconductor index −6.40%) and tech plunged while health care, real estate and staples gained. Others are SPDR sector ETFs."
+  },
+  {
+   "title_ko": "거래대금 상위",
+   "title_en": "Top Turnover",
+   "color": "#3987e5",
+   "type": "rank",
+   "rows": [
+    {
+     "name_ko": "엔비디아",
+     "name_en": "Nvidia",
+     "value": "$48.00B",
+     "pct": -7.81
+    },
+    {
+     "name_ko": "마이크론",
+     "name_en": "Micron",
+     "value": "$26.49B",
+     "pct": -4.47
+    },
+    {
+     "name_ko": "앤트로픽(ANT)",
+     "name_en": "Anthropic (ANT)",
+     "value": "$23.88B",
+     "pct": 4.1
+    },
+    {
+     "name_ko": "샌디스크",
+     "name_en": "SanDisk",
+     "value": "$15.94B",
+     "pct": 1.33
+    },
+    {
+     "name_ko": "AMD",
+     "name_en": "AMD",
+     "value": "$15.65B",
+     "pct": -8.01
+    }
+   ],
+   "share": {
+    "label_ko": "거래 활발 216종목 중 상승 종목 거래대금 비중 23.9%",
+    "label_en": "Advancers hold 23.9% of turnover across 216 most-active stocks",
+    "mode": "nested",
+    "segments": [
+     {
+      "label_ko": "상승 종목",
+      "label_en": "Advancers",
+      "pct": 23.9,
+      "color": "#e66767"
+     },
+     {
+      "label_ko": "하락 종목",
+      "label_en": "Decliners",
+      "pct": 76.1,
+      "color": "#3987e5"
+     }
+    ]
+   },
+   "note_ko": "상승 종목 거래대금 약 847억 달러, 하락 종목 약 2,693억 달러. 야후 거래 활발 종목 216개 표본의 종가×거래량 추정치(공매도 비중은 자료 없음).",
+   "note_en": "Advancers traded about $84.7B, decliners about $269.3B. Estimated as price × volume across a 216-stock Yahoo most-active sample (short-sale data unavailable)."
+  },
+  {
+   "title_ko": "실적 · 지표 발표",
+   "title_en": "Earnings & Data",
+   "color": "#5b8dd6",
+   "type": "stats",
+   "cols": 2,
+   "stats": [
+    {
+     "label_ko": "美 11월 비농업 고용",
+     "label_en": "US Nov Nonfarm Payrolls",
+     "value": "+144K → -6K",
+     "delta": "▼",
+     "dir": "down",
+     "sub_ko": "예상 +90K · 12/4 22:30",
+     "sub_en": "Est. +90K · Dec 4 22:30"
+    },
+    {
+     "label_ko": "美 11월 실업률",
+     "label_en": "US Nov Unemployment Rate",
+     "value": "4.1% → 4.0%",
+     "delta": "▼",
+     "dir": "down",
+     "sub_ko": "예상 4.1% · 12/4 22:30",
+     "sub_en": "Est. 4.1% · Dec 4 22:30"
+    },
+    {
+     "label_ko": "美 11월 시간당 임금(전년비)",
+     "label_en": "US Nov Hourly Earnings (YoY)",
+     "value": "3.1% → 3.0%",
+     "delta": "▼",
+     "dir": "down",
+     "sub_ko": "예상 3.0% · 12/4 22:30",
+     "sub_en": "Est. 3.0% · Dec 4 22:30"
+    },
+    {
+     "label_ko": "美 11월 경제활동참가율",
+     "label_en": "US Nov Participation Rate",
+     "value": "61.9% → 61.8%",
+     "delta": "▼",
+     "dir": "down",
+     "sub_ko": "12/4 22:30",
+     "sub_en": "Dec 4 22:30"
+    },
+    {
+     "label_ko": "美 12월 미시간대 소비자심리",
+     "label_en": "US Dec UMich Sentiment (Prelim)",
+     "value": "51.5 → 55.7",
+     "delta": "▲",
+     "dir": "up",
+     "sub_ko": "예상 53.0 · 12/5 00:00",
+     "sub_en": "Est. 53.0 · Dec 5 00:00"
+    },
+    {
+     "label_ko": "美 12월 1년 기대인플레",
+     "label_en": "US Dec 1-Yr Inflation Expectation",
+     "value": "3.7% → 3.5%",
+     "delta": "▼",
+     "dir": "down",
+     "sub_ko": "미시간대 · 12/5 00:00",
+     "sub_en": "UMich · Dec 5 00:00"
+    }
+   ],
+   "note_ko": "지표는 이전→현재 순, 시각은 KST. 예상치는 매체별로 소폭 다를 수 있다. 11월 이전치는 수정치. 출처는 미 노동부·미시간대 보도.",
+   "note_en": "Indicators run prior→actual; times in KST. Estimates may differ slightly by outlet; prior payrolls is the revised figure. Sources: US Labor Dept., UMich (via press reports)."
+  },
+  {
+   "title_ko": "AI · 반도체 기술",
+   "title_en": "AI & Semiconductors",
+   "color": "#9b7bd4",
+   "items": [
+    {
+     "headline_ko": "엔비디아, 분기보고서 제출 연기 신고",
+     "headline_en": "Nvidia Files to Delay Its Quarterly Report",
+     "body_ko": "엔비디아는 12/4 재무보고 내부통제에 중대한 취약점이 있다며 10-Q 제출 연기(NT 10-Q)를 신고했다고 보도됐다. 젠슨 황 CEO 관련 이사회 조사와 맞물려 있고 제출 기한은 12/9로 연장됐다. 주가는 7.81% 내렸다.",
+     "body_en": "Nvidia filed on Dec 4 to delay its 10-Q, citing material weaknesses in internal controls over financial reporting, reports said. It ties to a board probe involving CEO Huang; the deadline runs to Dec 9. The stock fell 7.81%.",
+     "src": "SEC · Axios",
+     "time": "12/4"
+    },
+    {
+     "headline_ko": "반도체지수 6.40% 급락, AMD 8%·브로드컴 7.8%↓",
+     "headline_en": "Chip Index Plunges 6.40%; AMD, Broadcom Down ~8%",
+     "body_ko": "필라델피아 반도체지수는 9,362.48로 마감해 하루 만에 직전 반등분을 모두 반납했다. AMD는 8.01%, 마이크론은 4.47% 내렸고 브로드컴도 7.82% 내렸다고 보도됐다.",
+     "body_en": "The Philadelphia semiconductor index closed at 9,362.48, erasing the prior day’s rebound. AMD fell 8.01% and Micron 4.47%; Broadcom fell 7.82%, reports said.",
+     "src": "Yahoo Finance",
+     "time": "12/4"
+    },
+    {
+     "headline_ko": "오픈AI·앤트로픽 \"암호 취약점, 당장 위협 아냐\"",
+     "headline_en": "OpenAI, Anthropic: Crypto Flaws Not an Immediate Threat",
+     "body_ko": "두 회사는 12/5 공동성명에서 미공개 모델을 시험하다 일부 인터넷 암호의 취약점을 찾았지만 NIST 양자내성 표준은 영향이 없다고 밝혔다. 자체 시스템 전환은 2027년 상반기로 앞당긴다.",
+     "body_en": "In a joint Dec 5 statement, both firms said unreleased-model testing exposed flaws in some internet cryptography, but NIST’s post-quantum standards are unaffected. They will finish their own migration by H1 2027.",
+     "src": "OpenAI · Anthropic",
+     "time": "12/5"
+    },
+    {
+     "headline_ko": "브로드컴, 12/10 새벽 실적 발표",
+     "headline_en": "Broadcom Reports Early Dec 10 KST",
+     "body_ko": "브로드컴은 12/10 06:00(한국시간) 장 마감 후 실적을 발표한다. 금요일 하루 7.82% 내려 AI 반도체 매출 전망에 시선이 쏠린다.",
+     "body_en": "Broadcom reports after the close at 06:00 KST on Dec 10. It fell 7.82% on Friday, putting its AI-chip revenue outlook in focus.",
+     "src": "FMP",
+     "time": "12/10 06:00 KST"
+    }
+   ]
+  },
+  {
+   "title_ko": "주요 소식",
+   "title_en": "Top Stories",
+   "color": "#e0a850",
+   "items": [
+    {
+     "headline_ko": "오픈AI, 4분기 내부 매출 목표 20% 미달 보도",
+     "headline_en": "OpenAI Reportedly Misses Q4 Revenue Target by 20%",
+     "body_ko": "월스트리트저널은 오픈AI의 11월 연환산 매출이 약 500억달러로 내부 4분기 목표보다 약 20% 낮다고 보도했다. 오픈AI는 올트먼 CEO와 프라이어 CFO의 공동성명으로 반박했고, 나스닥100 선물은 2% 넘게 내렸다.",
+     "body_en": "The Wall Street Journal reported OpenAI ended November at about $50B annualized revenue, roughly 20% below its internal Q4 target. OpenAI pushed back in a joint statement from Altman and CFO Friar; Nasdaq 100 futures fell more than 2%.",
+     "src": "WSJ",
+     "time": "12/4"
+    },
+    {
+     "headline_ko": "美 11월 고용 6천명 감소, 실업률 4.0%",
+     "headline_en": "US Payrolls Fall 6,000 in November; Jobless Rate 4.0%",
+     "body_ko": "미 노동부 발표로 11월 비농업 고용은 6천명 줄어 예상(+9만명)을 밑돌았다. 참가율이 낮아져 실업률은 4.0%로 내렸고, 시장은 이번 주 연준의 25bp 인상 전망을 유지한다.",
+     "body_en": "The Labor Department said November payrolls fell 6,000 versus a +90,000 estimate. The rate fell to 4.0% as participation slipped; markets still price a 25bp Fed hike this week.",
+     "src": "US Labor Dept.",
+     "time": "12/4"
+    },
+    {
+     "headline_ko": "비트코인, 2024년 1월 이후 최저 4만864달러 터치",
+     "headline_en": "Bitcoin Touches $40,864, Lowest Since January 2024",
+     "body_ko": "비트코인은 12/5 밤 한때 4만864달러까지 내려 2024년 1월 이후 최저를 기록한 뒤 12/6 4만6천달러대로 올랐다. 금요일 미국장 마감 때는 4만8,693달러였다.",
+     "body_en": "Bitcoin hit $40,864 on the night of Dec 5, its lowest since January 2024, then rebounded to the mid-$40Ks on Dec 6. It stood at $48,693 at Friday’s US close.",
+     "src": "Yahoo Finance",
+     "time": "12/5"
+    },
+    {
+     "headline_ko": "일본은행, 12/17~18 금리 1.5% 인상 방침",
+     "headline_en": "BOJ Signals Hike to 1.5% at Dec 17-18 Meeting",
+     "body_ko": "교도통신은 일본은행이 현재 1.25%인 기준금리를 1.5%로 올릴 방침을 정부에 전했다고 12/6 보도했다. 결정은 12/17~18 금융정책결정회의에서 나온다.",
+     "body_en": "Kyodo reported on Dec 6 that the Bank of Japan told the government it plans to raise its policy rate from 1.25% to 1.5%. The decision comes at the Dec 17-18 meeting.",
+     "src": "Kyodo",
+     "time": "12/6"
+    }
+   ]
+  }
+ ],
+ "schedule": [
+  {
+   "time": "16:00",
+   "title_ko": "독일 10월 공장수주(전월비)",
+   "title_en": "Germany Oct Factory Orders (MoM)",
+   "detail_ko": "예상 +1.0% · 이전 +4.4%",
+   "detail_en": "Est. +1.0% · prior +4.4%",
+   "importance": "mid"
+  },
+  {
+   "time": "18:30",
+   "title_ko": "유로존 12월 센틱스 투자자신뢰",
+   "title_en": "Eurozone Dec Sentix Investor Confidence",
+   "detail_ko": "이전 2.4",
+   "detail_en": "Prior 2.4",
+   "importance": "mid"
+  },
+  {
+   "time": "19:00",
+   "title_ko": "유로존 3분기 GDP 확정(전기비)",
+   "title_en": "Eurozone Q3 GDP (QoQ, Final)",
+   "detail_ko": "예상 +0.4% · 이전 +0.4%",
+   "detail_en": "Est. +0.4% · prior +0.4%",
+   "importance": "high"
+  },
+  {
+   "time": "12/8 12:00",
+   "title_ko": "중국 11월 수출(전년비)",
+   "title_en": "China Nov Exports (YoY)",
+   "detail_ko": "이전 +35.2%",
+   "detail_en": "Prior +35.2%",
+   "importance": "mid"
+  },
+  {
+   "time": "12/10 04:00",
+   "title_ko": "美 FOMC 금리 결정",
+   "title_en": "US FOMC Rate Decision",
+   "detail_ko": "예상 4.25% · 이전 4.00% (정책금리 상단)",
+   "detail_en": "Est. 4.25% · prior 4.00% (upper bound)",
+   "importance": "high"
+  }
+ ],
+ "card_photos": {
+  "1": "A dark Wall Street trading floor on a bad day, red numbers falling across screens, traders in silhouette, deep blue and red tones, cinematic, no text",
+  "3": "Wall of screens showing a steep falling red chart, traders in silhouette, deep blue tones, shallow depth of field, no text",
+  "4": "Abstract glowing semiconductor wafer close-up cracked by a red downward arrow, dark blue tones, no text",
+  "5": "Rows of glowing stock tickers and heavy trading volume bars, dark room, amber highlights, no text",
+  "6": "Calendar and labor market charts on a dark desk, soft light, no text",
+  "7": "Close-up of a server rack with glowing chips and a warning light, purple and blue light, no text",
+  "8": "City skyline at dawn over a financial district, quiet streets, cool blue tones, no text"
+ },
+ "caption_ko": "📊 luckyon 브리핑 · 2026.12.07(월) 아침\n\n금요일 미국장은 AI 악재에 크게 흔들렸습니다. 나스닥은 2.37% 내린 24,186.78, S&P 500은 1.47% 내린 7,297.07, 다우는 0.77% 내린 50,760.79에 마감했습니다.\n\n필라델피아 반도체지수는 6.40% 급락했습니다. 엔비디아 -7.81%, AMD -8.01%, 마이크론 -4.47%. 엔비디아의 10-Q 제출 연기 신고와 오픈AI 매출 목표 미달 보도가 겹쳤습니다.\n\n美 11월 비농업 고용은 6천명 줄어 예상(+9만명)을 밑돌았고 실업률은 4.0%였습니다. 10년물은 5.01%, VIX는 21.67, 비트코인은 주말 한때 4만864달러까지 밀렸다가 46,387달러입니다. 이번 주 목요일 새벽 4시(한국시간) 연준 결정이 나옵니다.\n\n💾 저장하고 매일 확인하세요 · 팔로우하면 아침·저녁 브리핑을 받아볼 수 있어요.\n\n🌙 다음 브리핑 — 오늘 밤 9시, 미국장 개장 전\n\n#luckyon브리핑 #미국증시 #나스닥 #엔비디아 #반도체 #오픈AI #비트코인 #고용지표 #미국10년물 #FOMC #코스피 #환율 #금값 #경제브리핑 #주식",
+ "caption_en": "📊 luckyon Briefing · Mon, Dec 7, 2026 · Morning\n\nFriday’s US session was rattled by AI worries. The Nasdaq fell 2.37% to 24,186.78, the S&P 500 fell 1.47% to 7,297.07 and the Dow fell 0.77% to 50,760.79.\n\nThe Philadelphia semiconductor index plunged 6.40%. Nvidia −7.81%, AMD −8.01%, Micron −4.47%, as Nvidia’s 10-Q delay filing and the OpenAI revenue-miss report hit together.\n\nUS November payrolls fell 6,000 versus a +90,000 estimate, with the jobless rate at 4.0%. The 10-year yield is 5.01%, the VIX 21.67, and Bitcoin, after a weekend low of $40,864, trades at $46,387. The Fed decides at 04:00 KST Thursday.\n\n💾 Save this and check back every day · Follow for morning and evening briefs.\n\n🌙 Next brief — 9 PM KST, before the US open\n\n#luckyonBriefing #USStocks #Nasdaq #Nvidia #Semiconductors #OpenAI #Bitcoin #JobsReport #Treasury #FOMC #KOSPI #Gold #Markets #Investing",
+ "sources": [
+  "Yahoo Finance",
+  "FMP",
+  "CNN Fear & Greed",
+  "WSJ",
+  "US Labor Dept.",
+  "University of Michigan",
+  "Kyodo",
+  "FXStreet"
+ ]
+}
