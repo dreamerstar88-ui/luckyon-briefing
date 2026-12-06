@@ -431,6 +431,7 @@ mcp__FMP__marketHours, endpoint: "holidays-by-exchange", exchange: "KRX", from_d
 1. **`ROUTINE_COMMON.md` §3 의 발행 전 통합 검증(A~E)** 을 반드시 거친다. 통과 전에는 콘텐츠 JSON 을 확정하지 않고, **카드도 아직 렌더하지 않는다.**
 2. **`FORMAT_BRIEFING.md` §5 스키마**로 `content/<DATE>-<SESSION>.json` 을 저장한다. `content/` 의 가장 최근 파일을 예시로 참고하되 반드시 이번 세션 내용으로 새로 만든다. **`econ`·`ai` 필드는 쓰지 않는다** (렌더러가 하위 호환으로 남겨둔 것일 뿐).
    - `pm` 세션은 먼저 `content/<DATE>-am.json` 을 읽고 **아침에 이미 다룬 항목은 제외한다.** (파일이 없으면 `content/` 의 가장 최근 파일을 참고하되, 없다고 중단하지 않는다.)
+   - 저장한 뒤 렌더 전에 `node scripts/check-ko-en.mjs <DATE> <SESSION>` 를 돌려 `✅` 가 나올 때까지 고친다 (`ROUTINE_COMMON.md` §3 B «한영 뜻 뒤집힘» — 사이드카·환율 방향·연속 일수가 영어판에서 뒤집혀 나간 회차가 여럿이었다).
 3. **`FORMAT_BRIEFING.md` §6** 대로 ko·en 카드를 렌더링하고 9장 전부 분량 초과를 눈으로 확인한다.
 4. **`ROUTINE_COMMON.md` §4~§7** 대로 커밋·푸시 → 토큰 점검 → Instagram 발행 → 카카오톡 알림 → 마무리 보고.
 

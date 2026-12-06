@@ -1,0 +1,37 @@
+#!/usr/bin/env node
+// 그날(한국 날짜) 아침·저녁 브리핑이 인스타에 한국어·영어로 다 올라갔는지 확인한다.
+// 2026-08-03 저녁 브리핑이 커밋까지만 하고 발행 단계가 안 돌아 빠졌는데 아무도 몰랐다 — 그래서 스토리 루틴이 매일 이걸 돌린다.
+//
+// 사용: node scripts/check-published.mjs [YYYY-MM-DD]   (없으면 오늘 한국 날짜)
+// 필요한 환경변수: IG_ACCESS_TOKEN · IG_USER_ID · (선택) GRAPH_VERSION
+// 빠진 게 있으면 종료 코드 1, 다 있으면 0, 주말이면 0.
+//
+// 가르는 법(2026-12-06 지난 게시물 591개로 시험: 브리핑 394개 중 392개 맞음, 브리핑 아닌 것 섞임 0):
+// 캐러셀 · 평일 · 한국 시각 05~12시 = 아침, 18~23시 = 저녁 · 캡션에 luckyon/브리핑/brief · 주간 결산·다음 주 일정 제외.
+// shortcut: 캡션에 그 세 낱말이 하나도 없으면 «없음»으로 나온다(8/6 저녁 2개) — 그때는 캡션에 «luckyon» 을 넣는다.
+const VER = process.env.GRAPH_VERSION || 'v21.0';
+const TOKEN = process.env.IG_ACCESS_TOKEN, USER = process.env.IG_USER_ID;
+if (!TOKEN || !USER) { console.error('IG_ACCESS_TOKEN · IG_USER_ID 환경변수가 필요하다'); process.exit(2); }
+
+const kst = d => new Date(d.getTime() + 9 * 3600e3);   // UTC 메서드로 한국 시각을 읽는다
+const day = process.argv[2] || kst(new Date()).toISOString().slice(0, 10);
+const wd = new Date(day + 'T00:00:00Z').getUTCDay();
+if (wd === 0 || wd === 6) { console.log(`⏭️ ${day} 주말 — 평일 브리핑 확인 안 함`); process.exit(0); }
+
+const res = await fetch(`https://graph.instagram.com/${VER}/${USER}/media?fields=timestamp,caption,media_type&limit=50&access_token=${TOKEN}`);
+const j = await res.json();
+if (!res.ok) { console.error('인스타 목록을 못 받음:', JSON.stringify(j.error || j)); process.exit(2); }
+
+const seen = new Set();
+for (const m of j.data || []) {
+  const t = kst(new Date(m.timestamp.replace(/\+0000$/, 'Z')));
+  if (m.media_type !== 'CAROUSEL_ALBUM' || t.toISOString().slice(0, 10) !== day) continue;
+  const h = t.getUTCHours(), c = m.caption || '';
+  const ses = h >= 5 && h < 13 ? 'am' : h >= 18 ? 'pm' : null;
+  if (!ses || !/luckyon|브리핑|brief/i.test(c) || /한 주 결산|다음 주 일정|week ahead|weekly/i.test(c.slice(0, 80))) continue;
+  seen.add(`${ses}-${/[가-힣]/.test(c.slice(0, 200)) ? 'ko' : 'en'}`);
+}
+const want = { 'am-ko': '아침 한국어', 'am-en': '아침 영어', 'pm-ko': '저녁 한국어', 'pm-en': '저녁 영어' };
+const miss = Object.keys(want).filter(k => !seen.has(k)).map(k => want[k]);
+console.log(miss.length ? `❌ ${day} 브리핑 빠짐: ${miss.join(' · ')}` : `✅ ${day} 아침·저녁 브리핑 한국어·영어 모두 올라감`);
+process.exitCode = miss.length ? 1 : 0;   // fetch 뒤 process.exit() 는 윈도 노드에서 libuv 단언 오류(127)로 죽는다

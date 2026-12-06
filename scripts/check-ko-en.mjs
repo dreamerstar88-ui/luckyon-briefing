@@ -1,0 +1,129 @@
+#!/usr/bin/env node
+// 브리핑 콘텐츠 JSON 의 한국어·영어 짝에서 «뜻이 뒤집힌 번역»과 되풀이된 표기 실수를 기계로 잡는다.
+// 2026-12-06 아침·저녁 202회차 전수 검토에서 실제로 나간 실수만 규칙으로 옮겼다(ROUTINE_COMMON.md §3 B «한영 뜻 뒤집힘»).
+//
+// 사용: node scripts/check-ko-en.mjs <DATE> <SESSION>        (content/<DATE>-<SESSION>.json)
+//       node scripts/check-ko-en.mjs path/a.json path/b.json  (여러 파일 — 지난 회차 회귀 검사용)
+// 걸린 것이 하나라도 있으면 종료 코드 1. 렌더 전에 0 이 될 때까지 고친다.
+import fs from 'node:fs';
+import path from 'node:path';
+
+const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+
+// 한국어·영어 짝 모으기: x_ko ↔ x_en (문자열·배열), {ko, en} 객체
+function pairs(o, p = '', out = []) {
+  if (Array.isArray(o)) { o.forEach((v, i) => pairs(v, `${p}[${i}]`, out)); return out; }
+  if (!o || typeof o !== 'object') return out;
+  if (typeof o.ko === 'string' && typeof o.en === 'string') out.push([p, o.ko, o.en]);
+  for (const [k, v] of Object.entries(o)) {
+    if (k.endsWith('_ko') && (k.slice(0, -3) + '_en') in o) {
+      const e = o[k.slice(0, -3) + '_en'];
+      if (typeof v === 'string' && typeof e === 'string') out.push([`${p}.${k}`, v, e]);
+      else if (Array.isArray(v) && Array.isArray(e)) v.forEach((s, i) => typeof s === 'string' && typeof e[i] === 'string' && out.push([`${p}.${k}[${i}]`, s, e[i]]));
+    }
+    if (v && typeof v === 'object') pairs(v, `${p}.${k}`, out);
+  }
+  return out;
+}
+const strings = (o, p = '', out = []) => {
+  if (typeof o === 'string') out.push([p, o]);
+  else if (Array.isArray(o)) o.forEach((v, i) => strings(v, `${p}[${i}]`, out));
+  else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) strings(v, `${p}.${k}`, out);
+  return out;
+};
+const isEn = p => /(_en\b|\.en$|_en\[)/.test(p);
+const isKo = p => /(_ko\b|\.ko$|_ko\[)/.test(p);
+const noTags = s => s.replace(/#\S+/g, '');
+const cut = (s, m) => { const i = Math.max(0, m.index - 25); return '…' + s.slice(i, m.index + m[0].length + 20).replace(/\n/g, ' ') + '…'; };
+
+// 원화 방향: 한국어는 «환율 하락 = 원화 강세». 한 문장에 두 방향 낱말이 다 있으면(«내려앉으며 … 최고 수준의 강세») 판정하지 않는다
+const KO_STRONG = /(환율|원\/달러)[^.。!?]{0,45}?(하락|내려|내린|내렸|밀려|밀린|밀렸|최저|떨어)|원화[^.。!?]{0,8}강세/;
+const KO_WEAK = /(환율|원\/달러)[^.。!?]{0,45}?(상승|올라|오른|올랐|최고|치솟)|원화[^.。!?]{0,8}약세/;
+const koWon = ko => { const s = KO_STRONG.test(ko), w = KO_WEAK.test(ko); return s === w ? null : s ? 'strong' : 'weak'; };
+// «won» 이 주어일 때만 — «won-dollar rate fell»·«Won Strengthens as USD/KRW Falls» 의 동사는 환율 쪽이라 뺀다
+const enWon = verbs => new RegExp(`\\bwon\\b(?![-/]dollar)(?:(?!USD|KRW|dollar|rate|index)[^.;]){0,30}?\\b(${verbs})\\b`, 'i');
+const EN_WEAK = enWon('slid|slides|slipped|slips|fell|falls|weakened|weakens|weakest|weaker|edged (?:down|lower)|to an? [\\w-]+ low');
+const EN_STRONG = enWon('rose|rises|gained|gains|strengthened|strengthens|strongest|stronger|edged (?:up|higher)|to an? [\\w-]+ high');
+
+// 짝 규칙 — 한국어 쪽과 영어 쪽을 같이 봐야 판정되는 것
+const PAIR_RULES = [
+  ['사이드카를 circuit breaker 로 옮김', (ko, en) => /사이드카/.test(ko) && !/서킷브레이커/.test(ko) && /circuit[- ]breakers?/i.exec(en)],
+  ['환율 하락(원화 강세)을 «won 약세»로 옮김', (ko, en) => koWon(ko) === 'strong' && EN_WEAK.exec(en)],
+  ['환율 상승(원화 약세)을 «won 강세»로 옮김', (ko, en) => koWon(ko) === 'weak' && EN_STRONG.exec(en)],
+  // 「N거래일 만에 하락」 = N−1일 연속 상승 뒤 하락. 어느 쪽이 틀렸는지는 회차마다 달랐다(8/6 am 은 한국어, 9/22 pm 은 영어) — 시세로 센다
+  ['한영 연속 일수가 하나 어긋남(«N거래일 만에 하락» = N−1일 연속 상승) — 시세로 세어 둘 다 맞춘다', (ko, en) => {
+    const m = /(\d+)\s*거래일\s*만에\s*(하락|반락|약세)/.exec(ko); if (!m) return null;
+    const n = +m[1], w = NUM[n] || '@';
+    return new RegExp(`\\b(${n}|${w})(-| )(day|session|straight)s?[- ]?(win|winning|gain|streak|rall)|\\b(${n}|${w}) (straight |consecutive )?(days|sessions) (of gains|above|higher|up)`, 'i').exec(en);
+  }],
+  ['한영 연속 일수가 하나 어긋남(«N거래일 만에 반등» = N−1일 연속 하락) — 시세로 세어 둘 다 맞춘다', (ko, en) => {
+    const m = /(\d+)\s*거래일\s*만에\s*(반등|상승)/.exec(ko); if (!m) return null;
+    const n = +m[1], w = NUM[n] || '@';
+    return new RegExp(`\\b(${n}|${w})(-| )(day|session)s?[- ]?(losing|decline|slide|losses)|\\b(${n}|${w}) (straight |consecutive )?(days|sessions) (of (losses|declines)|lower|down)`, 'i').exec(en);
+  }],
+];
+
+// 한 언어만 보는 규칙
+const KO_RULES = [
+  ['「만에」 붙여 씀 — 띄어 쓴다(«8거래일 만에»)', /\d(거래일|일|주|개월|년)만에/],
+  ['같은 낱말 되풀이', /([가-힣]{2,})\s+\1(?![가-힣])/],
+  ['맞춤법', /안팎로|됬|몇일|어떻해|할께|샌프란서(?!스)/],
+  ['이름 표기 통일 — «앤트로픽»', /앤스로픽/],
+  ['이름 표기 통일 — «슈퍼마이크로»', /수퍼마이크로/],
+];
+const EN_RULES = [
+  ['영어에 «%p» — «pp» 또는 «percentage points»', /\d%p\b/],
+  ['«buy-side circuit breaker» 는 없는 제도 — buy-side sidecar', /buy-side circuit breaker/i],
+  ['이름 표기 통일 — «SK hynix»', /\bSK Hynix\b/],
+  ['이름 표기 통일 — «KOSPI»·«KOSDAQ»', /\b(Kospi|Kosdaq)\b/],
+  ['원화 금액 표기 통일 — «₩1.2T»·«₩345B»', /₩[\d.,]+\s?(tn|bn)\b|\b(trillion|billion) won\b|\bKRW [\d.,]+ (trillion|billion)\b/],
+];
+
+function check(file) {
+  return checkData(JSON.parse(fs.readFileSync(file, 'utf8')), path.basename(file, '.json'));
+}
+function checkData(d, name) {
+  const ses = d.session || (name.match(/-(am|pm|sat|sun)$/) || [])[1];
+  const found = [];
+  for (const [p, ko, en] of pairs(d)) {
+    for (const [msg, f] of PAIR_RULES) { const m = f(ko, noTags(en)); if (m) found.push([`${p} (영어 쪽)`, msg, cut(noTags(en), m)]); }
+  }
+  for (const [p, s] of strings(d)) {
+    if (p.startsWith('.sources')) continue;
+    if (isKo(p)) {
+      for (const [msg, re] of KO_RULES) { const m = re.exec(s); if (m) found.push([p, msg, cut(s, m)]); }
+      if (ses === 'pm') { const m = /오늘 새벽[^.。!?]{0,70}?(예정|있다|나온다|발표한다|공개된다|열린다|(결정|발표)\s*$)/.exec(s); if (m) found.push([p, '저녁판에 «오늘 새벽 … 예정» — 이미 지난 시각(«내일 새벽»)', cut(s, m)]); }
+      const y = /어제\s*\((\d{1,2})\/(\d{1,2})/.exec(s);
+      if (y && d.date) {
+        const prev = new Date(d.date + 'T00:00:00Z'); prev.setUTCDate(prev.getUTCDate() - 1);
+        if (+y[1] !== prev.getUTCMonth() + 1 || +y[2] !== prev.getUTCDate()) found.push([p, `«어제(${y[1]}/${y[2]})» — 회차 날짜의 어제는 ${prev.getUTCMonth() + 1}/${prev.getUTCDate()}`, cut(s, y)]);
+      }
+    }
+    if (isEn(p)) for (const [msg, re] of EN_RULES) { const m = re.exec(noTags(s)); if (m) found.push([p, msg, cut(noTags(s), m)]); }
+  }
+  return [name, found];
+}
+
+const args = process.argv.slice(2);
+if (args[0] === '--self-test') {
+  // 2026-08~09 에 실제로 나간 틀린 짝 5개는 걸리고, 맞게 쓴 짝 3개는 안 걸려야 한다
+  const bad = { date: '2026-09-22', session: 'pm', summary: {
+    lines_ko: ['코스닥은 매수 사이드카가 발동됐다.', '원/달러 환율은 1,372원대까지 밀려 13개월 만에 최저치를 기록했다.', '코스닥, 6거래일 만에 하락', '오늘 새벽 3시(KST)에는 FOMC 결과 발표가 예정돼 있다.', '8거래일만에 반등'],
+    lines_en: ['KOSDAQ triggered a circuit breaker.', 'The won slid to a 13-month low near 1,372 per dollar.', 'KOSDAQ Snaps 6-Session Streak', 'FOMC results are due at 3 AM KST.', 'First rebound in 8 sessions'] } };
+  const good = { date: '2026-09-22', session: 'pm', summary: {
+    lines_ko: ['원/달러 환율이 1,380.9원으로 내렸다.', '원/달러가 1,381원대로 내려 원화가 강세였다.', '코스닥, 6거래일 만에 하락'],
+    lines_en: ['The won-dollar rate fell to 1,380.9.', 'Won Strengthens as USD/KRW Falls to the 1,381 Level', 'KOSDAQ falls for the first time in 6 sessions'] } };
+  const nb = checkData(bad, 'self-bad')[1].length, ng = checkData(good, 'self-good')[1].length;
+  console.log(`자체 시험: 틀린 짝 5개 중 ${nb}개 걸림 · 맞는 짝 3개 중 ${ng}개 걸림`);
+  process.exit(nb === 5 && ng === 0 ? 0 : 1);
+}
+const files = args.length === 2 && /^\d{4}-\d{2}-\d{2}$/.test(args[0]) ? [`content/${args[0]}-${args[1]}.json`] : args;
+if (!files.length) { console.error('사용: node scripts/check-ko-en.mjs <DATE> <SESSION>  |  파일 경로…'); process.exit(2); }
+let total = 0;
+for (const f of files) {
+  const [name, found] = check(f);
+  total += found.length;
+  for (const [p, msg, s] of found) console.log(`✗ ${name} ${p} — ${msg}\n    ${s}`);
+}
+console.log(total ? `\n걸린 곳 ${total}개 (파일 ${files.length}개) — 고친 뒤 다시 돌린다` : `✅ 한영 검사 통과 (파일 ${files.length}개)`);
+process.exit(total ? 1 : 0);

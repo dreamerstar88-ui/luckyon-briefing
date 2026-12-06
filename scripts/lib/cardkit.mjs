@@ -187,6 +187,8 @@ export function breadthRow(b, { labelW, barRight = 260 }) {
 // ── 투자자별 순매수 (0 기준 좌우 막대) ──────────────────────────────
 export function flowRows(rows, { labelW, unit = '', valW = 190 }) {
   if (!rows || !rows.length) return '';
+  // 문자열 값은 막대 폭이 NaN 이 되어 조용히 깨진다 — 렌더를 멈춰 알린다 (FORMAT_BRIEFING §2 flows)
+  for (const r of rows) if (typeof r.value !== 'number') throw new TypeError(`flows.rows[].value 는 숫자여야 한다: ${JSON.stringify(r.value)}`);
   const mx = Math.max(...rows.map(r => Math.abs(r.value)), 0.0001);
   const body = rows.map(r => {
     const c = r.value >= 0 ? PAL.up : PAL.down;
@@ -198,7 +200,7 @@ export function flowRows(rows, { labelW, unit = '', valW = 190 }) {
         <div style="position:absolute; left:50%; top:-11px; bottom:-11px; width:1px; background:${PAL.axis};"></div>
         <div style="position:absolute; ${r.value >= 0 ? `left:50%; width:${pct}%;` : `right:50%; width:${pct}%;`} top:0; height:24px; background:${c}; border-radius:2px;"></div>
       </div>
-      <div style="width:${valW}px; padding-left:22px; font-size:17px; font-weight:700; color:${c}; font-variant-numeric:tabular-nums;">${r.value > 0 ? '+' : ''}${r.value.toFixed(2)}</div>
+      <div style="width:${valW}px; padding-left:22px; font-size:17px; font-weight:700; color:${c}; font-variant-numeric:tabular-nums;">${r.value > 0 ? '+' : ''}${r.value.toLocaleString('en-US', { maximumFractionDigits: 2 })}</div>
     </div>`;
   }).join('');
   return body + (unit ? `<div style="text-align:right; padding-right:${valW - 22}px; margin-top:-6px; font-size:13px; color:${PAL.faint};">${esc(unit)}</div>` : '');

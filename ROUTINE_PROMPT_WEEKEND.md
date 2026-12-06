@@ -407,6 +407,7 @@ node scripts/fetch-sat-indexes.mjs <금요일 날짜> > /tmp/sat-idx.json
    - `headline`: 두 세션 모두 `cover.headline` 이다. 최상위 `headline_*` 는 주말에서 쓰지 않는다.
    - `caption`: sat 은 "한 주 결산"임을, sun 은 "다음 주 일정"임을 첫 줄에 밝힌다.
    - `sun` 세션은 먼저 같은 주 `sat` 파일을 읽고 **토요일에 이미 다룬 항목을 그대로 반복하지 않는다.**
+   - 저장한 뒤 렌더 전에 `node scripts/check-ko-en.mjs <DATE> <SESSION>` 를 돌려 `✅` 가 나올 때까지 고친다 (`ROUTINE_COMMON.md` §3 B «한영 뜻 뒤집힘»).
 3. **`FORMAT_BRIEFING.md` §6** 대로 ko·en 카드를 렌더링하고 **전부 분량 초과를 눈으로 확인한다**
    (**sat·sun 모두 10장**). 명령은 세 세션 모두 `node scripts/render-cards.mjs <DATE> <lang> <SESSION>` 이며
    주말이면 렌더러가 알아서 전용 렌더러로 넘긴다.
