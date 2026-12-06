@@ -1,11 +1,15 @@
 // render-cards-day.mjs
-// 평일 브리핑(am·pm) 카드 10장. 2026-08-22 에 사용자와 확정한 디자인이다.
-// `render-cards.mjs <date> <lang> am|pm` 이 이 파일로 위임한다 (주말과 같은 패턴).
+// 평일 브리핑(am·pm) 카드 10장. `render-cards.mjs <date> <lang> am|pm` 이 이 파일로 위임한다 (주말과 같은 패턴).
 //
-// 이 디자인이 이전과 다른 점
-//   · 카드마다 **그 내용으로 만든 사진**이 배경에 깔린다 (scripts/gen-card-photos.mjs).
-//   · 수치를 문장이 아니라 **선 차트·발산 막대·순위 막대·비율 띠**로 보여준다.
-//   · 본문이 5장에서 8장으로 늘어 총 10장이다 (인스타 캐러셀 상한).
+// 2026-12-07 「1안」 — 사용자가 고른 판(브리핑 모션그래픽 시안_2026-12-06/1안, 기사는 4건으로).
+//   · 휴대폰에서 읽히게 글자를 키웠다: 가장 작은 글자 24px(머리 날짜·쪽수·영어 꼭지 이름·각주),
+//     본문 32px, 장 제목 46~54px. 지금까지는 12~18px 이었다.
+//   · 위치를 하나하나 박지 않고 위에서 아래로 흐르게 놓는다(본문 칸 data-main). 제목이 두 줄이 돼도
+//     부제가 밀려 내려가 겹칠 수 없다(전에는 4장에서 겹쳤다).
+//   · 넘치면 글자를 줄이지 않고 항목을 줄인다. 장마다 후보 판을 순서대로 그려 보고 본문 칸을 넘지 않는
+//     첫 판을 찍는다 — 어느 판을 썼는지 로그에 「· 카드N: …」로 남는다.
+//   · 보이는 개수: 2장 지표 8칸 · 6장 6칸 · 7·8장 기사 4건 · 9장 일정 5건(cardkit LIMITS).
+//   · 찍은 뒤 배치를 잰다(lib/card-check.mjs). 글자 겹침·잘림이 있으면 「배치 점검」 줄로 알린다.
 //
 // 장 구성 (고정)
 //   1 표지 · 2 시장 한눈에 · 3 지수 기록 · 4 섹터별 등락 · 5 거래대금 상위
@@ -16,9 +20,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  W, H, M, PAL, FONT_CSS, esc, dirColor, pctColor, fmtPct,
-  photoLayer, proLine, proBars, hbarRank, breadthRow, flowRows, timeline, ICONS,
+  W, H, M, PAL, FONT_CSS, LIMITS, esc, dirColor, pctColor, fmtPct,
+  photoLayer, lineChart, firstSentence, pickSchedule, ICONS,
 } from './lib/cardkit.mjs';
+import { layoutProbe } from './lib/card-check.mjs';
 import { lookupRef } from './lib/stat-refs.mjs';
 
 const date = process.argv[2];
@@ -30,20 +35,18 @@ const C = JSON.parse(fs.readFileSync(path.join(root, 'content', `${date}-${sessi
 const outDir = path.join(root, 'cards', date, session, lang);
 fs.mkdirSync(outDir, { recursive: true });
 
-const t = (ko, en) => (lang === 'ko' ? ko : en);
+const ko = lang === 'ko';
+const t = (k, e) => (ko ? k : e);
 // 언어무관(invariant) 필드 자리에 {ko,en} 객체를 넣으면 번역, 문자열이면 그대로(invariant) —
-// cover_kicker/cover_facts 와 같은 이유(§4). "예상 X 상회" 같은 문장형 delta 가 stats 에도
-// 새어 들어간 적이 있어(2026-08-25) stats[].delta 에도 같은 탈출구를 둔다.
+// cover_kicker/cover_facts 와 같은 이유(§4). stats[].delta 에도 같은 탈출구를 둔다.
 const tf = v => (v && typeof v === 'object') ? t(v.ko, v.en) : v;
 const DATE_LABEL = t(C.dateLabel_ko, C.dateLabel_en);
 
 // 영어 카드를 그릴 때 invariant 필드에 한글이 남아 있으면 **렌더 로그에 크게 경고한다.**
-// 문서(§4)와 검증 에이전트에만 맡겼더니 목록에서 빠진 필드가 그대로 새어 나갔다 —
-// rank_title/econ_title/rank_unit/sector_title 이 8/24~8/26 회차 영어 카드에 한글로
-// 나간 것을 사용자가 발견했다(2026-08-26). 사람이 목록을 관리하는 대신 렌더러가
-// 매번 스스로 검사하게 한다. 고치는 법은 그 필드를 {ko,en} 객체로 감싸는 것이다.
-const HANGUL = /[\u3131-\u318E\uAC00-\uD7A3]/;
-if (lang === 'en') {
+// rank_title/econ_title/rank_unit/sector_title 이 8/24~8/26 회차 영어 카드에 한글로 나간 것을
+// 사용자가 발견했다(2026-08-26). 고치는 법은 그 필드를 {ko,en} 객체로 감싸는 것이다.
+const HANGUL = /[ㄱ-ㆎ가-힣]/;
+if (!ko) {
   const flat = v => (v && typeof v === 'object' && !Array.isArray(v)) ? '' : String(v ?? '');
   const bad = [];
   const chk = (name, v) => { if (HANGUL.test(flat(v))) bad.push(`${name}: ${flat(v)}`); };
@@ -66,12 +69,10 @@ if (lang === 'en') {
 }
 const TOTAL = 10;
 
-// 본문 섹션은 제목으로 찾는다. 없으면 null 을 돌려주고 카드가 알아서 비운다 —
-// 그날 재료가 없다고 브리핑 전체를 멈추지 않는다.
+// 본문 섹션은 제목으로 찾는다. 없으면 null — 그날 재료가 없다고 브리핑 전체를 멈추지 않는다.
 const sec = nameKo => (C.sections || []).find(s => s.title_ko === nameKo) || null;
 
 // 배경 사진: 그날 만든 것이 1순위, 없으면 번들 사진으로 내려간다.
-// gen-card-photos.mjs 가 data/card-photos/<date>-<session>/card<n>.jpg 에 넣는다.
 const FALLBACK = { 2: 'ticker.jpg', 3: 'nyse.jpg', 4: 'vaccine.jpg', 5: 'ticker.jpg',
                    6: 'datacenter.jpg', 7: 'semiconductor.jpg', 8: 'fed.jpg', 9: 'seoul.jpg' };
 const TINT = { 2: '#96b4dc', 3: '#ffce8c', 4: '#96d7c8', 5: '#ffc88c',
@@ -83,8 +84,6 @@ function bg(n) {
   if (fs.existsSync(gen)) return photoLayer(`../../data/card-photos/${date}-${session}/card${n}.jpg`, TINT[n] || '#c8c8c8');
   return FALLBACK[n] ? photoLayer(`../../assets/photos/${FALLBACK[n]}`, TINT[n]) : '';
 }
-
-// 표지 사진은 흐리지 않고 위쪽 절반에 그대로 쓴다.
 function coverSrc() {
   const gen = path.join(root, 'data', 'card-photos', `${date}-${session}`, 'card1.jpg');
   if (fs.existsSync(gen)) return `../../data/card-photos/${date}-${session}/card1.jpg`;
@@ -98,37 +97,39 @@ const BRAND_FOOT = `<img src="../../assets/brand/wordmark-briefing.png" style="h
 const header = () => `
   <div style="position:absolute; left:${M}px; right:${M}px; top:52px; display:flex; justify-content:space-between; align-items:center; z-index:2;">
     ${BRAND_MAIN}
-    <div style="font-size:16px; font-weight:500; color:${PAL.dim};">${esc(DATE_LABEL)}</div>
+    <div style="font-size:24px; font-weight:500; color:${PAL.dim};">${esc(DATE_LABEL)}</div>
   </div>`;
 
 const footer = (n, left) => `
   <div style="position:absolute; left:${M}px; right:${M}px; bottom:58px; z-index:2;">
     <div style="height:1px; background:${PAL.rule}; margin-bottom:22px;"></div>
     <div style="display:flex; justify-content:space-between; align-items:center;">
-      ${left ? `<div style="font-size:17px; color:${PAL.dim};">${esc(left)}</div>` : BRAND_FOOT}
-      <div style="font-size:16px; font-weight:700; color:${PAL.text}; font-variant-numeric:tabular-nums;">${n} / ${TOTAL}</div>
+      ${left ? `<div style="font-size:24px; color:${PAL.dim};">${esc(left)}</div>` : BRAND_FOOT}
+      <div style="font-size:24px; font-weight:700; color:${PAL.text}; font-variant-numeric:tabular-nums;">${n} / ${TOTAL}</div>
     </div>
   </div>`;
 
-const kicker = (y, label) => `
-  <div style="position:absolute; left:${M}px; top:${y}px; display:flex; align-items:center; gap:14px; z-index:2;">
-    <div style="width:34px; height:2px; background:${PAL.accent};"></div>
-    <div style="font-size:14px; font-weight:700; color:${PAL.accent}; letter-spacing:0.16em;">${esc(label)}</div>
+// 본문 칸: 머리 아래(124px)부터 바닥 줄 위(1350-130)까지. 안의 것은 위에서 아래로 흐른다.
+const main = inner => `
+  <div data-main="본문 칸" style="position:absolute; left:${M}px; right:${M}px; top:124px; bottom:130px; display:flex; flex-direction:column; z-index:2;">${inner}
   </div>`;
-
-const title = (y, txt, size = 42) => `
-  <div style="position:absolute; left:${M}px; right:${M}px; top:${y}px; font-size:${size}px; font-weight:900;
-              color:${PAL.text}; line-height:1.16; letter-spacing:-0.02em; z-index:2;">${esc(txt)}</div>`;
-
-const subline = (y, txt) => txt ? `
-  <div style="position:absolute; left:${M}px; right:${M}px; top:${y}px; font-size:17px; color:${PAL.dim}; z-index:2;">${esc(txt)}</div>` : '';
-
-// ※ 각주 — 카드 아래쪽에 구분선과 함께. 푸터에 닿지 않도록 bottom 기준으로 앉힌다.
-const noteBlock = (txt, bottom = 132) => txt ? `
-  <div style="position:absolute; left:${M}px; right:${M}px; bottom:${bottom}px; z-index:2;">
-    <div style="height:1px; background:${PAL.rule}; margin-bottom:22px;"></div>
-    <div style="font-size:18px; line-height:1.55; color:${PAL.body};">※ ${esc(txt)}</div>
-  </div>` : '';
+const kicker = label => `
+    <div style="flex:none; display:flex; align-items:center; gap:14px;">
+      <div style="width:34px; height:2px; background:${PAL.accent};"></div>
+      <div style="font-size:24px; font-weight:700; color:${PAL.accent}; letter-spacing:0.16em; line-height:1.2;">${esc(label)}</div>
+    </div>`;
+const title = (txt, size = 54) => `
+    <div style="flex:none; font-size:${size}px; font-weight:900; color:${PAL.text}; line-height:1.16; letter-spacing:-0.02em; margin-top:14px;">${esc(txt)}</div>`;
+const subline = txt => txt ? `
+    <div style="flex:none; font-size:28px; color:${PAL.dim}; line-height:1.4; margin-top:12px;">${esc(txt)}</div>` : '';
+// ※ 각주 — 본문 칸 맨 아래로 밀린다(margin-top:auto).
+const noteBlock = txt => txt ? `
+    <div style="flex:none; margin-top:auto; padding-top:22px;">
+      <div style="height:1px; background:${PAL.rule}; margin-bottom:18px;"></div>
+      <div style="font-size:24px; line-height:1.5; color:${PAL.body};">※ ${esc(String(txt).replace(/^※\s*/, ''))}</div>
+    </div>` : '';
+// 줄 끝에 「대비」·「기준」 한 낱말만 떨어지지 않게 붙인다.
+const glue = s => esc(s).replace(/ (대비|기준|종가)$/, '&nbsp;$1');
 
 const page = inner => `<!doctype html><html><head><meta charset="utf-8"><style>
   *{box-sizing:border-box;margin:0;padding:0}
@@ -139,169 +140,191 @@ const page = inner => `<!doctype html><html><head><meta charset="utf-8"><style>
        -webkit-font-smoothing:antialiased; word-break:keep-all; overflow-wrap:break-word;}
 </style></head><body>${inner}</body></html>`;
 
+// 후보 판: { html, note } — note 는 그 판이 무엇을 줄였는지(첫 판은 빈칸).
+const V = (html, note = '') => ({ html, note });
+const uniq = arr => [...new Set(arr)];
+
 // ══════════════════════════════════════════════════════════
 // 1 — 표지
 // ══════════════════════════════════════════════════════════
 function card1() {
   const ph = Math.round(H * 0.50);
-  const cover = coverSrc();
-
-  // cover_kicker·cover_facts 도 tf() 로 {ko,en} 객체를 받는다(§4) — 2026-08-25
-  // 사용자 피드백(한국어 카드 표지 하단이 통째로 영어로 나감)으로 추가했다.
   const kickerTxt = tf(C.cover_kicker);
-  const facts = (C.cover_facts || []).map(([icon, a, b]) => `
-    <div style="display:flex; align-items:flex-start; gap:26px; margin-bottom:30px;">
-      ${(ICONS[icon] || ICONS.chip)(42, PAL.accent)}
-      <div style="flex:1; min-width:0;">
-        <div style="font-size:25px; font-weight:700; color:${PAL.text}; line-height:1.3;">${esc(tf(a))}</div>
-        <div style="font-size:18px; color:${PAL.dim}; margin-top:8px; line-height:1.45;">${esc(tf(b))}</div>
-      </div>
-    </div>`).join('');
-
-  return `
+  const subTxt = t(C.headline_sub_ko, C.headline_sub_en);
+  const all = C.cover_facts || [];
+  const fact = ([icon, a, b], last) => `
+      <div style="display:flex; align-items:flex-start; gap:24px; ${last ? '' : 'margin-bottom:26px;'}">
+        <div style="flex:none; padding-top:2px;">${(ICONS[icon] || ICONS.chip)(44, PAL.accent)}</div>
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:34px; font-weight:700; color:${PAL.text}; line-height:1.3;">${esc(tf(a))}</div>
+          ${tf(b) ? `<div style="font-size:26px; color:${PAL.dim}; margin-top:6px; line-height:1.4;">${esc(tf(b))}</div>` : ''}
+        </div>
+      </div>`;
+  const make = n => {
+    const facts = all.slice(0, n);
+    return `
   <div style="position:absolute; left:0; top:0; width:${W}px; height:${ph}px; overflow:hidden;">
-    <div style="position:absolute; inset:0; background:url('${cover}') center/cover no-repeat; filter:grayscale(0.3) brightness(0.62) sepia(0.25);"></div>
+    <div style="position:absolute; inset:0; background:url('${coverSrc()}') center/cover no-repeat; filter:grayscale(0.3) brightness(0.62) sepia(0.25);"></div>
     <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(9,10,12,0.29) 0%, rgba(9,10,12,0.62) 55%, ${PAL.bg} 100%);"></div>
   </div>
   ${header()}
-  <div style="position:absolute; left:${M}px; top:${ph - 70}px; font-size:15px; font-weight:700; color:${PAL.accent}; letter-spacing:0.18em; z-index:2;">${esc(kickerTxt || '')}</div>
-  <div style="position:absolute; left:${M}px; right:${M}px; top:${ph + 40}px; z-index:2;">
-    <div style="font-size:50px; font-weight:900; line-height:1.24; letter-spacing:-0.025em; color:${PAL.text};">${esc(t(C.headline_ko, C.headline_en))}</div>
-    <div style="font-size:21px; color:${PAL.dim}; line-height:1.5; margin-top:20px;">${esc(t(C.headline_sub_ko, C.headline_sub_en))}</div>
-    <div style="height:1px; background:${PAL.rule}; margin:34px 0 30px;"></div>
-    ${facts}
+  <div data-main="표지 글 칸" data-toplimit="124" style="position:absolute; left:${M}px; right:${M}px; bottom:130px; z-index:2;">
+    ${kickerTxt ? `<div style="font-size:24px; font-weight:700; color:${PAL.accent}; letter-spacing:0.18em;">${esc(kickerTxt)}</div>` : ''}
+    <div style="font-size:50px; font-weight:900; line-height:1.24; letter-spacing:-0.025em; color:${PAL.text}; margin-top:${kickerTxt ? 56 : 0}px;">${esc(t(C.headline_ko, C.headline_en))}</div>
+    ${subTxt ? `<div style="font-size:28px; color:${PAL.dim}; line-height:1.45; margin-top:18px;">${esc(subTxt)}</div>` : ''}
+    ${facts.length ? `<div style="height:1px; background:${PAL.rule}; margin:30px 0 28px;"></div>${facts.map((f, i) => fact(f, i === facts.length - 1)).join('')}` : ''}
   </div>
   ${footer(1, t('오른쪽으로 넘겨보세요 →', 'Swipe to read →'))}`;
+  };
+  return uniq([3, 2, 1, 0].map(n => Math.min(n, all.length))).map(n => V(make(n), n < Math.min(3, all.length) ? `아래 줄 ${n}개로 줄임` : ''));
 }
 
 // ══════════════════════════════════════════════════════════
-// 2 — 시장 한눈에 (지표 10개)
+// 2 — 시장 한눈에 (지표 8칸, 2열)
 // ══════════════════════════════════════════════════════════
+// 보이는 칸: tile_main → tile_side → tile_rest 순서로 8칸. 선 차트는 3장에 같은 것이 크게 있어 여기서는 뺐다(1안).
+function shownTiles(c) {
+  const Mk = new Set((c.markets || []).map(m => m.label));
+  const order = [c.tile_main || 'NASDAQ', ...(c.tile_side || ['S&P 500', 'KOSPI']), ...(c.tile_rest || []),
+                 ...(c.markets || []).map(m => m.label)];
+  return uniq(order).filter(k => Mk.has(k));
+}
 function card2() {
   const Mk = Object.fromEntries((C.markets || []).map(m => [m.label, m]));
-  const main = C.tile_main || 'NASDAQ';
-  const m = Mk[main] || { value: '—', delta: '', dir: 'flat' };
-  const side = (C.tile_side || ['S&P 500', 'KOSPI']).filter(k => Mk[k]);
-  const rest = (C.tile_rest || []).filter(k => Mk[k]);
-
-  const gy = 292, gap = 16, total = W - M * 2;
-  const bw = Math.round(total * 0.585), sw = total - bw - gap, bh = 340;
-
-  const chart = C.chart_series_values
-    ? proLine(C.chart_series_values, C.chart_series_labels, {
-        x: 28, y: 206, w: bw - 56, h: bh - 224, yTicks: 3, lw: 3, labelEvery: 2,
-      })
-    : '';
-
-  const sideTiles = side.map((k, i) => {
-    const mm = Mk[k], sh = (bh - gap) / 2;
+  const mainKey = C.tile_main || 'NASDAQ';
+  const keys = shownTiles(C);
+  // 큰 칸의 「· 9거래일 차트」 는 차트가 빠졌으니 지운다.
+  const mainNote = String(tf(C.main_tile_note) || '').replace(/\s*·\s*\d+\s*(?:거래일 차트|-session chart)\s*$/i, '');
+  // 글자 크기는 그대로 두고, 넘치면 칸 안 여백부터 줄인다(tight). 그래도 넘치면 칸 수를 줄인다.
+  const tile = (k, tight) => {
+    const mm = Mk[k];
+    const note = k === mainKey ? mainNote : t(mm.note_ko, mm.note_en);
     return `
-    <div style="position:absolute; left:0; top:${i * (sh + gap)}px; width:${sw}px; height:${sh}px;
-                background:${PAL.tile}; border-radius:16px; padding:22px 24px;">
-      <div style="font-size:16px; font-weight:700; color:${PAL.dim}; letter-spacing:0.06em;">${esc(k)}</div>
-      <div style="font-size:32px; font-weight:800; color:${PAL.text}; margin-top:8px;">${esc(mm.value)}${mm.value_sub ? `<span style="font-size:15px; font-weight:600; color:${PAL.dim}; margin-left:6px;">${esc(tf(mm.value_sub))}</span>` : ''}</div>
-      <div style="font-size:20px; font-weight:700; color:${dirColor(mm.dir)}; margin-top:11px;">${esc(tf(mm.delta))}</div>
-      <div style="font-size:15px; color:${PAL.faint}; margin-top:11px; line-height:1.4;">${esc(t(mm.note_ko, mm.note_en))}</div>
-    </div>`;
-  }).join('');
-
-  const tile = (k, i, cols, h2, y) => {
-    const mm = Mk[k], u = (total - (cols - 1) * gap) / cols;
-    return `
-    <div style="position:absolute; left:${M + i * (u + gap)}px; top:${y}px; width:${u}px; height:${h2}px;
-                background:${PAL.tile}; border-radius:14px; padding:20px 21px; z-index:2;">
-      <div style="font-size:${cols === 4 ? 14 : 15}px; font-weight:700; color:${PAL.dim}; letter-spacing:0.06em;">${esc(k)}</div>
-      <div style="font-size:${cols === 4 ? 25 : 28}px; font-weight:800; color:${PAL.text}; margin-top:8px;">${esc(mm.value)}${mm.value_sub ? `<span style="font-size:${cols===4?12:14}px; font-weight:600; color:${PAL.dim}; margin-left:5px;">${esc(tf(mm.value_sub))}</span>` : ''}</div>
-      <div style="font-size:${cols === 4 ? 18 : 19}px; font-weight:700; color:${dirColor(mm.dir)}; margin-top:9px;">${esc(tf(mm.delta))}</div>
-      <div style="font-size:${cols === 4 ? 14 : 15}px; color:${PAL.faint}; margin-top:10px; line-height:1.4;">${esc(t(mm.note_ko, mm.note_en))}</div>
-    </div>`;
+      <div data-box="지표 ${esc(k)}" style="background:${PAL.tile}; border-radius:16px; padding:${['22px 26px', '16px 24px', '12px 22px'][tight]}; overflow:hidden; display:flex; flex-direction:column;">
+        <div style="font-size:26px; font-weight:700; color:${PAL.dim}; letter-spacing:0.04em; line-height:1.2;">${esc(k)}</div>
+        <div style="display:flex; align-items:baseline; flex-wrap:wrap; row-gap:4px; column-gap:14px; margin-top:${[10, 6, 4][tight]}px;">
+          <span style="font-size:46px; font-weight:800; color:${PAL.text}; line-height:1.15;">${esc(mm.value)}</span>
+          <span style="font-size:30px; font-weight:700; color:${dirColor(mm.dir)}; line-height:1.15;">${esc(tf(mm.delta))}</span>
+          ${mm.value_sub ? `<span style="font-size:24px; font-weight:600; color:${PAL.dim}; line-height:1.3;">${esc(tf(mm.value_sub))}</span>` : ''}
+        </div>
+        ${note ? `<div style="font-size:24px; color:${PAL.faint}; margin-top:${[10, 6, 4][tight]}px; line-height:1.35;">${glue(note)}</div>` : ''}
+      </div>`;
   };
-
-  const h2 = 196, y2 = gy + bh + gap, y3 = y2 + h2 + gap;
-  return `
-  ${bg(2)}${header()}
-  ${kicker(132, 'MARKETS AT A GLANCE')}
-  ${title(168, t('시장 한눈에', 'Markets at a Glance'))}
-  ${subline(226, tf(C.tile_lead))}
-  <div style="position:absolute; left:${M}px; top:${gy}px; width:${bw}px; height:${bh}px;
-              background:${PAL.tile}; border-radius:20px; z-index:2;">
-    <div style="position:absolute; left:28px; top:26px; font-size:17px; font-weight:700; color:${PAL.dim}; letter-spacing:0.06em;">${esc(main)}</div>
-    <div style="position:absolute; left:28px; top:56px; font-size:50px; font-weight:900; color:${PAL.text};">${esc(m.value)}${m.value_sub ? `<span style="font-size:22px; font-weight:600; color:${PAL.dim}; margin-left:8px;">${esc(tf(m.value_sub))}</span>` : ''}</div>
-    <div style="position:absolute; left:28px; top:126px; font-size:26px; font-weight:800; color:${dirColor(m.dir)};">${esc(tf(m.delta))}</div>
-    <div style="position:absolute; left:28px; top:170px; font-size:17px; color:${PAL.dim};">${esc(tf(C.main_tile_note) || '')}</div>
-    ${chart}
-  </div>
-  <div style="position:absolute; left:${M + bw + gap}px; top:${gy}px; width:${sw}px; height:${bh}px; z-index:2;">${sideTiles}</div>
-  ${rest.slice(0, 4).map((k, i) => tile(k, i, 4, h2, y2)).join('')}
-  ${rest.slice(4, 7).map((k, i) => tile(k, i, 3, h2, y3)).join('')}
-  ${noteBlock(t(C.market_note_ko, C.market_note_en), 150)}
+  const make = (n, tight) => `
+  ${bg(2)}${header()}${main(`
+    ${kicker('MARKETS AT A GLANCE')}
+    ${title(t('시장 한눈에', 'Markets at a Glance'))}
+    ${subline(tf(C.tile_lead))}
+    <div style="flex:none; display:grid; grid-template-columns:1fr 1fr; gap:${[18, 14, 10][tight]}px; margin-top:${[34, 26, 20][tight]}px;">${keys.slice(0, n).map(k => tile(k, tight)).join('')}
+    </div>
+    ${noteBlock(t(C.market_note_ko, C.market_note_en))}`)}
   ${footer(2)}`;
+  const N = Math.min(LIMITS.tiles, keys.length);
+  return [V(make(N, 0)), V(make(N, 1), '칸 안 여백 줄임'), V(make(N, 2), '칸 안 여백 더 줄임'),
+          ...uniq([6, 4].map(n => Math.min(n, N))).filter(n => n < N).map(n => V(make(n, 1), `지표 ${n}칸으로 줄임`))];
 }
 
 // ══════════════════════════════════════════════════════════
 // 3 — 지수 기록 (차트 + 지수 2개 + 등락 종목수 + 수급)
 // ══════════════════════════════════════════════════════════
+// 두 줄 막대 묶음(등락 종목수 · 투자자별 순매수). 이름 칸은 가장 긴 이름에 맞춘다(grid max-content).
+const barGrid = rows => `
+    <div style="flex:none; display:grid; grid-template-columns:max-content 1fr minmax(220px, max-content); column-gap:20px; align-items:center;">${rows}
+    </div>`;
 function card3() {
   const s = sec(C.record_section || '미국장 기록') || sec('코스피 · 코스닥 기록') || { stats: [] };
   const stats = (s.stats || []).slice(0, 2);
-  const u = (W - M * 2 - 24) / 2;
+  const idx = st => `
+      <div style="flex:1; min-width:0;">
+        <div style="font-size:26px; font-weight:700; color:${PAL.dim}; letter-spacing:0.04em;">${esc(t(st.label_ko, st.label_en))}</div>
+        <div style="display:flex; align-items:baseline; flex-wrap:wrap; row-gap:4px; column-gap:16px; margin-top:8px;">
+          <span style="font-size:50px; font-weight:900; color:${PAL.text}; line-height:1.15;">${esc(st.value)}</span>
+          <span style="font-size:30px; font-weight:800; color:${dirColor(st.dir)};">${esc(tf(st.delta))}</span>
+        </div>
+        ${t(st.sub_ko, st.sub_en) ? `<div style="font-size:24px; color:${PAL.faint}; margin-top:8px; line-height:1.4;">${esc(t(st.sub_ko, st.sub_en))}</div>` : ''}
+      </div>`;
+  const label = txt => `
+    <div style="flex:none; font-size:26px; font-weight:700; color:${PAL.dim}; letter-spacing:0.04em; margin-top:24px; margin-bottom:6px;">${esc(txt)}</div>`;
 
-  const bigStats = stats.map((st, i) => `
-    <div style="position:absolute; left:${M + i * (u + 24)}px; top:628px; width:${u}px; z-index:2;">
-      <div style="font-size:17px; font-weight:700; color:${PAL.dim}; letter-spacing:0.06em;">${esc(t(st.label_ko, st.label_en))}</div>
-      <div style="display:flex; align-items:baseline; gap:18px; margin-top:12px;">
-        <span style="font-size:44px; font-weight:900; color:${PAL.text};">${esc(st.value)}</span>
-        <span style="font-size:24px; font-weight:800; color:${dirColor(st.dir)};">${esc(tf(st.delta))}</span>
-      </div>
-      <div style="font-size:15px; color:${PAL.faint}; margin-top:16px; line-height:1.5;">${esc(t(st.sub_ko, st.sub_en))}</div>
-    </div>`).join('');
-
-  // 라벨 칸 폭은 실제 글자로 정한다 — 고정 150px 이면 긴 이름이 막대를 침범한다(2026-08-22 사고).
-  const labels = [...(s.breadth || []).map(b => t(b.label_ko, b.label_en)),
-                  ...((s.flows || {}).rows || []).map(r => t(r.label_ko, r.label_en))];
-  const labelW = Math.max(150, ...labels.map(x => x.length * (lang === 'ko' ? 20 : 11) + 26));
-
-  const breadth = (s.breadth || []).slice(0, 2)
-    .map(b => breadthRow({ label: t(b.label_ko, b.label_en), up: b.up, flat: b.flat, down: b.down }, { labelW })).join('');
+  const breadth = (s.breadth || []).slice(0, 2).map(b => {
+    const up = b.up || 0, fl = b.flat || 0, dn = b.down || 0, tot = Math.max(up + fl + dn, 1);
+    const seg = (v, c) => `<div style="width:${(v / tot * 100).toFixed(3)}%; background:${c};"></div>`;
+    return `
+      <div style="height:48px; display:flex; align-items:center; font-size:28px; font-weight:700; color:${PAL.text};">${esc(t(b.label_ko, b.label_en))}</div>
+      <div data-mark="막대" style="display:flex; height:26px; border-radius:3px; overflow:hidden;">${seg(up, PAL.up)}${seg(fl, PAL.flat)}${seg(dn, PAL.down)}</div>
+      <div style="display:flex; gap:18px; font-variant-numeric:tabular-nums; font-size:26px; font-weight:700;">
+        <span style="color:${PAL.up};">▲${up.toLocaleString('en-US')}</span><span style="color:${PAL.faint}; font-weight:400;">${fl.toLocaleString('en-US')}</span><span style="color:${PAL.down};">▼${dn.toLocaleString('en-US')}</span>
+      </div>`;
+  }).join('');
 
   const f = s.flows;
-  const flows = f ? `
-    <div style="font-size:17px; font-weight:700; color:${PAL.dim}; letter-spacing:0.06em; margin:22px 0 18px;">${esc(t(f.label_ko, f.label_en))}</div>
-    ${flowRows((f.rows || []).map(r => ({ label: t(r.label_ko, r.label_en), value: r.value })), { labelW, unit: t(f.unit_ko, f.unit_en) })}` : '';
+  const fr = (f && f.rows) || [];
+  for (const r of fr) if (typeof r.value !== 'number') throw new TypeError(`flows.rows[].value 는 숫자여야 한다: ${JSON.stringify(r.value)}`);
+  const fmax = Math.max(...fr.map(r => Math.abs(r.value)), 0.0001);
+  const flows = fr.map(r => {
+    const c = r.value >= 0 ? PAL.up : PAL.down, pct = Math.abs(r.value) / fmax * 46;   // 반폭 50% 중 46% 까지만
+    return `
+      <div style="height:48px; display:flex; align-items:center; font-size:28px; font-weight:700; color:${PAL.text};">${esc(t(r.label_ko, r.label_en))}</div>
+      <div style="position:relative; height:28px;">
+        <div style="position:absolute; left:50%; top:-10px; bottom:-10px; width:1px; background:${PAL.axis};"></div>
+        <div data-mark="막대" style="position:absolute; ${r.value >= 0 ? 'left' : 'right'}:50%; width:${pct.toFixed(2)}%; top:0; height:28px; background:${c}; border-radius:2px;"></div>
+      </div>
+      <div style="font-size:28px; font-weight:700; color:${c}; font-variant-numeric:tabular-nums;">${r.value > 0 ? '+' : ''}${r.value.toLocaleString('en-US', { maximumFractionDigits: 2 })}</div>`;
+  }).join('');
+  const flowLabel = f ? [t(f.label_ko, f.label_en), String(t(f.unit_ko, f.unit_en) || '').trim()].filter(Boolean)
+    .reduce((a, u) => (a.includes(`(${u})`) ? a : `${a} (${u})`)) : '';
 
-  return `
-  ${bg(3)}${header()}
-  ${kicker(132, tf(C.record_kicker) || 'TODAY')}
-  ${title(168, tf(C.chart_title) || '', 40)}
-  ${subline(228, tf(C.chart_sub))}
-  ${C.chart_series_values ? proLine(C.chart_series_values, C.chart_series_labels, { y: 286, h: 244, yTicks: 4, lw: 4 }) : ''}
-  <div style="position:absolute; left:${M}px; top:552px; font-size:17px; font-weight:700; color:${PAL.accent}; z-index:2;">${esc(tf(C.chart_note) || '')}</div>
-  <div style="position:absolute; left:${M}px; right:${M}px; top:598px; height:1px; background:${PAL.rule}; z-index:2;"></div>
-  ${bigStats}
-  ${(breadth || flows) ? `
-  <div style="position:absolute; left:${M}px; right:${M}px; top:834px; z-index:2;">
-    <div style="font-size:17px; font-weight:700; color:${PAL.dim}; letter-spacing:0.06em; margin-bottom:26px;">${t('등락 종목수', 'Advancers / Decliners')}</div>
-    ${breadth}${flows}
-  </div>` : ''}
-  ${noteBlock(t(s.note_ko, s.note_en), 132)}
+  const make = ({ chartH = 256, withBreadth = true } = {}) => `
+  ${bg(3)}${header()}${main(`
+    ${kicker(tf(C.record_kicker) || 'TODAY')}
+    ${title(tf(C.chart_title) || '', 50)}
+    ${subline(tf(C.chart_sub))}
+    ${C.chart_series_values ? `<div style="flex:none; margin-top:14px;">${lineChart(C.chart_series_values, C.chart_series_labels, { h: chartH })}</div>` : ''}
+    ${tf(C.chart_note) ? `<div style="flex:none; font-size:26px; font-weight:700; color:${PAL.accent}; margin-top:12px; line-height:1.35;">${esc(tf(C.chart_note))}</div>` : ''}
+    <div style="flex:none; height:1px; background:${PAL.rule}; margin-top:20px;"></div>
+    <div style="flex:none; display:flex; gap:24px; margin-top:20px;">${stats.map(idx).join('')}
+    </div>
+    ${withBreadth && breadth ? `${label(t('등락 종목수', 'Advancers / Decliners'))}${barGrid(breadth)}` : ''}
+    ${flows ? `${label(flowLabel)}${barGrid(flows)}` : ''}
+    ${noteBlock(t(s.note_ko, s.note_en))}`)}
   ${footer(3)}`;
+  return [V(make()), V(make({ chartH: 210 }), '차트 높이 줄임'), V(make({ chartH: 180 }), '차트 높이 줄임'),
+          V(make({ withBreadth: false }), '등락 종목수 뺌'), V(make({ chartH: 210, withBreadth: false }), '등락 종목수 뺌 · 차트 높이 줄임')];
 }
 
 // ══════════════════════════════════════════════════════════
-// 4 — 섹터별 등락
+// 4 — 섹터별 등락 (0 기준 막대)
 // ══════════════════════════════════════════════════════════
 function card4() {
   const s = sec(C.sector_section || '섹터별 등락') || sec('업종별 등락') || { bars: [] };
-  const rows = (s.bars || []).map(b => ({ label: t(b.label_ko, b.label_en).split(' (')[0], value: b.value }));
-  const labelW = Math.max(160, ...rows.map(r => r.label.length * (lang === 'ko' ? 19 : 10) + 30));
-  return `
-  ${bg(4)}${header()}
-  ${kicker(132, 'SECTOR PERFORMANCE')}
-  ${title(168, tf(C.sector_title) || t('섹터별 등락', 'Sector Performance'), 38)}
-  ${subline(226, tf(C.sector_sub))}
-  <div style="z-index:2;">${proBars(rows, { y: 300, h: 730, labelW })}</div>
-  ${noteBlock(t(s.note_ko, s.note_en), 132)}
+  const all = (s.bars || []).map(b => ({ label: t(b.label_ko, b.label_en).split(' (')[0], value: Number(b.value) }));
+  const neg = all.some(r => r.value < 0), pos = all.some(r => r.value > 0);
+  const axis = neg && pos ? 50 : neg ? 100 : 0;                    // 다 내린 날은 오른쪽 끝, 다 오른 날은 왼쪽 끝이 0
+  const span = Math.max(...all.map(r => Math.abs(r.value)), 0.01);
+  const room = neg && pos ? 48 : 98;                                // 막대가 차지하는 최대 폭(%)
+  const row = (r, rh) => {
+    const c = pctColor(r.value), wp = Math.abs(r.value) / span * room, bh = Math.round(rh * 0.6);
+    const side = r.value < 0 ? `right:${(100 - axis).toFixed(2)}%;` : `left:${axis}%;`;
+    return `
+      <div style="height:${rh}px; display:flex; align-items:center; justify-content:flex-end; font-size:26px; font-weight:600; color:${PAL.text}; white-space:nowrap;">${esc(r.label)}</div>
+      <div style="position:relative; height:${rh}px;">
+        <div style="position:absolute; left:${axis}%; top:0; bottom:0; width:1px; margin-left:${axis === 100 ? -1 : 0}px; background:${PAL.axis};"></div>
+        <div data-mark="막대" style="position:absolute; ${side} top:${(rh - bh) / 2}px; height:${bh}px; width:${wp.toFixed(2)}%; background:${c}; border-radius:3px;"></div>
+      </div>
+      <div style="height:${rh}px; display:flex; align-items:center; justify-content:flex-end; font-size:26px; font-weight:700; color:${c}; font-variant-numeric:tabular-nums;">${r.value > 0 ? '+' : ''}${r.value.toFixed(2)}</div>`;
+  };
+  const make = (rh, n) => `
+  ${bg(4)}${header()}${main(`
+    ${kicker('SECTOR PERFORMANCE')}
+    ${title(tf(C.sector_title) || t('섹터별 등락', 'Sector Performance'), 46)}
+    ${subline(tf(C.sector_sub))}
+    <div style="flex:none; margin-top:22px; display:grid; grid-template-columns:max-content 1fr max-content; column-gap:18px;">${all.slice(0, n).map(r => row(r, rh)).join('')}
+    </div>
+    ${noteBlock(t(s.note_ko, s.note_en))}`)}
   ${footer(4)}`;
+  const N = all.length;
+  return [V(make(41, N)), V(make(37, N), '줄 간격 줄임'), V(make(34, N), '줄 간격 줄임'),
+          V(make(34, Math.min(N, 12)), '12개로 줄임'), V(make(34, Math.min(N, 10)), '10개로 줄임')];
 }
 
 // ══════════════════════════════════════════════════════════
@@ -310,189 +333,187 @@ function card4() {
 function card5() {
   const s = sec('거래대금 상위') || { rows: [] };
   const src = (s.rows || []).slice(0, 5);
-  const rows = src.map(r => ({
-    label: t(r.name_ko, r.name_en),
-    num: Number(String(r.value).replace(/[^0-9.]/g, '')) || 0,
-    valueText: r.value,
-  }));
+  const num = r => Number(String(r.value).replace(/[^0-9.]/g, '')) || 0;
+  const mx = Math.max(...src.map(num), 0.01);
   const hasShort = src.some(r => r.short != null);
-  const labelW = Math.max(170, ...rows.map(r => r.label.length * (lang === 'ko' ? 21 : 11) + 26));
-
-  const top = 318, h = 388, rh = h / Math.max(rows.length, 1);
-  const cols = src.map((r, i) => {
-    const yc = top + i * rh + rh / 2 - 13;
-    const pc = pctColor(r.pct ?? 0);
-    // 공매도는 표본 평균(약 47%)과의 거리로 읽는다 — 높으면 매도 우위 쪽
-    const sc = r.short == null ? PAL.dim : r.short >= 52 ? PAL.down : r.short <= 42 ? PAL.up : PAL.body;
-    return `
-      <div style="position:absolute; right:${hasShort ? 198 : M}px; top:${yc}px; font-size:19px; font-weight:700; color:${pc}; z-index:2;">${r.pct != null ? fmtPct(r.pct) : '—'}</div>
-      ${hasShort ? `<div style="position:absolute; right:${M}px; top:${yc}px; font-size:19px; font-weight:700; color:${sc}; z-index:2;">${r.short != null ? r.short.toFixed(1) + '%' : '—'}</div>` : ''}`;
-  }).join('');
-
-  const sh = s.share || {};
-  const segs = sh.segments || [];
-  let shareBlock = '';
-  if (segs.length && sh.mode === 'compare') {
-    // 서로 독립인 값 — 한 줄에 이어 붙이면 "합쳐서 100%" 로 읽힌다. 각자 제 막대로 그린다.
-    const lw2 = Math.max(...segs.map(g => t(g.label_ko, g.label_en).length * 18 + 22), 140);
-    shareBlock = segs.map(g => `
-      <div style="display:flex; align-items:center; gap:0; margin-bottom:14px;">
-        <div style="width:${lw2}px; font-size:17px; font-weight:700; color:${PAL.body};">${esc(t(g.label_ko, g.label_en))}</div>
-        <div style="flex:1; height:30px; background:${PAL.tile}; border-radius:6px; overflow:hidden;">
-          <div style="width:${g.pct}%; height:100%; background:${g.color}; border-radius:6px;"></div>
-        </div>
-        <div style="width:86px; text-align:right; font-size:18px; font-weight:800; color:${g.color};">${g.pct.toFixed(1)}%</div>
-      </div>`).join('');
-  } else if (segs.length) {
-    // 포함관계 — 큰 것부터 깔고 작은 것을 덮는다
-    shareBlock = `
-      <div style="position:relative; height:44px; background:${PAL.tile}; border-radius:8px; overflow:hidden;">
-        ${[...segs].reverse().map(g => `<div style="position:absolute; left:0; top:0; height:44px; width:${g.pct}%; background:${g.color}; border-radius:8px;"></div>`).join('')}
+  const head = txt => `<div style="font-size:24px; font-weight:700; color:${PAL.dim}; letter-spacing:0.04em; text-align:right;">${txt}</div>`;
+  const make = rh => {
+    const rows = src.map(r => {
+      const pc = pctColor(r.pct ?? 0);
+      const sc = r.short == null ? PAL.dim : r.short >= 52 ? PAL.down : r.short <= 42 ? PAL.up : PAL.body;   // 공매도는 표본 평균(약 47%)과의 거리로 읽는다
+      return `
+      <div style="height:${rh}px; display:flex; align-items:center; justify-content:flex-end; font-size:28px; font-weight:700; color:${PAL.text}; white-space:nowrap;">${esc(t(r.name_ko, r.name_en))}</div>
+      <div style="display:flex; align-items:center; gap:14px; min-width:0;">
+        <div data-mark="막대" style="flex:none; height:38px; width:calc((100% - 190px) * ${(num(r) / mx).toFixed(4)}); background:${PAL.accent}; border-radius:4px;"></div>
+        <div style="font-size:28px; font-weight:800; color:${PAL.text}; white-space:nowrap;">${esc(r.value)}</div>
       </div>
-      <div style="display:flex; gap:34px; margin-top:20px;">
-        ${segs.map(g => `<span style="font-size:17px; font-weight:700; color:${PAL.body};">
-          <span style="display:inline-block; width:13px; height:13px; border-radius:50%; background:${g.color}; margin-right:10px;"></span>${esc(t(g.label_ko, g.label_en))} ${g.pct}%</span>`).join('')}
-      </div>`;
-  }
-
-  return `
-  ${bg(5)}${header()}
-  ${kicker(132, tf(C.rank_kicker) || 'TOP TURNOVER')}
-  ${title(168, tf(C.rank_title) || t('거래대금 상위', 'Top Value Traded'), 40)}
-  ${subline(228, tf(C.rank_sub))}
-  ${hasShort ? `
-    <div style="position:absolute; right:198px; top:286px; font-size:13px; font-weight:700; color:${PAL.dim}; letter-spacing:0.06em; z-index:2;">${t('등락률', 'Change')}</div>
-    <div style="position:absolute; right:${M}px; top:286px; font-size:13px; font-weight:700; color:${PAL.dim}; letter-spacing:0.06em; z-index:2;">${t('공매도', 'Short')}</div>` : ''}
-  <div style="z-index:2;">${hbarRank(rows, { y: top, h, w: W - M - (hasShort ? 290 : 200) - M, labelW })}</div>
-  ${cols}
-  <div style="position:absolute; left:${M}px; top:752px; font-size:14px; color:${PAL.faint}; z-index:2;">${esc(tf(C.rank_unit) || '')}</div>
-  <div style="position:absolute; left:${M}px; right:${M}px; top:800px; height:1px; background:${PAL.rule}; z-index:2;"></div>
-  <div style="position:absolute; left:${M}px; right:${M}px; top:836px; z-index:2;">
-    <div style="font-size:19px; font-weight:700; color:${PAL.text}; margin-bottom:28px;">${esc(t(sh.label_ko, sh.label_en) || '')}</div>
-    ${shareBlock}
-  </div>
-  ${noteBlock(t(s.note_ko, s.note_en), 132)}
+      <div style="font-size:28px; font-weight:700; color:${pc}; text-align:right;">${r.pct != null ? fmtPct(r.pct) : '—'}</div>
+      ${hasShort ? `<div style="font-size:28px; font-weight:700; color:${sc}; text-align:right;">${r.short != null ? r.short.toFixed(1) + '%' : '—'}</div>` : ''}`;
+    }).join('');
+    const sh = s.share || {};
+    const segs = sh.segments || [];
+    let share = '';
+    if (segs.length && sh.mode === 'compare') {
+      // 서로 독립인 값 — 한 줄에 이어 붙이면 "합쳐서 100%" 로 읽힌다. 각자 제 막대로 그린다.
+      share = `
+    <div style="flex:none; display:grid; grid-template-columns:max-content 1fr max-content; column-gap:18px; row-gap:14px; align-items:center; margin-top:22px;">${segs.map(g => `
+      <div style="font-size:26px; font-weight:700; color:${PAL.body};">${esc(t(g.label_ko, g.label_en))}</div>
+      <div style="height:30px; background:${PAL.tile}; border-radius:6px; overflow:hidden;"><div data-mark="막대" style="width:${g.pct}%; height:100%; background:${g.color}; border-radius:6px;"></div></div>
+      <div style="font-size:28px; font-weight:800; color:${g.color};">${g.pct.toFixed(1)}%</div>`).join('')}
+    </div>`;
+    } else if (segs.length) {
+      // 포함관계 — 큰 것부터 깔고 작은 것을 덮는다
+      share = `
+    <div style="flex:none; position:relative; height:44px; background:${PAL.tile}; border-radius:8px; overflow:hidden; margin-top:24px;">
+      ${[...segs].reverse().map(g => `<div data-mark="막대" style="position:absolute; left:0; top:0; height:44px; width:${g.pct}%; background:${g.color}; border-radius:8px;"></div>`).join('')}
+    </div>
+    <div style="flex:none; display:flex; flex-wrap:wrap; row-gap:4px; column-gap:34px; row-gap:8px; margin-top:18px;">
+      ${segs.map(g => `<span style="font-size:24px; font-weight:700; color:${PAL.body}; display:flex; align-items:center;">
+        <span style="display:inline-block; width:16px; height:16px; border-radius:50%; background:${g.color}; margin-right:12px;"></span>${esc(t(g.label_ko, g.label_en))} ${g.pct}%</span>`).join('')}
+    </div>`;
+    }
+    const shareLabel = t(sh.label_ko, sh.label_en);
+    return `
+  ${bg(5)}${header()}${main(`
+    ${kicker(tf(C.rank_kicker) || 'TOP TURNOVER')}
+    ${title(tf(C.rank_title) || t('거래대금 상위', 'Top Value Traded'), 50)}
+    ${subline(tf(C.rank_sub))}
+    <div style="flex:none; margin-top:30px; display:grid; grid-template-columns:max-content 1fr max-content${hasShort ? ' max-content' : ''}; column-gap:22px; align-items:center;">
+      ${hasShort ? `<div></div><div></div>${head(t('등락률', 'Change'))}${head(t('공매도', 'Short'))}` : ''}${rows}
+    </div>
+    ${tf(C.rank_unit) ? `<div style="flex:none; font-size:24px; color:${PAL.faint}; margin-top:14px;">${esc(tf(C.rank_unit))}</div>` : ''}
+    ${shareLabel || share ? `<div style="flex:none; height:1px; background:${PAL.rule}; margin-top:28px;"></div>` : ''}
+    ${shareLabel ? `<div style="flex:none; font-size:32px; font-weight:700; color:${PAL.text}; line-height:1.4; margin-top:28px;">${esc(shareLabel)}</div>` : ''}
+    ${share}
+    ${noteBlock(t(s.note_ko, s.note_en))}`)}
   ${footer(5)}`;
+  };
+  return [V(make(76)), V(make(64), '줄 간격 줄임'), V(make(54), '줄 간격 줄임')];
 }
 
 // ══════════════════════════════════════════════════════════
-// 6 — 실적 · 지표 발표 (2열 타일)
+// 6 — 실적 · 지표 발표 (2열 타일, 6칸까지)
 // ══════════════════════════════════════════════════════════
 function card6() {
   const s = sec('실적 · 지표 발표') || { stats: [] };
-  const st = (s.stats || []).slice(0, 8);
-
-  // 타일 개수에 따라 3단계로 크기를 고른다. 2026-08-26 사용자 요청으로 숫자(value)를
-  // 뺀 글자(label·delta·sub)를 약 1.5배로 키웠고, 타일마다 남던 아래 여백에는
-  // `ref_ko`/`ref_en`(그 지표의 기준값·의미 한 줄)을 바닥에 붙여 넣는다.
-  //   ≤4 → 2행(큰 타일) · 5~6 → 3행(1.5배 확대가 온전히 들어가는 기본 크기)
-  //   7~8 → 4행. 이 단계만은 1.5배를 다 못 준다 — 4행 × 확대 글자 + 기준줄은
-  //         각주와 겹친다(실측). 재료가 7개 이상인 날은 약 1.2배로 물러선다.
-  const tier = st.length <= 4 ? 'roomy' : st.length <= 6 ? 'mid' : 'tight';
-  const G = {
-    roomy: { h: 330, gap: 20, pad: '24px 26px', label: 24, value: 44, delta: 28, sub: 20, ref: 18 },
-    mid:   { h: 256, gap: 18, pad: '20px 22px', label: 21, value: 34, delta: 24, sub: 18, ref: 16 },
-    tight: { h: 190, gap: 16, pad: '15px 17px', label: 17, value: 34, delta: 19, sub: 14, ref: 13 },
-  }[tier];
-  const u = (W - M * 2 - G.gap) / 2, y0 = 296;
-
-  // ref 는 회차마다 달라지지 않는 '읽는 법'이라 data/stat-refs.json 에 모아 두고
-  // 라벨로 찾아 채운다. 콘텐츠가 직접 쓴 ref 가 있으면 그쪽이 이긴다.
+  const all = (s.stats || []);
+  // ref 는 회차마다 달라지지 않는 '읽는 법'이라 data/stat-refs.json 에 모아 두고 라벨로 찾아 채운다.
+  // 콘텐츠가 직접 쓴 ref 가 있으면 그쪽이 이긴다.
   const autofilled = [];
-  const tiles = st.map((x, i) => {
-    const r = Math.floor(i / 2), c = i % 2;
-    let ref = t(x.ref_ko, x.ref_en);
-    if (!ref) {
-      const hit = lookupRef(x.label_ko, x.label_en);
-      if (hit) { ref = t(hit.ref_ko, hit.ref_en); autofilled.push(`${x.label_ko || x.label_en} → ${hit.key}`); }
-    }
+  const refOf = x => {
+    const own = t(x.ref_ko, x.ref_en);
+    if (own) return own;
+    const hit = lookupRef(x.label_ko, x.label_en);
+    if (hit) { autofilled.push(`${x.label_ko || x.label_en} → ${hit.key}`); return t(hit.ref_ko, hit.ref_en); }
+    return '';
+  };
+  const refs = all.map(refOf);
+  if (autofilled.length && ko) console.log(`· 카드6 기준문구 자동 채움 ${autofilled.length}건: ${autofilled.join(' / ')}`);
+  const tile = (x, i, withRef) => {
+    const ref = withRef ? refs[i] : '';
     return `
-    <div style="position:absolute; left:${M + c * (u + G.gap)}px; top:${y0 + r * (G.h + G.gap)}px; width:${u}px; height:${G.h}px;
-                background:${PAL.tile}; border-radius:16px; padding:${G.pad}; z-index:2; overflow:hidden;
-                display:flex; flex-direction:column;">
-      <div style="font-size:${G.label}px; font-weight:700; color:${PAL.dim}; line-height:1.3;">${esc(t(x.label_ko, x.label_en))}</div>
-      <div style="font-size:${G.value}px; font-weight:900; color:${PAL.text}; margin-top:10px; line-height:1.1;">${esc(x.value)}</div>
-      <div style="font-size:${G.delta}px; font-weight:800; color:${dirColor(x.dir)}; margin-top:8px; line-height:1.2;">${esc(tf(x.delta) || '')}</div>
-      <div style="font-size:${G.sub}px; color:${PAL.faint}; margin-top:9px; line-height:1.4;">${esc(t(x.sub_ko, x.sub_en))}</div>
-      ${ref ? `<div style="margin-top:auto; padding-top:12px;">
-        <div style="height:1px; background:${PAL.rule}; margin-bottom:9px;"></div>
-        <div style="font-size:${G.ref}px; color:${PAL.dim}; line-height:1.35;">${esc(ref)}</div>
-      </div>` : ''}
-    </div>`;
-  }).join('');
-  if (autofilled.length && lang === 'ko') {
-    console.log(`· 카드6 기준문구 자동 채움 ${autofilled.length}건: ${autofilled.join(' / ')}`);
-  }
-
-  return `
-  ${bg(6)}${header()}
-  ${kicker(132, tf(C.econ_kicker) || 'EARNINGS · DATA')}
-  ${title(168, tf(C.econ_title) || t('실적 · 지표 발표', 'Earnings & Data'), 40)}
-  ${subline(228, tf(C.econ_sub))}
-  ${tiles}
-  ${noteBlock(t(s.note_ko, s.note_en), 132)}
+      <div data-box="타일 ${esc(t(x.label_ko, x.label_en))}" style="background:${PAL.tile}; border-radius:16px; padding:20px 24px; overflow:hidden; display:flex; flex-direction:column;">
+        <div style="font-size:26px; font-weight:700; color:${PAL.dim}; line-height:1.3;">${esc(t(x.label_ko, x.label_en))}</div>
+        <div style="display:flex; align-items:baseline; flex-wrap:wrap; row-gap:4px; column-gap:14px; margin-top:6px;">
+          <span style="font-size:44px; font-weight:900; color:${PAL.text}; line-height:1.15;">${esc(x.value)}</span>
+          ${tf(x.delta) ? `<span style="font-size:30px; font-weight:800; color:${dirColor(x.dir)}; line-height:1.15;">${esc(tf(x.delta))}</span>` : ''}
+        </div>
+        ${t(x.sub_ko, x.sub_en) ? `<div style="font-size:24px; color:${PAL.faint}; margin-top:8px; line-height:1.4;">${esc(t(x.sub_ko, x.sub_en))}</div>` : ''}
+        ${ref ? `<div style="margin-top:auto; padding-top:12px;"><div style="height:1px; background:${PAL.rule}; margin-bottom:10px;"></div>
+          <div style="font-size:28px; color:${PAL.dim}; line-height:1.35;">${esc(ref)}</div></div>` : ''}
+      </div>`;
+  };
+  const make = (n, withRef) => `
+  ${bg(6)}${header()}${main(`
+    ${kicker(tf(C.econ_kicker) || 'EARNINGS · DATA')}
+    ${title(tf(C.econ_title) || t('실적 · 지표 발표', 'Earnings & Data'), 50)}
+    ${subline(tf(C.econ_sub))}
+    <div style="flex:none; display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:28px;">${all.slice(0, n).map((x, i) => tile(x, i, withRef)).join('')}
+    </div>
+    ${noteBlock(t(s.note_ko, s.note_en))}`)}
   ${footer(6)}`;
+  const N = Math.min(all.length, LIMITS.econ), N4 = Math.min(all.length, 4);
+  return [V(make(N, true)), V(make(N, false), '타일 아래 읽는 법 줄 뺌'), V(make(N4, true), '4칸으로 줄임'), V(make(N4, false), '4칸 · 읽는 법 줄 뺌')];
 }
 
 // ══════════════════════════════════════════════════════════
-// 7 · 8 — 글 카드 (아이콘형 / 번호형)
+// 7 · 8 — 글 카드 (아이콘형 / 번호형) — 기사 4건
 // ══════════════════════════════════════════════════════════
 function cardItems(n, sectionName, kick, ttl, style) {
   const s = sec(sectionName) || { items: [] };
-  // 번호형(카드8)의 글자·여백이 아이콘형(카드7)보다 커서 4건이 한계였다. 아이콘형과
-  // 같은 촘촘한 크기로 맞춰 6건까지 늘렸다 — 빈칸보다 촘촘한 6개가 낫다는 판단
-  // (2026-08-23). 두 스타일이 같은 크기를 쓰므로 style 에 따라 갈리는 건 아이콘·번호
-  // 배지 모양과 그 칸 너비뿐이다.
-  const items = (s.items || []).slice(0, 6);
   const icons = ['ai', 'chip', 'globe', 'target', 'rate', 'shield'];
-  const body = items.map((it, i) => `
-    <div style="display:flex; gap:26px; padding-bottom:30px;
-                ${i < items.length - 1 ? `border-bottom:1px solid ${PAL.rule}; margin-bottom:30px;` : ''}">
-      <div style="flex:none; width:${style === 'icon' ? 44 : 40}px; padding-top:4px;">
-        ${style === 'icon'
-          ? ICONS[icons[i]](42, PAL.accent)
-          : `<span style="font-size:23px; font-weight:900; color:${PAL.accent};">0${i + 1}</span>`}
-      </div>
-      <div style="flex:1; min-width:0;">
-        <div style="font-size:24px; font-weight:700; color:${PAL.text}; line-height:1.32;">${esc(t(it.headline_ko, it.headline_en))}</div>
-        <div style="font-size:18px; color:${PAL.body}; line-height:1.55; margin-top:12px;">${esc(t(it.body_ko, it.body_en))}</div>
-      </div>
-    </div>`).join('');
-  return `
-  ${bg(n)}${header()}
-  ${kicker(132, kick)}
-  ${title(168, ttl)}
-  <div style="position:absolute; left:${M}px; right:${M}px; top:${style === 'icon' ? 262 : 292}px; bottom:130px; overflow:hidden; z-index:2;">${body}</div>
+  const mark = i => style === 'icon'
+    ? ICONS[icons[i]](46, PAL.accent)
+    : `<span style="font-size:38px; font-weight:900; color:${PAL.accent}; line-height:1.28;">${String(i + 1).padStart(2, '0')}</span>`;
+  // withBody: 본문을 싣는 항목 수(앞에서부터). 넘치면 4건을 지키고 본문을 뒤 항목부터 뺀다(2026-12-07 사용자 「기사 4개」).
+  const make = (cnt, short, gap, withBody = cnt) => {
+    const items = (s.items || []).slice(0, cnt);
+    return `
+  ${bg(n)}${header()}${main(`
+    ${kicker(kick)}
+    ${title(ttl)}
+    <div style="flex:none; margin-top:36px;">${items.map((it, i) => {
+      const body = i < withBody ? t(it.body_ko, it.body_en) : '';
+      return `
+      <div style="display:flex; gap:24px; ${i < items.length - 1 ? `padding-bottom:${gap}px; border-bottom:1px solid ${PAL.rule}; margin-bottom:${gap}px;` : ''}">
+        <div style="flex:none; width:${style === 'icon' ? 46 : 56}px; padding-top:4px;">${mark(i)}</div>
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:40px; font-weight:700; color:${PAL.text}; line-height:1.28;">${esc(t(it.headline_ko, it.headline_en))}</div>
+          ${body ? `<div style="font-size:32px; color:${PAL.body}; line-height:1.5; margin-top:14px;">${esc(short ? firstSentence(body, ko) : body)}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('')}
+    </div>`)}
   ${footer(n)}`;
+  };
+  const N = Math.min((s.items || []).length, LIMITS.items);
+  return [V(make(N, false, 30)), V(make(N, true, 30), '본문 첫 문장까지'), V(make(N, true, 22), '본문 첫 문장까지 · 간격 줄임'),
+          ...[3, 2, 1, 0].filter(b => b < N).map(b => V(make(N, true, 22, b), b ? `본문은 앞 ${b}건만` : '제목만')),
+          V(make(Math.min(N, 3), true, 30), '3건으로 줄임')];
 }
 
 // ══════════════════════════════════════════════════════════
-// 9 — 일정
+// 9 — 일정 (5건)
 // ══════════════════════════════════════════════════════════
 function card9() {
-  // 5건은 보수적으로 잡은 값이었다 — 항목당 시각·제목 한 줄+세부 한 줄 기준으로
-  // 7건까지 운영시간 상자와 안 겹치는 것을 실측으로 확인했다. 세부 설명이 두 줄로
-  // 넘어가는 긴 항목이 여럿이면 다시 좁아질 수 있다.
-  const rows = (C.schedule || []).slice(0, 7).map(s => ({
-    time: s.time, title: t(s.title_ko, s.title_en), detail: t(s.detail_ko, s.detail_en), high: s.importance === 'high',
-  }));
+  const all = C.schedule || [];
   const mh = C.market_hours;
-  return `
-  ${bg(9)}${header()}
-  ${kicker(132, tf(C.schedule_kicker) || 'SCHEDULE')}
-  ${title(168, t(C.schedule_title_ko, C.schedule_title_en) || t('주요 일정', 'Key Schedule'))}
-  ${subline(228, tf(C.schedule_sub))}
-  <div style="position:absolute; left:${M}px; right:${M}px; top:296px; z-index:2;">${timeline(rows)}</div>
-  ${mh ? `
-  <div style="position:absolute; left:${M}px; right:${M}px; bottom:150px; background:${PAL.tile}; border-radius:16px;
-              padding:30px 32px; display:flex; gap:26px; align-items:flex-start; z-index:2;">
-    ${ICONS.clock(42, PAL.accent)}
-    <div style="flex:1; min-width:0;">
-      <div style="font-size:21px; font-weight:700; color:${PAL.text};">${esc(t(mh.title_ko, mh.title_en))}</div>
-      <div style="font-size:18px; color:${PAL.body}; line-height:1.55; margin-top:12px;">${(t(mh.lines_ko, mh.lines_en) || []).map(esc).join('<br>')}</div>
+  const nb = s => esc(s).replace(/ ~ /g, '&nbsp;~&nbsp;');
+  const make = cnt => {
+    const rows = pickSchedule(all, cnt);
+    return `
+  ${bg(9)}${header()}${main(`
+    ${kicker(tf(C.schedule_kicker) || 'SCHEDULE')}
+    ${title(t(C.schedule_title_ko, C.schedule_title_en) || t('주요 일정', 'Key Schedule'))}
+    ${subline(tf(C.schedule_sub))}
+    <div style="flex:none; margin-top:34px;">${rows.map((r, i) => {
+      const hot = r.importance === 'high', last = i === rows.length - 1, detail = t(r.detail_ko, r.detail_en);
+      return `
+      <div style="display:flex; gap:24px; position:relative; padding-bottom:${last ? 0 : 30}px;">
+        <div style="flex:none; width:104px; text-align:right; font-size:28px; font-weight:900; line-height:1.25; color:${hot ? PAL.accent : PAL.dim}; font-variant-numeric:tabular-nums; padding-top:2px;">${esc(r.time)}</div>
+        <div style="position:relative; width:2px; background:${PAL.rule}; flex:none;">
+          <div style="position:absolute; left:-7px; top:10px; width:16px; height:16px; border-radius:50%; background:${hot ? PAL.accent : PAL.bg}; border:3px solid ${hot ? PAL.accent : PAL.dim};"></div>
+          ${last ? `<div style="position:absolute; left:-1px; top:28px; bottom:0; width:2px; background:${PAL.bg};"></div>` : ''}
+        </div>
+        <div style="flex:1; min-width:0; padding-left:6px;">
+          <div style="font-size:34px; font-weight:700; color:${PAL.text}; line-height:1.3;">${esc(t(r.title_ko, r.title_en))}</div>
+          ${detail ? `<div style="font-size:26px; color:${PAL.dim}; line-height:1.4; margin-top:6px;">${esc(detail)}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('')}
     </div>
-  </div>` : ''}
+    ${mh ? `
+    <div style="flex:none; margin-top:auto; background:${PAL.tile}; border-radius:16px; padding:28px 32px; display:flex; gap:24px; align-items:flex-start;">
+      ${ICONS.clock(44, PAL.accent)}
+      <div style="flex:1; min-width:0;">
+        <div style="font-size:32px; font-weight:700; color:${PAL.text}; line-height:1.3;">${esc(t(mh.title_ko, mh.title_en))}</div>
+        <div style="font-size:32px; color:${PAL.body}; line-height:1.45; margin-top:10px;">${(t(mh.lines_ko, mh.lines_en) || []).map(nb).join('<br>')}</div>
+      </div>
+    </div>` : ''}`)}
   ${footer(9)}`;
+  };
+  const N = Math.min(all.length, LIMITS.schedule);
+  return uniq([N, 4, 3].map(n => Math.min(n, N))).map(n => V(make(n), n < N ? `일정 ${n}건으로 줄임` : ''));
 }
 
 // ══════════════════════════════════════════════════════════
@@ -500,20 +521,19 @@ function card9() {
 // ══════════════════════════════════════════════════════════
 function card10() {
   const nb = t(C.next_brief_ko, C.next_brief_en);
-  return `
-  ${bg(9) ? '' : ''}
-  <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  return [V(`
+  <div data-main="마무리" style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
               text-align:center; padding:80px ${M}px; z-index:2;">
     <img src="../../assets/brand/wordmark-briefing.png" style="height:44px; margin-bottom:40px;" alt="luckyon 브리핑">
-    <div style="font-size:52px; font-weight:900; line-height:1.3; color:${PAL.text};">${esc(t(C.outro_tagline_ko, C.outro_tagline_en) || t('매일 아침·저녁, 경제와 AI를 한눈에 정리합니다', 'Economy & AI at a glance, every morning & night'))}</div>
-    ${nb ? `<div style="font-size:32px; font-weight:700; color:${PAL.accent}; margin-top:44px;">${esc(nb)}</div>` : ''}
-    <div style="font-size:34px; color:${PAL.body}; margin-top:56px; line-height:1.5;">
+    <div style="font-size:56px; font-weight:900; line-height:1.3; color:${PAL.text};">${esc(t(C.outro_tagline_ko, C.outro_tagline_en) || t('매일 아침·저녁, 경제와 AI를 한눈에 정리합니다', 'Economy & AI at a glance, every morning & night'))}</div>
+    ${nb ? `<div style="font-size:34px; font-weight:700; color:${PAL.accent}; margin-top:44px;">${esc(nb)}</div>` : ''}
+    <div style="font-size:36px; color:${PAL.body}; margin-top:56px; line-height:1.5;">
       ${t('팔로우하고 놓치지 마세요', 'Follow so you never miss it')}<br>🔖 ${t('저장', 'Save')} · 📤 ${t('공유', 'Share')} · 💬 ${t('댓글', 'Comment')}
     </div>
-    <div style="font-size:28px; font-weight:700; color:${PAL.dim}; margin-top:56px;">@luckyon_77</div>
-    <div style="font-size:22px; color:${PAL.faint}; margin-top:20px;">${t('정보 제공 목적 · 투자 조언 아님', 'For information only · not investment advice')}</div>
+    <div style="font-size:32px; font-weight:700; color:${PAL.dim}; margin-top:56px;">@luckyon_77</div>
+    <div style="font-size:26px; color:${PAL.faint}; margin-top:20px;">${t('정보 제공 목적 · 투자 조언 아님', 'For information only · not investment advice')}</div>
   </div>
-  ${footer(10)}`;
+  ${footer(10)}`)];
 }
 
 // ── 렌더 ────────────────────────────────────────────────────────────
@@ -526,20 +546,34 @@ const cards = [
 
 // HTML 을 파일로 쓰고 file:// 로 연다. setContent 를 쓰면 상대경로가 풀리지 않아
 // 폰트·사진을 전부 base64 로 심어야 하고, 카드 한 장이 5MB 를 넘겨 렌더가 느려진다.
-const tmpDir = path.join(root, 'cards', '.tmp');
+const tmpDir = path.join(root, 'cards', process.env.CARD_TMP || '.tmp');   // 여러 회차를 한꺼번에 그릴 때 서로 덮지 않게(같은 깊이라 ../.. 경로는 그대로)
 fs.mkdirSync(tmpDir, { recursive: true });
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 const pg = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2 });
+const problems = [];
 for (let i = 0; i < cards.length; i++) {
   const f = path.join(tmpDir, `card${i + 1}.html`);
-  fs.writeFileSync(f, page(cards[i]));
-  await pg.goto('file://' + f.replace(/\\/g, '/'), { waitUntil: 'networkidle' });
-  await pg.evaluate(() => document.fonts.ready);
+  let probe, used;
+  for (const v of cards[i]) {          // 넘치지 않는 첫 판을 쓴다
+    used = v;
+    fs.writeFileSync(f, page(v.html));
+    await pg.goto('file://' + f.replace(/\\/g, '/'), { waitUntil: 'networkidle' });
+    await pg.evaluate(() => document.fonts.ready);
+    probe = await pg.evaluate(layoutProbe);
+    if (process.env.CARD_DEBUG && probe.overflow.length) console.log(`  (카드${i + 1} ${v.note || '첫 판'}: ${probe.overflow.join(' / ')})`);
+    if (!probe.overflow.length) break;
+  }
+  if (used.note) console.log(`· 카드${i + 1}: ${used.note}`);
+  for (const x of [...probe.overflow, ...probe.issues]) problems.push(`카드${i + 1} ${x}`);
   const out = path.join(outDir, `card${i + 1}.png`);
   await pg.screenshot({ path: out, clip: { x: 0, y: 0, width: W, height: H } });
   console.log('wrote', path.relative(root, out));
 }
 await browser.close();
-fs.rmSync(tmpDir, { recursive: true, force: true });
+if (!process.env.KEEP_CARD_HTML) fs.rmSync(tmpDir, { recursive: true, force: true });   // KEEP_CARD_HTML=1 이면 남긴다(움직이는 카드 시안이 이 HTML 을 다시 쓴다)
+if (problems.length) {
+  console.log(`\n배치 점검 — 문제 ${problems.length}건 (해당 카드 이미지를 열어 확인한다):`);
+  problems.forEach(p => console.log(`   · ${p}`));
+}
 console.log(`\n✅ ${lang.toUpperCase()} ${session.toUpperCase()} ${cards.length}장 생성 완료 -> ${path.relative(root, outDir)}/`);
