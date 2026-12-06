@@ -18,8 +18,8 @@ export const PAL = {
   tile: 'rgba(255,255,255,0.047)', tile2: 'rgba(255,255,255,0.078)',
 };
 
-// 카드마다 보이는 개수(1안 · 2026-12-07 사용자 결정: 기사 4건). 문서(FORMAT_BRIEFING.md)와 같은 값이어야 한다.
-export const LIMITS = { tiles: 8, econ: 6, items: 4, schedule: 5 };
+// 카드마다 보이는 개수(1안 · 2026-12-07 사용자 결정: 기사 4건 → 같은 날 6장 8칸 · 7·8장 5건). 문서(FORMAT_BRIEFING.md)와 같은 값이어야 한다.
+export const LIMITS = { tiles: 8, econ: 8, items: 5, schedule: 5 };
 
 export const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 export const dirColor = d => (d === 'up' ? PAL.up : d === 'down' ? PAL.down : PAL.dim);

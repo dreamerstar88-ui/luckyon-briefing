@@ -8,7 +8,8 @@
 //     부제가 밀려 내려가 겹칠 수 없다(전에는 4장에서 겹쳤다).
 //   · 넘치면 글자를 줄이지 않고 항목을 줄인다. 장마다 후보 판을 순서대로 그려 보고 본문 칸을 넘지 않는
 //     첫 판을 찍는다 — 어느 판을 썼는지 로그에 「· 카드N: …」로 남는다.
-//   · 보이는 개수: 2장 지표 8칸 · 6장 6칸 · 7·8장 기사 4건 · 9장 일정 5건(cardkit LIMITS).
+//   · 보이는 개수: 2장 지표 8칸 · 6장 8칸 · 7·8장 기사 5건 · 9장 일정 5건(cardkit LIMITS).
+//     같은 날 고침: 6장 8칸 · 7·8장 5건 · 4·5·6장은 아래가 비지 않게 줄 간격이 남는 자리만큼 벌어진다.
 //   · 찍은 뒤 배치를 잰다(lib/card-check.mjs). 글자 겹침·잘림이 있으면 「배치 점검」 줄로 알린다.
 //
 // 장 구성 (고정)
@@ -302,23 +303,26 @@ function card4() {
   const axis = neg && pos ? 50 : neg ? 100 : 0;                    // 다 내린 날은 오른쪽 끝, 다 오른 날은 왼쪽 끝이 0
   const span = Math.max(...all.map(r => Math.abs(r.value)), 0.01);
   const room = neg && pos ? 48 : 98;                                // 막대가 차지하는 최대 폭(%)
-  const row = (r, rh) => {
-    const c = pctColor(r.value), wp = Math.abs(r.value) / span * room, bh = Math.round(rh * 0.6);
+  // 줄 높이는 rh 가 바닥이고, 본문 칸에 남는 자리만큼 줄 간격이 벌어진다(84px 까지) — 막대 굵기 · 글자는 그대로.
+  // flex-basis 0 + min-height: 격자 높이를 「남는 자리」로 정한다(auto 면 줄마다 84px 로 잡아 넘친다).
+  // 2026-12-07 사용자: 「4페이지, 5페이지 아래쪽 공간이 너무 많아. 각 항목 간격을 넓혀서 아래 공간을 줄여줘」
+  const row = r => {
+    const c = pctColor(r.value), wp = Math.abs(r.value) / span * room, bh = 25;
     const side = r.value < 0 ? `right:${(100 - axis).toFixed(2)}%;` : `left:${axis}%;`;
     return `
-      <div style="height:${rh}px; display:flex; align-items:center; justify-content:flex-end; font-size:26px; font-weight:600; color:${PAL.text}; white-space:nowrap;">${esc(r.label)}</div>
-      <div style="position:relative; height:${rh}px;">
+      <div style="display:flex; align-items:center; justify-content:flex-end; font-size:26px; font-weight:600; color:${PAL.text}; white-space:nowrap;">${esc(r.label)}</div>
+      <div style="position:relative;">
         <div style="position:absolute; left:${axis}%; top:0; bottom:0; width:1px; margin-left:${axis === 100 ? -1 : 0}px; background:${PAL.axis};"></div>
-        <div data-mark="막대" style="position:absolute; ${side} top:${(rh - bh) / 2}px; height:${bh}px; width:${wp.toFixed(2)}%; background:${c}; border-radius:3px;"></div>
+        <div data-mark="막대" style="position:absolute; ${side} top:calc(50% - ${bh / 2}px); height:${bh}px; width:${wp.toFixed(2)}%; background:${c}; border-radius:3px;"></div>
       </div>
-      <div style="height:${rh}px; display:flex; align-items:center; justify-content:flex-end; font-size:26px; font-weight:700; color:${c}; font-variant-numeric:tabular-nums;">${r.value > 0 ? '+' : ''}${r.value.toFixed(2)}</div>`;
+      <div style="display:flex; align-items:center; justify-content:flex-end; font-size:26px; font-weight:700; color:${c}; font-variant-numeric:tabular-nums;">${r.value > 0 ? '+' : ''}${r.value.toFixed(2)}</div>`;
   };
   const make = (rh, n) => `
   ${bg(4)}${header()}${main(`
     ${kicker('SECTOR PERFORMANCE')}
     ${title(tf(C.sector_title) || t('섹터별 등락', 'Sector Performance'), 46)}
     ${subline(tf(C.sector_sub))}
-    <div style="flex:none; margin-top:22px; display:grid; grid-template-columns:max-content 1fr max-content; column-gap:18px;">${all.slice(0, n).map(r => row(r, rh)).join('')}
+    <div style="flex:1 1 0px; min-height:${Math.min(n, all.length) * rh}px; margin-top:22px; display:grid; grid-template-columns:max-content 1fr max-content; grid-template-rows:repeat(${Math.min(n, all.length)}, minmax(${rh}px, 84px)); align-content:start; column-gap:18px;">${all.slice(0, n).map(row).join('')}
     </div>
     ${noteBlock(t(s.note_ko, s.note_en))}`)}
   ${footer(4)}`;
@@ -342,7 +346,7 @@ function card5() {
       const pc = pctColor(r.pct ?? 0);
       const sc = r.short == null ? PAL.dim : r.short >= 52 ? PAL.down : r.short <= 42 ? PAL.up : PAL.body;   // 공매도는 표본 평균(약 47%)과의 거리로 읽는다
       return `
-      <div style="height:${rh}px; display:flex; align-items:center; justify-content:flex-end; font-size:28px; font-weight:700; color:${PAL.text}; white-space:nowrap;">${esc(t(r.name_ko, r.name_en))}</div>
+      <div style="display:flex; align-items:center; justify-content:flex-end; font-size:28px; font-weight:700; color:${PAL.text}; white-space:nowrap;">${esc(t(r.name_ko, r.name_en))}</div>
       <div style="display:flex; align-items:center; gap:14px; min-width:0;">
         <div data-mark="막대" style="flex:none; height:38px; width:calc((100% - 190px) * ${(num(r) / mx).toFixed(4)}); background:${PAL.accent}; border-radius:4px;"></div>
         <div style="font-size:28px; font-weight:800; color:${PAL.text}; white-space:nowrap;">${esc(r.value)}</div>
@@ -378,7 +382,7 @@ function card5() {
     ${kicker(tf(C.rank_kicker) || 'TOP TURNOVER')}
     ${title(tf(C.rank_title) || t('거래대금 상위', 'Top Value Traded'), 50)}
     ${subline(tf(C.rank_sub))}
-    <div style="flex:none; margin-top:30px; display:grid; grid-template-columns:max-content 1fr max-content${hasShort ? ' max-content' : ''}; column-gap:22px; align-items:center;">
+    <div style="flex:1 1 0px; min-height:${src.length * rh + (hasShort ? 34 : 0)}px; margin-top:30px; display:grid; grid-template-columns:max-content 1fr max-content${hasShort ? ' max-content' : ''}; grid-template-rows:${hasShort ? 'auto ' : ''}repeat(${src.length}, minmax(${rh}px, 140px)); align-content:start; column-gap:22px; align-items:center;">
       ${hasShort ? `<div></div><div></div>${head(t('등락률', 'Change'))}${head(t('공매도', 'Short'))}` : ''}${rows}
     </div>
     ${tf(C.rank_unit) ? `<div style="flex:none; font-size:24px; color:${PAL.faint}; margin-top:14px;">${esc(tf(C.rank_unit))}</div>` : ''}
@@ -388,11 +392,12 @@ function card5() {
     ${noteBlock(t(s.note_ko, s.note_en))}`)}
   ${footer(5)}`;
   };
+  // 줄 높이는 rh 가 바닥이고 남는 자리만큼 벌어진다(140px 까지) — 4장과 같은 2026-12-07 지시.
   return [V(make(76)), V(make(64), '줄 간격 줄임'), V(make(54), '줄 간격 줄임')];
 }
 
 // ══════════════════════════════════════════════════════════
-// 6 — 실적 · 지표 발표 (2열 타일, 6칸까지)
+// 6 — 실적 · 지표 발표 (2열 타일, 8칸까지)
 // ══════════════════════════════════════════════════════════
 function card6() {
   const s = sec('실적 · 지표 발표') || { stats: [] };
@@ -412,32 +417,37 @@ function card6() {
   const tile = (x, i, withRef) => {
     const ref = withRef ? refs[i] : '';
     return `
-      <div data-box="타일 ${esc(t(x.label_ko, x.label_en))}" style="background:${PAL.tile}; border-radius:16px; padding:20px 24px; overflow:hidden; display:flex; flex-direction:column;">
-        <div style="font-size:26px; font-weight:700; color:${PAL.dim}; line-height:1.3;">${esc(t(x.label_ko, x.label_en))}</div>
-        <div style="display:flex; align-items:baseline; flex-wrap:wrap; row-gap:4px; column-gap:14px; margin-top:6px;">
-          <span style="font-size:44px; font-weight:900; color:${PAL.text}; line-height:1.15;">${esc(x.value)}</span>
-          ${tf(x.delta) ? `<span style="font-size:30px; font-weight:800; color:${dirColor(x.dir)}; line-height:1.15;">${esc(tf(x.delta))}</span>` : ''}
+      <div data-box="타일 ${esc(t(x.label_ko, x.label_en))}" style="background:${PAL.tile}; border-radius:16px; padding:16px 22px; overflow:hidden; display:flex; flex-direction:column;">
+        <div style="font-size:24px; font-weight:700; color:${PAL.dim}; line-height:1.3;">${esc(t(x.label_ko, x.label_en))}</div>
+        <div style="display:flex; align-items:baseline; flex-wrap:wrap; row-gap:4px; column-gap:12px; margin-top:4px;">
+          <span style="font-size:38px; font-weight:900; color:${PAL.text}; line-height:1.15;">${esc(x.value)}</span>
+          ${tf(x.delta) ? `<span style="font-size:26px; font-weight:800; color:${dirColor(x.dir)}; line-height:1.15;">${esc(tf(x.delta))}</span>` : ''}
         </div>
-        ${t(x.sub_ko, x.sub_en) ? `<div style="font-size:24px; color:${PAL.faint}; margin-top:8px; line-height:1.4;">${esc(t(x.sub_ko, x.sub_en))}</div>` : ''}
-        ${ref ? `<div style="margin-top:auto; padding-top:12px;"><div style="height:1px; background:${PAL.rule}; margin-bottom:10px;"></div>
-          <div style="font-size:28px; color:${PAL.dim}; line-height:1.35;">${esc(ref)}</div></div>` : ''}
+        ${t(x.sub_ko, x.sub_en) ? `<div style="font-size:22px; color:${PAL.faint}; margin-top:6px; line-height:1.4;">${esc(t(x.sub_ko, x.sub_en))}</div>` : ''}
+        ${ref ? `<div style="margin-top:auto; padding-top:10px;"><div style="height:1px; background:${PAL.rule}; margin-bottom:8px;"></div>
+          <div style="font-size:22px; color:${PAL.dim}; line-height:1.35;">${esc(ref)}</div></div>` : ''}
       </div>`;
   };
+  // 2026-12-07 사용자 「6페이지는 글씨크기 좀 줄이고 총 8칸」 — 값 44→38 · 라벨 26→24 · 보조 24→22 · 읽는 법 28→22px.
+  // 타일 줄은 본문 칸 남는 자리까지 늘어난다(같은 높이로) — 아래가 비지 않게.
   const make = (n, withRef) => `
   ${bg(6)}${header()}${main(`
     ${kicker(tf(C.econ_kicker) || 'EARNINGS · DATA')}
     ${title(tf(C.econ_title) || t('실적 · 지표 발표', 'Earnings & Data'), 50)}
     ${subline(tf(C.econ_sub))}
-    <div style="flex:none; display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:28px;">${all.slice(0, n).map((x, i) => tile(x, i, withRef)).join('')}
+    <div style="flex:1 0 auto; display:grid; grid-template-columns:1fr 1fr; grid-auto-rows:1fr; gap:14px; margin-top:26px;">${all.slice(0, n).map((x, i) => tile(x, i, withRef)).join('')}
     </div>
     ${noteBlock(t(s.note_ko, s.note_en))}`)}
   ${footer(6)}`;
-  const N = Math.min(all.length, LIMITS.econ), N4 = Math.min(all.length, 4);
-  return [V(make(N, true)), V(make(N, false), '타일 아래 읽는 법 줄 뺌'), V(make(N4, true), '4칸으로 줄임'), V(make(N4, false), '4칸 · 읽는 법 줄 뺌')];
+  const N = Math.min(all.length, LIMITS.econ), N6 = Math.min(all.length, 6), N4 = Math.min(all.length, 4);
+  return uniq([N, N6, N4]).flatMap(n => [
+    V(make(n, true), n < N ? `${n}칸으로 줄임` : ''),
+    V(make(n, false), n < N ? `${n}칸 · 읽는 법 줄 뺌` : '타일 아래 읽는 법 줄 뺌'),
+  ]);
 }
 
 // ══════════════════════════════════════════════════════════
-// 7 · 8 — 글 카드 (아이콘형 / 번호형) — 기사 4건
+// 7 · 8 — 글 카드 (아이콘형 / 번호형) — 기사 5건
 // ══════════════════════════════════════════════════════════
 function cardItems(n, sectionName, kick, ttl, style) {
   const s = sec(sectionName) || { items: [] };
@@ -445,7 +455,8 @@ function cardItems(n, sectionName, kick, ttl, style) {
   const mark = i => style === 'icon'
     ? ICONS[icons[i]](46, PAL.accent)
     : `<span style="font-size:38px; font-weight:900; color:${PAL.accent}; line-height:1.28;">${String(i + 1).padStart(2, '0')}</span>`;
-  // withBody: 본문을 싣는 항목 수(앞에서부터). 넘치면 4건을 지키고 본문을 뒤 항목부터 뺀다(2026-12-07 사용자 「기사 4개」).
+  // withBody: 본문을 싣는 항목 수(앞에서부터). 넘치면 건수를 지키고 본문을 뒤 항목부터 뺀다
+  // (2026-12-07 사용자 「기사 4개」 → 같은 날 「7,8페이지 5칸으로」).
   const make = (cnt, short, gap, withBody = cnt) => {
     const items = (s.items || []).slice(0, cnt);
     return `
@@ -468,8 +479,8 @@ function cardItems(n, sectionName, kick, ttl, style) {
   };
   const N = Math.min((s.items || []).length, LIMITS.items);
   return [V(make(N, false, 30)), V(make(N, true, 30), '본문 첫 문장까지'), V(make(N, true, 22), '본문 첫 문장까지 · 간격 줄임'),
-          ...[3, 2, 1, 0].filter(b => b < N).map(b => V(make(N, true, 22, b), b ? `본문은 앞 ${b}건만` : '제목만')),
-          V(make(Math.min(N, 3), true, 30), '3건으로 줄임')];
+          ...Array.from({ length: N }, (_, k) => N - 1 - k).map(b => V(make(N, true, 22, b), b ? `본문은 앞 ${b}건만` : '제목만')),
+          V(make(Math.min(N, 4), true, 30), '4건으로 줄임')];
 }
 
 // ══════════════════════════════════════════════════════════
