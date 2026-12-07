@@ -3,7 +3,7 @@
 //
 // 2026-12-07 「1안」 — 사용자가 고른 판(브리핑 모션그래픽 시안_2026-12-06/1안, 기사는 4건으로).
 //   · 휴대폰에서 읽히게 글자를 키웠다: 가장 작은 글자 24px(머리 날짜·쪽수·영어 꼭지 이름·각주),
-//     본문 32px, 장 제목 46~54px. 지금까지는 12~18px 이었다.
+//     본문 32px, 장 제목 46~54px. 지금까지는 12~18px 이었다. 7·8장 기사는 제목 34px · 본문 26px(같은 날 시안 B).
 //   · 위치를 하나하나 박지 않고 위에서 아래로 흐르게 놓는다(본문 칸 data-main). 제목이 두 줄이 돼도
 //     부제가 밀려 내려가 겹칠 수 없다(전에는 4장에서 겹쳤다).
 //   · 넘치면 글자를 줄이지 않고 항목을 줄인다. 장마다 후보 판을 순서대로 그려 보고 본문 칸을 넘지 않는
@@ -453,8 +453,9 @@ function cardItems(n, sectionName, kick, ttl, style) {
   const s = sec(sectionName) || { items: [] };
   const icons = ['ai', 'chip', 'globe', 'target', 'rate', 'shield'];
   const mark = i => style === 'icon'
-    ? ICONS[icons[i]](46, PAL.accent)
-    : `<span style="font-size:38px; font-weight:900; color:${PAL.accent}; line-height:1.28;">${String(i + 1).padStart(2, '0')}</span>`;
+    ? ICONS[icons[i]](40, PAL.accent)
+    : `<span style="font-size:32px; font-weight:900; color:${PAL.accent}; line-height:1.28;">${String(i + 1).padStart(2, '0')}</span>`;
+  // 글자: 제목 34px · 본문 26px — 2026-12-07 사용자가 시안 B 를 고름(40/32 에서 뒤 기사 본문이 자주 빠졌다).
   // withBody: 본문을 싣는 항목 수(앞에서부터). 넘치면 건수를 지키고 본문을 뒤 항목부터 뺀다
   // (2026-12-07 사용자 「기사 4개」 → 같은 날 「7,8페이지 5칸으로」).
   const make = (cnt, short, gap, withBody = cnt) => {
@@ -467,10 +468,10 @@ function cardItems(n, sectionName, kick, ttl, style) {
       const body = i < withBody ? t(it.body_ko, it.body_en) : '';
       return `
       <div style="display:flex; gap:24px; ${i < items.length - 1 ? `padding-bottom:${gap}px; border-bottom:1px solid ${PAL.rule}; margin-bottom:${gap}px;` : ''}">
-        <div style="flex:none; width:${style === 'icon' ? 46 : 56}px; padding-top:4px;">${mark(i)}</div>
+        <div style="flex:none; width:${style === 'icon' ? 40 : 48}px; padding-top:4px;">${mark(i)}</div>
         <div style="flex:1; min-width:0;">
-          <div style="font-size:40px; font-weight:700; color:${PAL.text}; line-height:1.28;">${esc(t(it.headline_ko, it.headline_en))}</div>
-          ${body ? `<div style="font-size:32px; color:${PAL.body}; line-height:1.5; margin-top:14px;">${esc(short ? firstSentence(body, ko) : body)}</div>` : ''}
+          <div style="font-size:34px; font-weight:700; color:${PAL.text}; line-height:1.28;">${esc(t(it.headline_ko, it.headline_en))}</div>
+          ${body ? `<div style="font-size:26px; color:${PAL.body}; line-height:1.5; margin-top:10px;">${esc(short ? firstSentence(body, ko) : body)}</div>` : ''}
         </div>
       </div>`;
     }).join('')}
