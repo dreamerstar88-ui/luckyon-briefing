@@ -76,7 +76,40 @@ for (const [label, p] of [
   }
 }
 
-const caption = fs.readFileSync(captionFile, 'utf8').trim()
+let caption = fs.readFileSync(captionFile, 'utf8').trim()
+
+// ─── 인스타 캡션 2,200자 맞추기 ─────────────────────────────────────
+// 인스타 캡션 상한은 2,200자다. 넘으면 인스타가 뒤를 잘라 끝에 둔 해시태그가 통째로 빠진다
+// (2026-12-08 EP.41 마이크론: 2,745자가 2,199자로 잘려 해시태그 0개). 멈추지 않고 줄여서 올린다(사용자 지시).
+// 줄이는 법: 빈 줄로 나뉜 문단을 캡션 끝에서부터 하나씩 뺀다 — 한·영 캡션이면 영어 본문부터 빠진다.
+// 빼지 않는 문단: 첫 문단 · 구분선(- - -)과 그 바로 다음 문단 · 해시태그가 든 문단 · 면책 · 고지 문단.
+// 그래도 넘으면(남은 것이 전부 빼지 않는 문단) null — 그때만 멈춘다.
+// 이 함수는 publish-backtest.mjs · reels/publish-reel.mjs · publish-carousel.mjs 세 곳에 똑같이 들어 있다.
+// 따로 파일로 빼지 않은 까닭: 주간 복기 발행(publish-episode.mjs)이 publish-reel.mjs 한 파일만 복사해 돌린다.
+function fitCaption(text, max = 2200) {
+  if (text.length <= max) return { text, dropped: [] }
+  const ps = text.split(/\r?\n[ \t]*\r?\n/)
+  const isSep = (p) => /^[\s\-–—=_·.*~]+$/.test(p)
+  const keep = ps.map((p, i) => i === 0 || isSep(p) || isSep(ps[i - 1] ?? 'x') || /(^|\s)#[^\s#]+/.test(p) ||
+    /(투자 권유|보장하지 않|not (investment|financial) advice|does not guarantee|not a guarantee)/i.test(p))
+  const alive = ps.map(() => true), dropped = []
+  const now = () => ps.filter((_, i) => alive[i]).join('\n\n')
+  for (let i = ps.length - 1; i >= 0 && now().length > max; i--) if (!keep[i]) { alive[i] = false; dropped.unshift(ps[i]) }
+  const out = now()
+  return out.length <= max ? { text: out, dropped } : null
+}
+
+const captionBefore = caption.length
+const fit = fitCaption(caption)
+if (!fit) {
+  console.error(`❌ 캡션이 ${captionBefore}자입니다. 첫 문단 · 해시태그 · 면책 문단만 남겨도 2,200자를 넘어 줄일 수 없습니다. 캡션을 고쳐 주세요.`)
+  process.exit(1)
+}
+caption = fit.text
+if (fit.dropped.length) {
+  console.log(`· 캡션 ${captionBefore}자 → ${caption.length}자로 줄여 올립니다 (인스타 상한 2,200자). 뺀 문단 ${fit.dropped.length}개:`)
+  for (const d of fit.dropped) { const t = d.replace(/\s+/g, ' '); console.log(`    - ${t.length > 70 ? t.slice(0, 70) + '…' : t}`) }
+}
 
 // ─── 발행 직전 안전장치 ──────────────────────────────────────────
 // lint-caption.mjs 를 이미 돌렸더라도, 발행은 되돌릴 수 없으므로 최소한만 다시 본다.
