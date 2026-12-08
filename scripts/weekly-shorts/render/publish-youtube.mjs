@@ -65,6 +65,13 @@ const TITLE = EXISTING ? String(args.title || '') : need('title');
 const DESC  = readIf(args['desc-file']) ?? (args.desc || '');
 const TAGS  = (readIf(args['tags-file']) ?? (args.tags || ''))
                 .split(/[\n,]/).map(s => s.trim()).filter(Boolean);
+// 태그가 없으면 올리지 않는다 — 태그 파일이 빠지거나 비어도 0개로 조용히 올라가던 구멍(2026-12-08 사용자 지시).
+// --existing(자막만 붙이기)은 태그를 보내지 않으므로 검사하지 않는다.
+if (!EXISTING && !TAGS.length) {
+  // 앞의 ❌ 는 지우지 말 것 — publish-episode.mjs 가 ❌ 가 붙은 줄만 골라 보여 준다
+  console.error('❌ 태그가 없습니다(--tags-file 이 없거나 비어 있음) — 태그 없이 올리면 검색으로 들어오는 길이 막힙니다. 태그 파일을 넣고 다시 부르세요.');
+  process.exit(1);
+}
 const KO = args.ko, EN = args.en;
 
 for (const [label, p] of [['영상', VIDEO], ['한국어 자막', KO], ['영어 자막', EN]]) {
