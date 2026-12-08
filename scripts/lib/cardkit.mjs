@@ -19,7 +19,7 @@ export const PAL = {
 };
 
 // 카드마다 보이는 개수(1안 · 2026-12-07 사용자 결정: 기사 4건 → 같은 날 6장 8칸 · 7·8장 5건). 문서(FORMAT_BRIEFING.md)와 같은 값이어야 한다.
-export const LIMITS = { tiles: 8, econ: 8, items: 5, schedule: 5 };
+export const LIMITS = { tiles: 8, econ: 10, items: 5, schedule: 6 };   // 6장 10칸 · 9장 6건(2026-12-09 움직이는 카드 확정판 — 12-08 사용자). tiles 는 2장 10칸 판에서 안 쓴다
 
 export const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 export const dirColor = d => (d === 'up' ? PAL.up : d === 'down' ? PAL.down : PAL.dim);
@@ -161,3 +161,46 @@ export const ICONS = {
   clock: (s, c) => ico(s, c, `<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2"/>`),
   target: (s, c) => ico(s, c, `<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>`),
 };
+
+// 2장 「시장 한눈에」 큰 칸 안의 9거래일 꺾은선 — 1안(5405e45a) 이전 디자인에서 되살림(2026-12-09).
+// 사용자가 움직이는 카드 2장을 이 10칸 판으로 정함(12-08 「아침 저녁으로 둘 다 2 페이지 이걸로 만들고」). 위치는 칸 안 절대 좌표.
+export function proLine(vals, labels, {
+  x = M, y = 0, w = W - M * 2, h = 240,
+  color = PAL.up, fill = 'rgba(232,96,72,0.16)',
+  yTicks = 4, lw = 4, labelEvery = 1, fmt = v => v.toLocaleString(),
+} = {}) {
+  if (!vals || vals.length < 2) return '';
+  const padL = 74, padB = 34, padT = 10, padR = 12;
+  const px0 = x + padL, px1 = x + w - padR;
+  const py0 = y + padT, py1 = y + h - padB;
+
+  const lo0 = Math.min(...vals), hi0 = Math.max(...vals);
+  const pad = (hi0 - lo0) * 0.18 || Math.abs(hi0) * 0.01 || 1;
+  const lo = lo0 - pad, hi = hi0 + pad;
+  const Y = v => py1 - (v - lo) / (hi - lo) * (py1 - py0);
+  const X = i => px0 + (px1 - px0) * i / (vals.length - 1);
+
+  const ticks = niceTicks(lo, hi, yTicks);
+  const grid = ticks.map(t => `
+    <line x1="${px0}" y1="${Y(t).toFixed(1)}" x2="${px1}" y2="${Y(t).toFixed(1)}" stroke="${PAL.grid}" stroke-width="1"/>
+    <text x="${px0 - 14}" y="${(Y(t) + 5).toFixed(1)}" fill="${PAL.faint}" font-size="14" font-weight="500" text-anchor="end">${esc(fmt(t))}</text>`).join('');
+
+  const pts = vals.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+  const area = `${px0},${py1} ${pts} ${px1},${py1}`;
+  const dots = vals.map((v, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${i === vals.length - 1 ? 7 : 4}"
+      fill="${i === vals.length - 1 ? '#ffffff' : color}" stroke="${color}" stroke-width="${i === vals.length - 1 ? 4 : 0}"/>`).join('');
+
+  const xlab = (labels || []).map((l, i) =>
+    (i % labelEvery === 0 || i === vals.length - 1)
+      ? `<text x="${X(i).toFixed(1)}" y="${py1 + 26}" fill="${PAL.faint}" font-size="14" font-weight="500" text-anchor="middle">${esc(l)}</text>`
+      : '').join('');
+
+  return `<svg width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}" style="position:absolute; left:${x}px; top:${y}px; overflow:visible;">
+    ${grid}
+    <polygon points="${area}" fill="${fill}"/>
+    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="${lw}" stroke-linejoin="round" stroke-linecap="round"/>
+    ${dots}
+    <line x1="${px0}" y1="${py1}" x2="${px1}" y2="${py1}" stroke="${PAL.axis}" stroke-width="1"/>
+    ${xlab}
+  </svg>`;
+}

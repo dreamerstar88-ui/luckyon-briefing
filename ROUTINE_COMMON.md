@@ -16,7 +16,7 @@
 
 | 축 | 절차서 | 콘텐츠 경로 | 카드 경로 | 발행 스크립트 | 스케줄(KST) |
 |---|---|---|---|---|---|
-| 평일 브리핑 | `ROUTINE_PROMPT.md` | `content/<DATE>-<SESSION>.json` | `cards/<DATE>/<SESSION>/<LANG>/` | `scripts/publish-instagram.mjs` | 월~금 07:35 / 20:35 |
+| 평일 브리핑 | `ROUTINE_PROMPT.md` | `content/<DATE>-<SESSION>.json` | `cards/<DATE>/<SESSION>/<LANG>/` | `scripts/publish-instagram.mjs` | 월~금 07:00 / 19:00 (루틴 시작 · 2026-12-09) |
 | 주말 브리핑 | `ROUTINE_PROMPT_WEEKEND.md` | 〃 | 〃 | 〃 | 토 07:35 / 일 20:30 |
 | 스토리 | `ROUTINE_PROMPT_STORY.md` | `data/reels/<STAMP>.json` | `cards/stories/<STAMP>/<LANG>/` | `scripts/stories/publish-story.mjs` | 월~금 23:01 (11~2월 00:01 — 미 서머타임) |
 | 차트 노트 | `ROUTINE_PROMPT_CHARTNOTES.md` | `content/chart-notes/<STAMP>.json` | `cards/chart-notes/<STAMP>/<LANG>/` | `scripts/chart-notes/publish-chartnotes.mjs` | 일 10:30 |
@@ -105,7 +105,7 @@
 
 ## 1. 준비
 
-**의존성 확인**: `npm ls playwright` 로 playwright 가 있는지 보고, 없으면 `npm install`. (setup 스크립트에서 이미 설치됐다면 건너뛴다.)
+**의존성 확인**: `npm ls playwright` 로 playwright 가 있는지 보고, 없으면 `npm install`. (setup 스크립트에서 이미 설치됐다면 건너뛴다.) 평일 움직이는 카드(`scripts/motion/animate-day.mjs`)는 `ffmpeg-static`(없으면 PATH 의 `ffmpeg`)도 쓴다 — 둘 다 없으면 움직이는 카드만 빠지고 PNG 로 발행된다(2026-12-09).
 - `npm install` 이 403 등으로 실패하는 환경이면 전역 설치본을 심볼릭 링크로 연결한다:
   `mkdir -p /home/user/node_modules && ln -sfn /opt/node22/lib/node_modules/playwright /home/user/node_modules/playwright` — **저장소 밖(`/home/user/node_modules`)에 만든다.** Node 가 상위 폴더에서 찾으므로 렌더 스크립트가 그대로 동작하고(2026-10-29 확인), 저장소에 untracked 파일이 안 생겨 정리·승인 요구·stop hook 경고가 모두 없다. `node_modules/` 를 저장소 안에 만들지 않는다.
 

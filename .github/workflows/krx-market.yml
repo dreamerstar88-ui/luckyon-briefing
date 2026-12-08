@@ -21,7 +21,7 @@ on:
     #    이후 조회는 flows 를 덮어쓰지 않는다(스크립트의 carryOverFlows). 자세한 이유는
     #    fetch-krx-market.mjs 상단 주석과 DATA_SOURCES.md §10-1.
     - cron: '40 6 * * 1-5'    # 06:40 UTC = 15:40 KST — 정규장 마감 직후 (수급 기준 시점)
-    - cron: '12 11 * * 1-5'   # 11:12 UTC = 20:12 KST — 저녁 브리핑 직전 (업종·등락수 갱신)
+    - cron: '12 10 * * 1-5'   # 10:12 UTC = 19:12 KST — 저녁 브리핑 직전 (업종·등락수 갱신 · 2026-12-09 1시간 당김)
     - cron: '22 22 * * 0-4'   # 22:22 UTC = 07:22 KST(다음날) — 아침 브리핑 직전
   workflow_dispatch: {}
 

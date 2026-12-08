@@ -1,5 +1,7 @@
 // publish-instagram.mjs
 // GitHub Pages에 올라간 카드 이미지들을 Instagram 캐러셀로 발행한다.
+// 2026-12-09: 카드 폴더에 card<N>.mp4(움직이는 카드 — scripts/motion/animate-day.mjs)가 있으면 그 장은 영상으로 올린다.
+//   영상이 실패하면 그 장만 PNG 로, 캐러셀째 실패하면 모두 PNG 로 다시 올린다. MOTION=0 이면 모두 PNG. --dry-run 은 게시 직전까지만.
 // Instagram API with Instagram Login (graph.instagram.com) 사용.
 //
 // 사용법: node scripts/publish-instagram.mjs <date> <lang> <session:am|pm>
@@ -60,6 +62,15 @@ const bust = process.env.CACHE_BUST ? `?v=${encodeURIComponent(process.env.CACHE
 const imageUrls = Array.from({ length: CARD_COUNT }, (_, i) =>
   `${PAGES}/${cardSubPath}/card${i + 1}.png${bust}`);
 
+// 움직이는 카드(2026-12-09 — 사용자 12-08 확정판): 같은 폴더에 card<N>.mp4 가 있으면 그 장은 영상으로 올린다.
+// mp4 가 없는 장 · 영상 처리에 실패한 장은 PNG 로 — 캐러셀은 그림과 영상을 섞을 수 있다. MOTION=0 이면 모두 PNG.
+// 영상 장에는 alt_text 가 붙지 않는다(인스타 API 는 그림에만 받는다).
+const videoUrls = Array.from({ length: CARD_COUNT }, (_, i) =>
+  process.env.MOTION !== '0' && fs.existsSync(path.join(localCardDir, `card${i + 1}.mp4`))
+    ? `${PAGES}/${cardSubPath}/card${i + 1}.mp4${bust}` : null);
+// --dry-run: 컨테이너까지만 만들고 게시하지 않는다(24시간 뒤 저절로 만료 — 공식 문서)
+const DRY = process.argv.includes('--dry-run');
+
 async function api(pathPart, params) {
   const url = new URL(`${BASE}/${pathPart}`);
   const body = new URLSearchParams({ ...params, access_token: TOKEN });
@@ -78,14 +89,23 @@ async function getStatus(containerId) {
   return json.status_code; // IN_PROGRESS | FINISHED | ERROR | EXPIRED
 }
 
-async function waitFinished(containerId, label, maxTries = 30) {
+// 영상은 인스타가 받아 다시 인코딩하므로 오래 걸린다(12-08 시험: 6초 영상 한 장 22~33초) — 영상 장은 5초 × 72번(6분)까지 기다린다
+async function waitFinished(containerId, label, maxTries = 30, every = 3000) {
   for (let i = 0; i < maxTries; i++) {
     const s = await getStatus(containerId);
     if (s === 'FINISHED') return;
     if (s === 'ERROR' || s === 'EXPIRED') throw new Error(`${label} 컨테이너 상태 ${s}`);
-    await sleep(3000);
+    await sleep(every);
   }
   throw new Error(`${label} 컨테이너가 시간 내 FINISHED 되지 않음`);
+}
+
+async function headOk(u, tries) {
+  for (let i = 0; i < tries; i++) {
+    try { if ((await fetch(u, { method: 'HEAD' })).ok) return true; } catch {}
+    await sleep(6000);
+  }
+  return false;
 }
 
 // GitHub Pages가 이미지를 실제로 서빙할 때까지 대기 (푸시 직후 반영 지연 대비)
@@ -98,60 +118,115 @@ async function waitForImages() {
   }
   console.log('· GitHub Pages 이미지 반영 대기…');
   for (const u of imageUrls) {
-    let ok = false;
-    for (let i = 0; i < 40; i++) { // 최대 ~4분
-      try {
-        const r = await fetch(u, { method: 'HEAD' });
-        if (r.ok) { ok = true; break; }
-      } catch {}
-      await sleep(6000);
-    }
-    if (!ok) throw new Error(`이미지 URL이 아직 공개되지 않음: ${u}`);
+    if (!(await headOk(u, 40))) throw new Error(`이미지 URL이 아직 공개되지 않음: ${u}`);   // 최대 ~4분
+  }
+  // 영상은 그림과 같은 커밋으로 올라가므로 그림이 보이면 곧 보인다 — 장마다 1분까지만 기다리고, 안 보이면 그 장은 그림으로
+  let tries = 10;   // 한 장이 안 보이면 나머지도 같은 커밋이라 안 보일 가능성이 커서 짧게만 본다
+  for (let i = 0; i < CARD_COUNT; i++) {
+    if (videoUrls[i] && !(await headOk(videoUrls[i], tries))) { console.log(`· 슬라이드 ${i + 1} 영상이 공개되지 않음 → 그림`); videoUrls[i] = null; tries = 1; }
   }
   console.log('· 모든 이미지 공개 확인됨 ✅');
 }
 
-async function main() {
-  console.log(`\n▶ Instagram 발행 시작 [${lang.toUpperCase()}${session ? ' ' + session.toUpperCase() : ''}] ${date} (${CARD_COUNT}장)`);
-  await waitForImages();
+async function imageChild(i) {
+  const params = { image_url: imageUrls[i], is_carousel_item: 'true' };
+  if (altTexts[i]) params.alt_text = altTexts[i];
+  return (await api(`${IG_USER}/media`, params)).id;
+}
 
-  // 1) 슬라이드별 아이템 컨테이너 생성
-  const childIds = [];
-  for (let i = 0; i < imageUrls.length; i++) {
-    const params = { image_url: imageUrls[i], is_carousel_item: 'true' };
-    if (altTexts[i]) params.alt_text = altTexts[i];
-    const r = await api(`${IG_USER}/media`, params);
-    childIds.push(r.id);
-    console.log(`· 슬라이드 ${i + 1} 컨테이너 생성: ${r.id}`);
+async function videoChild(i) {
+  const params = { media_type: 'VIDEO', video_url: videoUrls[i], is_carousel_item: 'true' };
+  // 1장(표지)은 피드 격자에 보이는 그림이 첫 화면(움직임 시작 전)이 되지 않게 끝 장면을 고른다. 받지 않으면 빼고 다시 만든다
+  if (i === 0) {
+    try { return (await api(`${IG_USER}/media`, { ...params, thumb_offset: '5500' })).id; }
+    catch (e) { console.log(`· 슬라이드 1 thumb_offset 거절 → 빼고 다시 (${e.message})`); }
   }
+  return (await api(`${IG_USER}/media`, params)).id;
+}
 
-  // 2) 각 아이템 처리 완료 대기
-  for (let i = 0; i < childIds.length; i++) {
-    await waitFinished(childIds[i], `슬라이드 ${i + 1}`);
+// 슬라이드 컨테이너를 만들고 처리 완료까지 기다린다. 영상 장이 실패하면 그 장만 그림으로 바꾼다.
+async function makeChildren(useVideo) {
+  const ids = [], kinds = [];
+  for (let i = 0; i < CARD_COUNT; i++) {
+    let id = null, kind = '그림';
+    if (useVideo && videoUrls[i]) {
+      try { id = await videoChild(i); kind = '영상'; }
+      catch (e) { console.log(`· 슬라이드 ${i + 1} 영상 컨테이너 실패 → 그림 (${e.message})`); }
+    }
+    if (!id) id = await imageChild(i);
+    ids.push(id); kinds.push(kind);
+    console.log(`· 슬라이드 ${i + 1} 컨테이너 생성(${kind}): ${id}`);
   }
+  for (let i = 0; i < ids.length; i++) {
+    if (kinds[i] !== '영상') { await waitFinished(ids[i], `슬라이드 ${i + 1}`); continue; }
+    try { await waitFinished(ids[i], `슬라이드 ${i + 1} 영상`, 72, 5000); }
+    catch (e) {
+      console.log(`· 슬라이드 ${i + 1} 영상 처리 실패 → 그림 (${e.message})`);
+      ids[i] = await imageChild(i); kinds[i] = '그림';
+      await waitFinished(ids[i], `슬라이드 ${i + 1}`);
+    }
+  }
+  return { ids, kinds };
+}
 
-  // 3) 캐러셀(부모) 컨테이너 생성
-  const parent = await api(`${IG_USER}/media`, {
-    media_type: 'CAROUSEL',
-    children: childIds.join(','),
-    caption,
-  });
-  console.log(`· 캐러셀 컨테이너 생성: ${parent.id}`);
-  await waitFinished(parent.id, '캐러셀');
+async function latestMediaTime() {
+  const r = await (await fetch(`${BASE}/${IG_USER}/media?fields=timestamp&limit=1&access_token=${TOKEN}`)).json();
+  return r.data?.[0] ? Date.parse(r.data[0].timestamp) : 0;
+}
 
-  // 4) 발행 (컨테이너가 FINISHED여도 잠시 뒤에야 발행 가능한 경우가 있어 재시도)
-  let published;
+async function publish(parentId) {
+  // 컨테이너가 FINISHED여도 잠시 뒤에야 발행 가능한 경우가 있어 재시도
   for (let i = 0; ; i++) {
     try {
-      published = await api(`${IG_USER}/media_publish`, { creation_id: parent.id });
-      break;
+      return await api(`${IG_USER}/media_publish`, { creation_id: parentId });
     } catch (e) {
       if (i >= 5) throw e;
       console.log(`· 발행 재시도 ${i + 1}/5 (${e.message})`);
       await sleep(15000);
     }
   }
-  console.log(`\n✅ 발행 완료! media id = ${published.id} [${lang.toUpperCase()}${session ? ' ' + session.toUpperCase() : ''}]`);
+}
+
+async function main() {
+  const nVideo = videoUrls.filter(Boolean).length;
+  console.log(`\n▶ Instagram 발행 시작 [${lang.toUpperCase()}${session ? ' ' + session.toUpperCase() : ''}] ${date} (${CARD_COUNT}장${nVideo ? ` · 움직이는 카드 ${nVideo}장` : ''})${DRY ? ' — 시험(게시 안 함)' : ''}`);
+  const t0 = Date.now();
+  await waitForImages();
+
+  // 1) 슬라이드 컨테이너 → 2) 처리 완료 대기
+  let { ids, kinds } = await makeChildren(true);
+
+  // 3) 캐러셀(부모) 컨테이너 생성 — 영상이 섞인 캐러셀이 실패하면 모두 그림으로 다시
+  const makeParent = async () => {
+    const parent = await api(`${IG_USER}/media`, { media_type: 'CAROUSEL', children: ids.join(','), caption });
+    console.log(`· 캐러셀 컨테이너 생성: ${parent.id}`);
+    await waitFinished(parent.id, '캐러셀', 40, 3000);
+    return parent.id;
+  };
+  let parentId;
+  try { parentId = await makeParent(); }
+  catch (e) {
+    if (!kinds.includes('영상')) throw e;
+    console.log(`· 영상 섞인 캐러셀 실패 → 모두 그림으로 다시 (${e.message})`);
+    ({ ids, kinds } = await makeChildren(false));
+    parentId = await makeParent();
+  }
+  console.log(`· 슬라이드: ${kinds.map((k, i) => `${i + 1}${k === '영상' ? '▶' : ''}`).join(' ')} (▶ = 움직이는 카드)`);
+  if (DRY) { console.log('\n🧪 --dry-run: 게시하지 않고 끝냄 (컨테이너는 24시간 뒤 만료)'); return null; }
+
+  // 4) 발행
+  let published;
+  try { published = await publish(parentId); }
+  catch (e) {
+    if (!kinds.includes('영상')) throw e;
+    // 오류가 났어도 실제로는 올라갔을 수 있다 — 시작 뒤 새 게시물이 있으면 두 번 올리지 않는다
+    if ((await latestMediaTime()) >= t0 - 5000) { console.log(`· 발행 응답은 오류였지만 새 게시물이 있음 — 다시 올리지 않음 (${e.message})`); return null; }
+    console.log(`· 영상 섞인 캐러셀 발행 실패 → 모두 그림으로 다시 (${e.message})`);
+    ({ ids, kinds } = await makeChildren(false));
+    parentId = await makeParent();
+    published = await publish(parentId);
+  }
+  console.log(`\n✅ 발행 완료! media id = ${published.id} [${lang.toUpperCase()}${session ? ' ' + session.toUpperCase() : ''}] · 움직이는 카드 ${kinds.filter(k => k === '영상').length}장`);
   return published.id;
 }
 

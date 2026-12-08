@@ -9,6 +9,8 @@
 //   · 넘치면 글자를 줄이지 않고 항목을 줄인다. 장마다 후보 판을 순서대로 그려 보고 본문 칸을 넘지 않는
 //     첫 판을 찍는다 — 어느 판을 썼는지 로그에 「· 카드N: …」로 남는다.
 //   · 보이는 개수: 2장 지표 8칸 · 6장 8칸 · 7·8장 기사 5건 · 9장 일정 5건(cardkit LIMITS).
+//   · 2026-12-09 움직이는 카드 확정판(12-08 사용자): 2장은 1안 이전 10칸 판 · 6장 10칸(발표 시각 순) · 9장 6건(운영시간 한 줄 상자).
+//     움직이는 카드는 scripts/motion/animate-day.mjs 가 이 카드 HTML 로 장마다 mp4 를 만든다(FORMAT_BRIEFING §6).
 //     같은 날 고침: 6장 8칸 · 7·8장 5건 · 4·5·6장은 아래가 비지 않게 줄 간격이 남는 자리만큼 벌어진다.
 //   · 찍은 뒤 배치를 잰다(lib/card-check.mjs). 글자 겹침·잘림이 있으면 「배치 점검」 줄로 알린다.
 //
@@ -22,7 +24,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   W, H, M, PAL, FONT_CSS, LIMITS, esc, dirColor, pctColor, fmtPct,
-  photoLayer, lineChart, firstSentence, pickSchedule, ICONS,
+  photoLayer, lineChart, proLine, firstSentence, pickSchedule, ICONS,
 } from './lib/cardkit.mjs';
 import { layoutProbe } from './lib/card-check.mjs';
 import { lookupRef } from './lib/stat-refs.mjs';
@@ -124,9 +126,10 @@ const title = (txt, size = 54) => `
 const subline = txt => txt ? `
     <div style="flex:none; font-size:28px; color:${PAL.dim}; line-height:1.4; margin-top:12px;">${esc(txt)}</div>` : '';
 // ※ 각주 — 본문 칸 맨 아래로 밀린다(margin-top:auto).
-const noteBlock = txt => txt ? `
-    <div style="flex:none; margin-top:auto; padding-top:22px;">
-      <div style="height:1px; background:${PAL.rule}; margin-bottom:18px;"></div>
+// tight: 넘칠 때 그림을 줄이기 전에 각주 위 여백부터 줄인다(22·18px → 4·6px, 2026-12-07 사용자)
+const noteBlock = (txt, tight = false) => txt ? `
+    <div style="flex:none; margin-top:auto; padding-top:${tight ? 4 : 22}px;">
+      <div style="height:1px; background:${PAL.rule}; margin-bottom:${tight ? 6 : 18}px;"></div>
       <div style="font-size:24px; line-height:1.5; color:${PAL.body};">※ ${esc(String(txt).replace(/^※\s*/, ''))}</div>
     </div>` : '';
 // 줄 끝에 「대비」·「기준」 한 낱말만 떨어지지 않게 붙인다.
@@ -191,38 +194,84 @@ function shownTiles(c) {
   return uniq(order).filter(k => Mk.has(k));
 }
 function card2() {
+  // 2장은 1안(5405e45a) 이전의 10칸 디자인 — 큰 칸(9거래일 꺾은선) + 옆 2칸 + 아래 4칸 · 3칸(2026-12-09 되살림).
+  // 사용자가 움직이는 카드 2장을 이 판으로 정함(12-08 「아침 저녁으로 둘 다 2 페이지 이걸로 만들고」 — 12/4 저녁 게시본 그림을 보여 주며).
+  // 움직임(scripts/motion/runtime.js)이 이 배치(절대 좌표 칸)에 맞춰 짜여 있으므로 칸 크기 · 자리를 바꾸면 움직이는 카드를 다시 확인한다.
+  // 머리 · 바닥 줄만 지금 판(24px)을 쓴다 — 다른 장과 넘겨 볼 때 크기가 튀지 않게.
+  const kickerAt = (y, label) => `
+  <div style="position:absolute; left:${M}px; top:${y}px; display:flex; align-items:center; gap:14px; z-index:2;">
+    <div style="width:34px; height:2px; background:${PAL.accent};"></div>
+    <div style="font-size:14px; font-weight:700; color:${PAL.accent}; letter-spacing:0.16em;">${esc(label)}</div>
+  </div>`;
+  const titleAt = (y, txt, size = 42) => `
+  <div style="position:absolute; left:${M}px; right:${M}px; top:${y}px; font-size:${size}px; font-weight:900;
+              color:${PAL.text}; line-height:1.16; letter-spacing:-0.02em; z-index:2;">${esc(txt)}</div>`;
+  const sublineAt = (y, txt) => txt ? `
+  <div style="position:absolute; left:${M}px; right:${M}px; top:${y}px; font-size:17px; color:${PAL.dim}; z-index:2;">${esc(txt)}</div>` : '';
+  const noteAt = (txt, bottom = 132) => txt ? `
+  <div style="position:absolute; left:${M}px; right:${M}px; bottom:${bottom}px; z-index:2;">
+    <div style="height:1px; background:${PAL.rule}; margin-bottom:22px;"></div>
+    <div style="font-size:18px; line-height:1.55; color:${PAL.body};">※ ${esc(txt)}</div>
+  </div>` : '';
+
   const Mk = Object.fromEntries((C.markets || []).map(m => [m.label, m]));
   const mainKey = C.tile_main || 'NASDAQ';
-  const keys = shownTiles(C);
-  // 큰 칸의 「· 9거래일 차트」 는 차트가 빠졌으니 지운다.
-  const mainNote = String(tf(C.main_tile_note) || '').replace(/\s*·\s*\d+\s*(?:거래일 차트|-session chart)\s*$/i, '');
-  // 글자 크기는 그대로 두고, 넘치면 칸 안 여백부터 줄인다(tight). 그래도 넘치면 칸 수를 줄인다.
-  const tile = (k, tight) => {
-    const mm = Mk[k];
-    const note = k === mainKey ? mainNote : t(mm.note_ko, mm.note_en);
+  const m = Mk[mainKey] || { value: '—', delta: '', dir: 'flat' };
+  const side = (C.tile_side || ['S&P 500', 'KOSPI']).filter(k => Mk[k]);
+  const rest = (C.tile_rest || []).filter(k => Mk[k]);
+
+  const gy = 292, gap = 16, total = W - M * 2;
+  const bw = Math.round(total * 0.585), sw = total - bw - gap, bh = 340;
+
+  const chart = C.chart_series_values
+    ? proLine(C.chart_series_values, C.chart_series_labels, {
+        x: 28, y: 206, w: bw - 56, h: bh - 224, yTicks: 3, lw: 3, labelEvery: 2,
+      })
+    : '';
+
+  const sideTiles = side.map((k, i) => {
+    const mm = Mk[k], sh = (bh - gap) / 2;
     return `
-      <div data-box="지표 ${esc(k)}" style="background:${PAL.tile}; border-radius:16px; padding:${['22px 26px', '16px 24px', '12px 22px'][tight]}; overflow:hidden; display:flex; flex-direction:column;">
-        <div style="font-size:26px; font-weight:700; color:${PAL.dim}; letter-spacing:0.04em; line-height:1.2;">${esc(k)}</div>
-        <div style="display:flex; align-items:baseline; flex-wrap:wrap; row-gap:4px; column-gap:14px; margin-top:${[10, 6, 4][tight]}px;">
-          <span style="font-size:46px; font-weight:800; color:${PAL.text}; line-height:1.15;">${esc(mm.value)}</span>
-          <span style="font-size:30px; font-weight:700; color:${dirColor(mm.dir)}; line-height:1.15;">${esc(tf(mm.delta))}</span>
-          ${mm.value_sub ? `<span style="font-size:24px; font-weight:600; color:${PAL.dim}; line-height:1.3;">${esc(tf(mm.value_sub))}</span>` : ''}
-        </div>
-        ${note ? `<div style="font-size:24px; color:${PAL.faint}; margin-top:${[10, 6, 4][tight]}px; line-height:1.35;">${glue(note)}</div>` : ''}
-      </div>`;
+    <div style="position:absolute; left:0; top:${i * (sh + gap)}px; width:${sw}px; height:${sh}px;
+                background:${PAL.tile}; border-radius:16px; padding:22px 24px;">
+      <div style="font-size:16px; font-weight:700; color:${PAL.dim}; letter-spacing:0.06em;">${esc(k)}</div>
+      <div style="font-size:32px; font-weight:800; color:${PAL.text}; margin-top:8px;">${esc(mm.value)}${mm.value_sub ? `<span style="font-size:15px; font-weight:600; color:${PAL.dim}; margin-left:6px;">${esc(tf(mm.value_sub))}</span>` : ''}</div>
+      <div style="font-size:20px; font-weight:700; color:${dirColor(mm.dir)}; margin-top:11px;">${esc(tf(mm.delta))}</div>
+      <div style="font-size:15px; color:${PAL.faint}; margin-top:11px; line-height:1.4;">${esc(t(mm.note_ko, mm.note_en))}</div>
+    </div>`;
+  }).join('');
+
+  const tile = (k, i, cols, h2, y) => {
+    const mm = Mk[k], u = (total - (cols - 1) * gap) / cols;
+    return `
+    <div style="position:absolute; left:${M + i * (u + gap)}px; top:${y}px; width:${u}px; height:${h2}px;
+                background:${PAL.tile}; border-radius:14px; padding:20px 21px; z-index:2;">
+      <div style="font-size:${cols === 4 ? 14 : 15}px; font-weight:700; color:${PAL.dim}; letter-spacing:0.06em;">${esc(k)}</div>
+      <div style="font-size:${cols === 4 ? 25 : 28}px; font-weight:800; color:${PAL.text}; margin-top:8px;">${esc(mm.value)}${mm.value_sub ? `<span style="font-size:${cols === 4 ? 12 : 14}px; font-weight:600; color:${PAL.dim}; margin-left:5px;">${esc(tf(mm.value_sub))}</span>` : ''}</div>
+      <div style="font-size:${cols === 4 ? 18 : 19}px; font-weight:700; color:${dirColor(mm.dir)}; margin-top:9px;">${esc(tf(mm.delta))}</div>
+      <div style="font-size:${cols === 4 ? 14 : 15}px; color:${PAL.faint}; margin-top:10px; line-height:1.4;">${esc(t(mm.note_ko, mm.note_en))}</div>
+    </div>`;
   };
-  const make = (n, tight) => `
-  ${bg(2)}${header()}${main(`
-    ${kicker('MARKETS AT A GLANCE')}
-    ${title(t('시장 한눈에', 'Markets at a Glance'))}
-    ${subline(tf(C.tile_lead))}
-    <div style="flex:none; display:grid; grid-template-columns:1fr 1fr; gap:${[18, 14, 10][tight]}px; margin-top:${[34, 26, 20][tight]}px;">${keys.slice(0, n).map(k => tile(k, tight)).join('')}
-    </div>
-    ${noteBlock(t(C.market_note_ko, C.market_note_en))}`)}
-  ${footer(2)}`;
-  const N = Math.min(LIMITS.tiles, keys.length);
-  return [V(make(N, 0)), V(make(N, 1), '칸 안 여백 줄임'), V(make(N, 2), '칸 안 여백 더 줄임'),
-          ...uniq([6, 4].map(n => Math.min(n, N))).filter(n => n < N).map(n => V(make(n, 1), `지표 ${n}칸으로 줄임`))];
+
+  const h2 = 196, y2 = gy + bh + gap, y3 = y2 + h2 + gap;
+  return [V(`
+  ${bg(2)}${header()}
+  ${kickerAt(132, 'MARKETS AT A GLANCE')}
+  ${titleAt(168, t('시장 한눈에', 'Markets at a Glance'))}
+  ${sublineAt(226, tf(C.tile_lead))}
+  <div style="position:absolute; left:${M}px; top:${gy}px; width:${bw}px; height:${bh}px;
+              background:${PAL.tile}; border-radius:20px; z-index:2;">
+    <div style="position:absolute; left:28px; top:26px; font-size:17px; font-weight:700; color:${PAL.dim}; letter-spacing:0.06em;">${esc(mainKey)}</div>
+    <div style="position:absolute; left:28px; top:56px; font-size:50px; font-weight:900; color:${PAL.text};">${esc(m.value)}${m.value_sub ? `<span style="font-size:22px; font-weight:600; color:${PAL.dim}; margin-left:8px;">${esc(tf(m.value_sub))}</span>` : ''}</div>
+    <div style="position:absolute; left:28px; top:126px; font-size:26px; font-weight:800; color:${dirColor(m.dir)};">${esc(tf(m.delta))}</div>
+    <div style="position:absolute; left:28px; top:170px; font-size:17px; color:${PAL.dim};">${esc(tf(C.main_tile_note) || '')}</div>
+    ${chart}
+  </div>
+  <div style="position:absolute; left:${M + bw + gap}px; top:${gy}px; width:${sw}px; height:${bh}px; z-index:2;">${sideTiles}</div>
+  ${rest.slice(0, 4).map((k, i) => tile(k, i, 4, h2, y2)).join('')}
+  ${rest.slice(4, 7).map((k, i) => tile(k, i, 3, h2, y3)).join('')}
+  ${noteAt(t(C.market_note_ko, C.market_note_en), 150)}
+  ${footer(2)}`)];
 }
 
 // ══════════════════════════════════════════════════════════
@@ -275,7 +324,7 @@ function card3() {
   const flowLabel = f ? [t(f.label_ko, f.label_en), String(t(f.unit_ko, f.unit_en) || '').trim()].filter(Boolean)
     .reduce((a, u) => (a.includes(`(${u})`) ? a : `${a} (${u})`)) : '';
 
-  const make = ({ chartH = 256, withBreadth = true } = {}) => `
+  const make = ({ chartH = 256, withBreadth = true, tightNote = false } = {}) => `
   ${bg(3)}${header()}${main(`
     ${kicker(tf(C.record_kicker) || 'TODAY')}
     ${title(tf(C.chart_title) || '', 50)}
@@ -285,11 +334,12 @@ function card3() {
     <div style="flex:none; height:1px; background:${PAL.rule}; margin-top:20px;"></div>
     <div style="flex:none; display:flex; gap:24px; margin-top:20px;">${stats.map(idx).join('')}
     </div>
-    ${withBreadth && breadth ? `${label(t('등락 종목수', 'Advancers / Decliners'))}${barGrid(breadth)}` : ''}
+    ${withBreadth && breadth ? `${label(t('등락 종목수', 'Advancers / Decliners'))}${barGrid(breadth)}
+    <div data-with-prev="1" style="flex:none; font-size:22px; color:${PAL.faint}; margin-top:8px; line-height:1.4;">${t(`<span style="color:${PAL.up};">▲</span> 오른 종목 수 · 회색은 보합(그대로) · <span style="color:${PAL.down};">▼</span> 내린 종목 수 · 막대는 세 수의 비율`, `<span style="color:${PAL.up};">▲</span> advancers · gray = unchanged · <span style="color:${PAL.down};">▼</span> decliners · the bar shows their share`)}</div>` : ''}
     ${flows ? `${label(flowLabel)}${barGrid(flows)}` : ''}
-    ${noteBlock(t(s.note_ko, s.note_en))}`)}
+    ${noteBlock(t(s.note_ko, s.note_en), tightNote)}`)}
   ${footer(3)}`;
-  return [V(make()), V(make({ chartH: 210 }), '차트 높이 줄임'), V(make({ chartH: 180 }), '차트 높이 줄임'),
+  return [V(make()), V(make({ tightNote: true }), '각주 위 여백 줄임'), V(make({ chartH: 210 }), '차트 높이 줄임'), V(make({ chartH: 180 }), '차트 높이 줄임'),
           V(make({ withBreadth: false }), '등락 종목수 뺌'), V(make({ chartH: 210, withBreadth: false }), '등락 종목수 뺌 · 차트 높이 줄임')];
 }
 
@@ -366,10 +416,14 @@ function card5() {
       <div style="font-size:28px; font-weight:800; color:${g.color};">${g.pct.toFixed(1)}%</div>`).join('')}
     </div>`;
     } else if (segs.length) {
-      // 포함관계 — 큰 것부터 깔고 작은 것을 덮는다
+      // 포함관계 — 큰 것부터 깔고 작은 것을 덮는다.
+      // 단 조각 합이 100% 면 서로 나눈 몫이다(상승 23.9 + 하락 76.1) — 겹쳐 그리면 하락이 23.9~76.1% 자리에만 보였다(12/7 아침 게시본, 12-08 발견). 옆으로 이어 그린다.
+      const split = segs.length > 1 && Math.abs(segs.reduce((a, g) => a + g.pct, 0) - 100) < 0.6;
+      let at = 0;
       share = `
     <div style="flex:none; position:relative; height:44px; background:${PAL.tile}; border-radius:8px; overflow:hidden; margin-top:24px;">
-      ${[...segs].reverse().map(g => `<div data-mark="막대" style="position:absolute; left:0; top:0; height:44px; width:${g.pct}%; background:${g.color}; border-radius:8px;"></div>`).join('')}
+      ${split ? segs.map(g => { const l = at; at += g.pct; return `<div data-mark="막대" style="position:absolute; left:${l}%; top:0; height:44px; width:${g.pct}%; background:${g.color};"></div>`; }).join('')
+              : [...segs].reverse().map(g => `<div data-mark="막대" style="position:absolute; left:0; top:0; height:44px; width:${g.pct}%; background:${g.color}; border-radius:8px;"></div>`).join('')}
     </div>
     <div style="flex:none; display:flex; flex-wrap:wrap; row-gap:4px; column-gap:34px; row-gap:8px; margin-top:18px;">
       ${segs.map(g => `<span style="font-size:24px; font-weight:700; color:${PAL.body}; display:flex; align-items:center;">
@@ -401,7 +455,20 @@ function card5() {
 // ══════════════════════════════════════════════════════════
 function card6() {
   const s = sec('실적 · 지표 발표') || { stats: [] };
-  const all = (s.stats || []);
+  // 12-08 사용자 「①로 바로 해」: 칸을 발표 · 마감 시각 순서(이른 것이 위)로 — 자리와 움직이는 카드에서 켜지는 순서가 같은 뜻(시간)이 되게.
+  // 시각은 sub_ko 의 마지막 「M/D HH:MM」(시각이 없으면 그날 끝), 없으면 「○○ 마감」 도시의 마감 시각(한국시간). 둘 다 없으면 맨 뒤. 같은 시각은 원래 순서.
+  // 마감 시각표는 scripts/motion/runtime.js 의 CLOSE 와 같다(출처도 거기).
+  const CLOSE_KST = { 시드니: 1400, 타이베이: 1430, 도쿄: 1530, 상하이: 1600, 홍콩: 1700, 뭄바이: 1900 };
+  const [, cm, cd] = date.split('-').map(Number);
+  const tkey = x => {
+    const st = x.sub_ko || '', ds = [...st.matchAll(/(\d{1,2})\/(\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?/g)];
+    let M, D, hm;
+    if (ds.length) { const d = ds[ds.length - 1]; M = +d[1]; D = +d[2]; hm = d[3] != null ? +d[3] * 100 + +d[4] : 2359; }
+    else { const city = (st.match(/(\S+)\s*마감/) || [])[1]; if (!CLOSE_KST[city]) return Infinity; M = cm; D = cd; hm = CLOSE_KST[city]; }
+    if (M - cm > 6) M -= 12; else if (cm - M > 6) M += 12;   // 해 넘김(12월 발표를 1월 카드에)
+    return M * 1e6 + D * 1e4 + hm;
+  };
+  const all = (s.stats || []).map((x, i) => [x, tkey(x), i]).sort((a, b) => (a[1] - b[1]) || (a[2] - b[2])).map(a => a[0]);
   // ref 는 회차마다 달라지지 않는 '읽는 법'이라 data/stat-refs.json 에 모아 두고 라벨로 찾아 채운다.
   // 콘텐츠가 직접 쓴 ref 가 있으면 그쪽이 이긴다.
   const autofilled = [];
@@ -439,6 +506,7 @@ function card6() {
     </div>
     ${noteBlock(t(s.note_ko, s.note_en))}`)}
   ${footer(6)}`;
+  // 6장 10칸(12-08 사용자 「실적.지표발표 10칸으로」)
   const N = Math.min(all.length, LIMITS.econ), N6 = Math.min(all.length, 6), N4 = Math.min(all.length, 4);
   return uniq([N, N6, N4]).flatMap(n => [
     V(make(n, true), n < N ? `${n}칸으로 줄임` : ''),
@@ -485,12 +553,14 @@ function cardItems(n, sectionName, kick, ttl, style) {
 }
 
 // ══════════════════════════════════════════════════════════
-// 9 — 일정 (5건)
+// 9 — 일정 (6건 — 12-08 사용자 「증시 운영시간 부분 공간을 줄이고 상한을 6개로」 → 「① 바탕 있는 한 줄」.
+//     전에는 5건 · 200px 상자. 6건이면 목록 끝 984px, 상자 66px → 움직이는 카드 시간 띠 자리 170px)
 // ══════════════════════════════════════════════════════════
 function card9() {
   const all = C.schedule || [];
   const mh = C.market_hours;
-  const nb = s => esc(s).replace(/ ~ /g, '&nbsp;~&nbsp;');
+  // 시각 범위가 줄 끝에서 갈리지 않게 — 영어판 「6:00 PM - 11:30 PM」이 「- 11:30 PM」만 다음 줄로 떨어졌다(12-08, 상자 한 줄 24px)
+  const nb = s => esc(s).replace(/ ~ /g, '&nbsp;~&nbsp;').replace(/ - /g, '&nbsp;-&nbsp;').replace(/(\d) (AM|PM)\b/g, '$1&nbsp;$2');
   const make = cnt => {
     const rows = pickSchedule(all, cnt);
     return `
@@ -515,17 +585,17 @@ function card9() {
     }).join('')}
     </div>
     ${mh ? `
-    <div style="flex:none; margin-top:auto; background:${PAL.tile}; border-radius:16px; padding:28px 32px; display:flex; gap:24px; align-items:flex-start;">
-      ${ICONS.clock(44, PAL.accent)}
-      <div style="flex:1; min-width:0;">
-        <div style="font-size:32px; font-weight:700; color:${PAL.text}; line-height:1.3;">${esc(t(mh.title_ko, mh.title_en))}</div>
-        <div style="font-size:32px; color:${PAL.body}; line-height:1.45; margin-top:10px;">${(t(mh.lines_ko, mh.lines_en) || []).map(nb).join('<br>')}</div>
+    <div style="flex:none; margin-top:auto; background:${PAL.tile}; border-radius:16px; padding:16px 24px; display:flex; gap:12px; align-items:center;">
+      ${ICONS.clock(28, PAL.accent)}
+      <div style="flex:1; min-width:0; display:flex; flex-wrap:wrap; align-items:baseline; column-gap:12px;">
+        <div style="font-size:24px; font-weight:700; color:${PAL.text}; line-height:1.4;">${esc(t(mh.title_ko, mh.title_en))}</div>
+        <div style="font-size:24px; color:${PAL.body}; line-height:1.4;">${(t(mh.lines_ko, mh.lines_en) || []).map(nb).join('<br>')}</div>
       </div>
     </div>` : ''}`)}
   ${footer(9)}`;
   };
-  const N = Math.min(all.length, LIMITS.schedule);
-  return uniq([N, 4, 3].map(n => Math.min(n, N))).map(n => V(make(n), n < N ? `일정 ${n}건으로 줄임` : ''));
+  const N = Math.min(all.length, LIMITS.schedule);   // 6건. 넘치면 5 → 4 → 3건으로 줄여 본다(앞 판 [N, 4, 3] 은 6이면 5를 건너뛴다)
+  return uniq([N, 5, 4, 3].map(n => Math.min(n, N))).map(n => V(make(n), n < N ? `일정 ${n}건으로 줄임` : ''));
 }
 
 // ══════════════════════════════════════════════════════════
@@ -574,6 +644,7 @@ for (let i = 0; i < cards.length; i++) {
     await pg.evaluate(() => document.fonts.ready);
     probe = await pg.evaluate(layoutProbe);
     if (process.env.CARD_DEBUG && probe.overflow.length) console.log(`  (카드${i + 1} ${v.note || '첫 판'}: ${probe.overflow.join(' / ')})`);
+    if (process.env.CARD_DEBUG) fs.writeFileSync(f.replace(/\.html$/, `.v${cards[i].indexOf(v)}.html`), page(v.html));   // 판마다 남긴다(넘친 판을 그림으로 보이려고)
     if (!probe.overflow.length) break;
   }
   if (used.note) console.log(`· 카드${i + 1}: ${used.note}`);
@@ -583,7 +654,7 @@ for (let i = 0; i < cards.length; i++) {
   console.log('wrote', path.relative(root, out));
 }
 await browser.close();
-if (!process.env.KEEP_CARD_HTML) fs.rmSync(tmpDir, { recursive: true, force: true });   // KEEP_CARD_HTML=1 이면 남긴다(움직이는 카드 시안이 이 HTML 을 다시 쓴다)
+if (!process.env.KEEP_CARD_HTML) fs.rmSync(tmpDir, { recursive: true, force: true });   // KEEP_CARD_HTML=1 이면 남긴다(움직이는 카드 scripts/motion/animate-day.mjs 가 이 HTML 을 다시 쓴다)
 if (problems.length) {
   console.log(`\n배치 점검 — 문제 ${problems.length}건 (해당 카드 이미지를 열어 확인한다):`);
   problems.forEach(p => console.log(`   · ${p}`));

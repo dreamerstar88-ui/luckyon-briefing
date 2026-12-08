@@ -32,14 +32,14 @@
 | 장 | 카드 | 무엇이 그려지나 | 근거 필드 |
 |---|---|---|---|
 | 1 | 표지 | 위 절반 사진 + 헤드라인 + 부제 + 아이콘 붙은 핵심 3줄 | `headline_ko/en`, `headline_sub_ko/en`, `cover_kicker`, `cover_facts` |
-| 2 | 시장 한눈에 | 같은 크기 타일 2열 × 4줄 = **지표 8칸** — `tile_main` → `tile_side` 2개 → `tile_rest` 앞 5개 순서. 선 차트는 3장에만 있다(2026-12-07 1안) | `markets`, `tile_main`, `tile_side`, `tile_rest` |
+| 2 | 시장 한눈에 | **지표 10칸** — 큰 칸 `tile_main`(값 · 등락 · 9거래일 꺾은선 `chart_series_values`) + 옆 `tile_side` 2칸 + 아래 `tile_rest` 4칸 · 3칸(7개 전부). 2026-12-09 부터 1안 이전 10칸 판으로 되돌림(12-08 사용자가 움직이는 카드 2장을 이 판으로 정함) | `markets`, `tile_main`, `tile_side`, `tile_rest` |
 | 3 | 지수 기록 | **선 차트** + 지수 2개 큰 숫자 + **등락 종목수 띠** + **투자자별 순매수 막대** | `chart_*`, 섹션 `stats`·`breadth`·`flows` |
 | 4 | 섹터별 등락 | 0 기준 **발산 막대** (업종 10~15개) | 섹션 `bars` |
 | 5 | 거래대금 상위 | **순위 가로 막대** + 등락률·공매도 열 + 비중 띠 | 섹션 `rows`·`share` |
-| 6 | 실적 · 지표 발표 | 2열 큰 숫자 타일 (**최대 8칸**, 4행 — 2026-12-07 사용자 「총 8칸」 · 값 글자 38px) | 섹션 `stats` |
+| 6 | 실적 · 지표 발표 | 2열 큰 숫자 타일 (**최대 10칸**, 5행 — 2026-12-08 사용자 「실적.지표발표 10칸으로」 · 값 글자 38px). 칸은 발표 · 마감 시각 순서(이른 것이 위)로 렌더러가 다시 놓는다 | 섹션 `stats` |
 | 7 | AI · 반도체 | 아이콘 + 헤드라인 + 본문 (**5건** — 2026-12-07 사용자 「7,8페이지 5칸」) | 섹션 `items` |
 | 8 | 주요 소식 | 01~05 번호 + 헤드라인 + 본문 (**5건** — 2026-12-07 사용자 「7,8페이지 5칸」) | 섹션 `items` |
-| 9 | 주요 일정 | 타임라인 **5건** + 운영시간 상자 | `schedule`, `market_hours` |
+| 9 | 주요 일정 | 타임라인 **6건** + 운영시간 한 줄 상자(2026-12-08 사용자 「상한을 6개로」 · 「바탕 있는 한 줄」) | `schedule`, `market_hours` |
 | 10 | 아웃트로 | 로고 · 태그라인 · 다음 회차 · 핸들 | `outro_tagline_ko/en`, `next_brief_ko/en` |
 
 - **글자 크기 — 2026-12-07 「1안」(사용자 선택).** 휴대폰에서 읽히게 키웠다: 가장 작은 글자 24px(머리 날짜·쪽수·영어 꼭지 이름·※ 각주),
@@ -502,8 +502,8 @@ korea/weekend/ai/watch .items[].src
   "markets":[{"label","value","value_sub"(선택·문자열 또는 {ko,en}),"delta","dir":"up|down|flat","note_ko","note_en"}],  // 10개 · Fear&Greed 는 value_sub 에 구간 표기 필수(ROUTINE_PROMPT.md A절)
   "tile_main":"NASDAQ",                        // 첫 칸. pm 은 "KOSPI"
   "tile_side":["S&P 500","KOSPI"],             // 둘째·셋째 칸
-  "tile_rest":["VIX","US 10Y","KOSDAQ","USD/KRW","Gold","WTI","Bitcoin"],  // 앞 5개만 카드에 보인다(8칸) — 그날 중요한 것을 앞에
-  // main_tile_note 에 「· 9거래일 차트」 같은 차트 이야기를 쓰지 않는다(2장에 차트가 없다). market_note 는 보이는 8칸 이야기만
+  "tile_rest":["VIX","US 10Y","KOSDAQ","USD/KRW","Gold","WTI","Bitcoin"],  // 7개 모두 카드에 보인다(아래 4칸 · 3칸) — 그날 중요한 것을 앞에
+  // 2장 큰 칸에 9거래일 꺾은선이 있다(chart_series_values · 2026-12-09 10칸 판). market_note 는 10칸 이야기
   "tile_lead":"...", "main_tile_note":"...",
   "market_note_ko","market_note_en",           // ※ 각주
 
@@ -538,7 +538,7 @@ korea/weekend/ai/watch .items[].src
      "note_ko","note_en"},
     {"title_ko":"실적 · 지표 발표",
      "stats":[{"label_ko","label_en","value","delta","dir","sub_ko","sub_en",
-               "ref_ko","ref_en"}],   // 최대 8개 · ref = 그 지표의 기준값·의미 한 줄(넘치면 렌더러가 ref 줄을 뺀다)
+               "ref_ko","ref_en"}],   // 최대 10개 · ref = 그 지표의 기준값·의미 한 줄(넘치면 렌더러가 ref 줄을 뺀다)
      "note_ko","note_en"},
     {"title_ko":"AI · 반도체 기술","items":[{"headline_ko","headline_en","body_ko","body_en"}]},  // 5건 (중요한 순서)
     {"title_ko":"주요 소식","items":[{"headline_ko","headline_en","body_ko","body_en"}]}          // 5건 (중요한 순서)
@@ -547,7 +547,7 @@ korea/weekend/ai/watch .items[].src
   // ── 9 일정 ────────────────────────────────────────────────
   "schedule_kicker","schedule_sub","schedule_title_ko","schedule_title_en",
   "market_hours":{"title_ko","title_en","lines_ko":[...],"lines_en":[...]},
-  "schedule":[{"time","title_ko","title_en","detail_ko","detail_en","importance":"high|mid"}],  // 5건 (넘치면 high 를 먼저 남긴다)
+  "schedule":[{"time","title_ko","title_en","detail_ko","detail_en","importance":"high|mid"}],  // 6건 (넘치면 high 를 먼저 남긴다)
 
   // ── 10 아웃트로 ───────────────────────────────────────────
   "outro_tagline_ko","outro_tagline_en","next_brief_ko","next_brief_en",
@@ -567,13 +567,13 @@ korea/weekend/ai/watch .items[].src
 | 필드 | 상한 |
 |---|---|
 | `cover_facts` | 3줄. 첫 줄 한글 22자·영문 40자 |
-| `markets` | 정확히 10개. `tile_main` 1 + `tile_side` 2 + `tile_rest` 7 — **카드에는 앞 8칸만**(`tile_rest` 앞 5개). 칸 설명(`note`)은 한 줄(한글 16자·영문 30자) 안쪽 |
+| `markets` | 정확히 10개. `tile_main` 1 + `tile_side` 2 + `tile_rest` 7 — **10칸 모두 카드에 나온다**(2026-12-09). 칸 설명(`note`)은 한 줄(한글 16자·영문 30자) 안쪽 |
 | `chart_series_values` | 8~10점. 그보다 촘촘하면 x축 라벨이 겹친다 |
 | `bars` | 10~15개 |
 | `rows` (거래대금) | 5개 |
-| `stats` (실적·지표) | **최대 8개**(2026-12-07 사용자 「총 8칸」 — 9번째부터는 카드에 안 나온다). 8칸에 기준줄(`ref`)까지 넘치면 렌더러가 기준줄을 뺀다 |
+| `stats` (실적·지표) | **최대 10개**(2026-12-08 사용자 「10칸으로」 — 11번째부터는 카드에 안 나온다). 10칸에 기준줄(`ref`)까지 넘치면 렌더러가 기준줄을 뺀다 |
 | `items` (AI·반도체, 카드7 / 주요 소식, 카드8) | **5건씩**(2026-12-07 사용자 「기사 4개」 → 같은 날 「7,8페이지 5칸」). 제목 한글 21자·영문 40자(한 줄), 본문은 **첫 문장에 핵심**을 — 넘치면 첫 문장만 실린다. 본문 전문이 다 들어가는 길이는 한글 55자·영문 100자(두 줄) 안쪽 |
-| `schedule` | **5건**(넘치면 `importance:"high"` 를 먼저 남긴다) |
+| `schedule` | **6건**(넘치면 `importance:"high"` 를 먼저 남긴다) |
 | **채우는 순서**| 리서치 단계에서 이 상한보다 **여유 있게** 후보를 모아 두고(예: 실적·지표는 10~12개, 일정은 7~9개 조사), 검증을 통과한 것부터 상한까지 채운다. 상한에 못 미치게 조사해 놓고 빈 줄로 발행하지 않는다 — 아래 여백보다 촘촘한 카드가 낫다는 것이 2026-08-23 결정이다. |
 
 ### 고정 문구
@@ -589,7 +589,7 @@ korea/weekend/ai/watch .items[].src
 - **휴장일 처리(평일)**: 해당 세션의 시장이 공휴일로 휴장이어도 브리핑을 건너뛰지 않는다. `lines` 에 "※ 오늘(M/D)은 ○○로 하루 휴장" 한 줄을 추가하고, `schedule` 첫 항목에 휴장 안내를 `importance: "high"` 로 넣고, 헤드라인·`market_note` 에도 반영한다.
 
 **`next_brief`** — 평일은 최상위 `next_brief_*`, **주말은 `outro.next_*`** 에 넣는다.
-- `am`: "🌙 다음 브리핑 — 오늘 밤 9시, 미국장 개장 전" / "🌙 Next brief — 9 PM KST, before the US open"
+- `am`: "🌙 다음 브리핑 — 오늘 저녁 8시, 미국장 개장 전" / "🌙 Next brief — 8 PM KST, before the US open" (2026-12-09 — 저녁 루틴 19:00 · 아침 · 저녁 12시간 간격. 10장 움직이는 카드가 이 문구의 시각을 읽어 시계를 그린다)
 - `pm`: "☀️ 다음 브리핑 — 내일 아침 8시, 미국장 마감 정리" / "☀️ Next brief — 8 AM KST, US close wrap-up"
 - **금요일 `pm`**: "📊 다음 브리핑 — 내일 아침 8시, 한 주 결산" / "📊 Next brief — 8 AM KST, the week in review"
 - `sat`: "🗓 다음 브리핑 — 내일 밤 9시, 다음 주 일정" / "🗓 Next brief — 9 PM KST tomorrow, the week ahead"
@@ -662,6 +662,19 @@ node scripts/render-cards.mjs <DATE> ko <SESSION>
 node scripts/render-cards.mjs <DATE> en <SESSION>
 ```
 
+**평일(am · pm)은 이어서 움직이는 카드(모션그래픽)를 만든다** (2026-12-09 — 사용자가 12-08 장마다 확정한 판):
+
+```
+node scripts/motion/animate-day.mjs <DATE> ko <SESSION>
+node scripts/motion/animate-day.mjs <DATE> en <SESSION>
+```
+
+- 장마다 `card<N>.mp4`(1080×1350 · 6초 안팎)가 PNG 옆에 생긴다. 한 언어에 4분쯤 걸린다. 마지막 줄 「움직이는 카드 N/10」.
+- **실패해도 발행을 멈추지 않는다.** 실패한 장은 mp4 가 없을 뿐이고, `publish-instagram.mjs` 가 그 장은 PNG 로 올린다(캐러셀은 그림 · 영상을 섞을 수 있다). 영상 처리에 실패한 장도 그 자리에서 PNG 로 바꾼다.
+- 콘텐츠 JSON 을 고쳐 PNG 를 다시 렌더했으면 이 명령도 다시 돌린다 — mp4 는 PNG 와 같은 내용이어야 한다.
+- §4 커밋의 `cards/<DATE>/<SESSION>` 에 mp4 도 함께 들어간다. 발행 로그 `· 슬라이드: 1▶ 2▶ …` 의 ▶ 가 영상으로 올라간 장이다.
+- 모두 PNG 로 올려야 할 때만 `MOTION=0 node scripts/publish-instagram.mjs …`.
+
 `cards/<DATE>/<SESSION>/ko/`, `.../en/` 각각에 카드가 다 생겼는지 확인한다 —
 **평일 9장 · 토요일 10장 · 일요일 10장.** 장수가 다르면 스키마를 빠뜨린 것이다.
 
@@ -683,7 +696,7 @@ node scripts/render-cards.mjs <DATE> en <SESSION>
 | `bars` | 라벨이 잘림(ellipsis) | 한글 8자·영문 15자 안쪽 (예: "커뮤니케이션 (XLC)"→"통신 (XLC)", "Industrials (XLI)"→"Indu. (XLI)") |
 | `rank` | 이름 칸이 좁아 잘림(ellipsis). 고정 열(순위·값·등락률·공매도)이 554px 를 먹는다 | 종목명은 한글 10자·영문 18자 안쪽 |
 | `econ` | 열 제목이 두 줄로 접힘 | `col_delta_ko` 는 8자 안쪽. 행은 6건까지 |
-| 시장 카드(②) | 칸 설명(`note`)이 두 줄 넘는 칸이 여럿이면 8칸이 안 들어가 6칸으로 줄어든다(로그 `· 카드2: 지표 6칸으로 줄임`) | note 는 한 줄(한글 16자·영문 30자) 안쪽 |
+| 시장 카드(②) | 10칸 판은 칸 크기가 고정이라 칸 설명(`note`)이 길면 칸 밖으로 넘친다(줄여 주는 판이 없다) | note 는 한 줄(한글 16자·영문 30자) 안쪽 |
 | 일요일 ③ 캘린더 | 요일당 5건 이상이면 타일이 눌리고, 2건 이하면 카드가 빈다 | 요일당 **3~4건** (§2-B) |
 | 일요일 ④ 지표 | 지표명이 2줄로 넘어감 | 한글 20자·영문 34자 안쪽 (`美 7월 소비자물가 (전년비)`) |
 | 일요일 ⑤ 실적 | 기업명이 2줄로 넘어가 타일이 밀림 | 한글 12자 안쪽 (`어플라이드 머티어리얼즈` 가 상한) |
