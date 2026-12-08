@@ -101,6 +101,20 @@ function checkData(d, name) {
     }
     if (isEn(p)) for (const [msg, re] of EN_RULES) { const m = re.exec(noTags(s)); if (m) found.push([p, msg, cut(noTags(s), m)]); }
   }
+  // 다음 브리핑 시각(2026-12-09~ · FORMAT_BRIEFING 「next_brief」 표): 저녁 루틴 19:00 · 12시간 간격 — 아침판 「오늘 저녁 8시 / 8 PM KST」 · 저녁판 「내일 아침 8시 / 8 AM KST」.
+  // 앞 회차 파일을 복사하면 옛 문구(「오늘 밤 9시 / 9 PM KST」)가 10장 · 캡션에 남는다(12-08 pm 루틴이 next_brief 를 앞 회차에서 복사함) — 10장 움직이는 카드 시계도 이 문구의 시각을 읽는다
+  const day = d.date || (name.match(/^\d{4}-\d{2}-\d{2}/) || [])[0] || '';
+  const NB = { am: ['오늘 저녁 8시', '8 PM KST'], pm: ['내일 아침 8시', '8 AM KST'] }[ses];
+  if (NB && day >= '2026-12-09') {
+    for (const [p, s] of strings(d)) {
+      if (p.startsWith('.sources')) continue;
+      for (const line of s.split('\n')) {
+        const ko = /다음 브리핑/.test(line), en = /next brief/i.test(line);
+        if ((ko && !line.includes(NB[0])) || (en && !line.includes(NB[1])))
+          found.push([p, `다음 브리핑 시각이 다르다 — ${ses} 는 «${ko ? NB[0] : NB[1]}» (FORMAT_BRIEFING 「next_brief」 표 · 앞 회차 문구를 복사하지 않는다)`, line.trim().slice(0, 90)]);
+      }
+    }
+  }
   return [name, found];
 }
 
@@ -115,7 +129,13 @@ if (args[0] === '--self-test') {
     lines_en: ['The won-dollar rate fell to 1,380.9.', 'Won Strengthens as USD/KRW Falls to the 1,381 Level', 'KOSDAQ falls for the first time in 6 sessions'] } };
   const nb = checkData(bad, 'self-bad')[1].length, ng = checkData(good, 'self-good')[1].length;
   console.log(`자체 시험: 틀린 짝 5개 중 ${nb}개 걸림 · 맞는 짝 3개 중 ${ng}개 걸림`);
-  process.exit(nb === 5 && ng === 0 ? 0 : 1);
+  // 다음 브리핑 시각: 12-09 아침판에 옛 문구 셋(카드 ko · en · 영어 캡션)은 걸리고, 새 문구 · 12-08 회차 옛 문구는 안 걸려야 한다
+  const old = { session: 'am', next_brief_ko: '🌙 다음 브리핑 — 오늘 밤 9시, 미국장 개장 전', next_brief_en: '🌙 Next brief — 9 PM KST, before the US open', caption_en: 'Markets…\n🌙 Next brief — 9 PM KST, before the US open' };
+  const now = { session: 'am', next_brief_ko: '🌙 다음 브리핑 — 오늘 저녁 8시, 미국장 개장 전', next_brief_en: '🌙 Next brief — 8 PM KST, before the US open', caption_en: 'Markets…\n🌙 Next brief — 8 PM KST, before the US open' };
+  const fri = { session: 'pm', next_brief_ko: '📊 다음 브리핑 — 내일 아침 8시, 한 주 결산', next_brief_en: '📊 Next brief — 8 AM KST, the week in review' };
+  const t1 = checkData(old, '2026-12-09-am')[1].length, t2 = checkData(now, '2026-12-09-am')[1].length, t3 = checkData(old, '2026-12-08-am')[1].length, t4 = checkData(fri, '2026-12-11-pm')[1].length;
+  console.log(`자체 시험(다음 브리핑): 옛 문구 3개 중 ${t1}개 걸림 · 새 문구 ${t2}개 · 12-08 옛 문구 ${t3}개 · 금요일 저녁 ${t4}개 걸림`);
+  process.exit(nb === 5 && ng === 0 && t1 === 3 && t2 === 0 && t3 === 0 && t4 === 0 ? 0 : 1);
 }
 const files = args.length === 2 && /^\d{4}-\d{2}-\d{2}$/.test(args[0]) ? [`content/${args[0]}-${args[1]}.json`] : args;
 if (!files.length) { console.error('사용: node scripts/check-ko-en.mjs <DATE> <SESSION>  |  파일 경로…'); process.exit(2); }

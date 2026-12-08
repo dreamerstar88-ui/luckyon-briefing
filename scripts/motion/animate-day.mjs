@@ -8,8 +8,9 @@
 // 카드 HTML 은 render-cards-day.mjs 를 KEEP_CARD_HTML=1 로 한 번 더 돌려 얻는다(PNG 도 같은 내용으로 다시 써진다).
 // 한 장이 실패하면 그 장의 mp4 만 없다 — publish-instagram.mjs 가 그 장은 PNG 로 올린다(캐러셀은 그림 · 영상을 섞을 수 있다).
 // 모든 장이 실패해도 종료 코드는 0 — 움직이는 카드 때문에 브리핑이 멈추면 안 된다. 결과는 마지막 줄 「움직이는 카드 N/10」.
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -39,7 +40,36 @@ const run = (cmd, args, env = {}) => new Promise(res => {
   p.on('error', e => res({ code: -1, out: String(e) }));
 });
 
+// 영상 변환 도구(ffmpeg) 찾기(2026-12-09): 클라우드 루틴은 npm install 이 403 으로 막힌 적이 있어(ROUTINE_COMMON §1) ffmpeg-static 이 없을 수 있다.
+// 저장소 설치본 → FFMPEG_PATH → PATH → 전역 npm 설치본 → 임시 폴더에 npm 으로 받기 → pip(imageio-ffmpeg)로 받기.
+// 쓸 수 있는지는 animate-card 와 같은 조합(H.264 + 소리 없는 AAC 트랙 + faststart)으로 0.2초짜리를 실제로 만들어 보고 정한다.
+// 찾은 경로는 FFMPEG_PATH 로 animate-card 에 넘긴다. 끝내 못 찾으면 10장을 헛돌리지 않고 바로 끝낸다(PNG 로 발행).
+// MOTION_FFMPEG_SKIP=static,env,path,global,npm,pip 로 단계를 건너뛰어 다음 단계를 시험할 수 있다.
+const SKIP = (process.env.MOTION_FFMPEG_SKIP || '').split(',');
+const works = p => { try { const q = spawnSync(p, ['-y', '-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'color=c=black:s=64x64:r=30:d=0.2', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo',
+  '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', '-movflags', '+faststart', path.join(os.tmpdir(), 'motion-ffmpeg-probe.mp4')], { encoding: 'utf8', timeout: 30000 }); return q.status === 0; } catch { return false; } };
+const sh = (cmd, t = 180000) => spawnSync(cmd, { shell: true, encoding: 'utf8', timeout: t });
+async function findFfmpeg() {
+  const steps = [
+    ['static', async () => { try { return (await import('ffmpeg-static')).default; } catch { return null; } }],
+    ['env', async () => process.env.FFMPEG_PATH || null],
+    ['path', async () => 'ffmpeg'],
+    ['global', async () => { const g = sh('npm root -g', 30000).stdout?.trim(); return g ? path.join(g, 'ffmpeg-static', process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg') : null; }],
+    ['npm', async () => { const d = path.join(os.tmpdir(), 'motion-ffmpeg-npm'); sh(`npm install --no-save --no-audit --no-fund --prefix "${d}" ffmpeg-static`); return path.join(d, 'node_modules', 'ffmpeg-static', process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg'); }],
+    ['pip', async () => { const d = path.join(os.tmpdir(), 'motion-ffmpeg-pip'); sh(`python3 -m pip install --quiet --target "${d}" imageio-ffmpeg || python -m pip install --quiet --target "${d}" imageio-ffmpeg`); const b = path.join(d, 'imageio_ffmpeg', 'binaries'); const f = fs.existsSync(b) && fs.readdirSync(b).find(n => /^ffmpeg/.test(n)); if (f && process.platform !== 'win32') fs.chmodSync(path.join(b, f), 0o755); return f ? path.join(b, f) : null; }],
+  ];
+  for (const [name, get] of steps) {
+    if (SKIP.includes(name)) continue;
+    const p = await get(); if (!p || (p !== 'ffmpeg' && !fs.existsSync(p))) continue;
+    if (works(p)) return [name, p];
+  }
+  return [null, null];
+}
 const t0 = Date.now();
+const [ffFrom, ffPath] = await findFfmpeg();
+if (!ffPath) { console.log('움직이는 카드 0/10 — 영상 변환 도구(ffmpeg · H.264)를 찾지도 받지도 못함(PNG 로 발행)'); process.exit(0); }
+process.env.FFMPEG_PATH = ffPath;
+console.log(`· 영상 변환 도구: ${ffFrom} — ${ffPath}`);
 const r = await run(process.execPath, [path.join(root, 'scripts', 'render-cards-day.mjs'), date, lang, session], { KEEP_CARD_HTML: '1', CARD_TMP: tmp });
 if (r.code !== 0) { console.log(r.out.split('\n').slice(-5).join('\n')); console.log('움직이는 카드 0/10 — 카드 HTML 을 못 만듦(PNG 로 발행)'); process.exit(0); }
 

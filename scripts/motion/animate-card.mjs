@@ -41,8 +41,11 @@ if (args.includes('--auto-dur') && end > DUR - HOLD + 1e-6 && end + HOLD <= 8) D
 if (end > DUR - HOLD + 1e-6) { console.error(`움직임이 ${end.toFixed(2)}초에 끝나 ${DUR}초 안에서 ${HOLD}초도 멈춰 있지 못한다 — --dur 를 늘리거나 --hold 를 줄인다`); process.exit(1); }
 
 fs.mkdirSync(path.dirname(path.resolve(outMp4)), { recursive: true });
+// 소리 없는 오디오 트랙(AAC 48kHz)을 넣는다(2026-12-09): 인스타가 받는 것을 확인한 영상(raw 주소 · 영상 10장 캐러셀 FINISHED)은 모두 소리 트랙이 있었고,
+// 무음(트랙 없음) 영상은 확인할 공개 파일이 없었다. 화면은 그대로, 들리는 소리는 없다
 const ff = spawn(ffmpeg, ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'png', '-i', '-',
-  '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-preset', 'medium', '-movflags', '+faststart', outMp4], { stdio: ['pipe', 'inherit', 'inherit'] });
+  '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-map', '0:v', '-map', '1:a',
+  '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-preset', 'medium', '-c:a', 'aac', '-b:a', '32k', '-shortest', '-movflags', '+faststart', outMp4], { stdio: ['pipe', 'inherit', 'inherit'] });
 const write = b => new Promise(r => (ff.stdin.write(b) ? r() : ff.stdin.once('drain', r)));
 const n = Math.round(DUR * FPS), t0 = Date.now();
 let last, endShot = null;
