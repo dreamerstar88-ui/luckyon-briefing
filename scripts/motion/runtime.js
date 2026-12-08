@@ -786,7 +786,8 @@
     // 구간 읽기 → [시작 분, 끝 분]. 영어는 12시간제(AM · PM)일 수 있다. 한국어 정규식의 빈 묶음 () 은 영어와 묶음 번호를 맞추려고 둔 것
     const h24 = (h, ap) => (ap ? (+h % 12) + (/p/i.test(ap) ? 12 : 0) : +h);
     const T2 = '(\\d{1,2}):(\\d{2})\\s*(AM|PM)?', rng = re => { const q = boxTxt.match(re); return q ? [hm(h24(q[1], q[3]), q[2]), hm(h24(q[4], q[6]), q[5])] : null; };
-    const reg = rng(EN ? new RegExp(`Regular session\\s*${T2}\\s*-\\s*${T2}`, 'i') : /정규장\s*(\d{1,2}):(\d{2})()\s*~\s*(?:익일\s*)?(\d{1,2}):(\d{2})()/);
+    // 영어 상자는 한 줄에 들어가게 「Regular 09:00-15:30」처럼 줄여 쓴다(2026-12-09 — FORMAT_BRIEFING market_hours). 예전 문구 「Regular session 11:30 PM - 6:00 AM」도 읽는다
+    const reg = rng(EN ? new RegExp(`Regular(?: session)?\\s*${T2}\\s*-\\s*${T2}`, 'i') : /정규장\s*(\d{1,2}):(\d{2})()\s*~\s*(?:익일\s*)?(\d{1,2}):(\d{2})()/);
     const pre = rng(EN ? new RegExp(`Pre-market\\s*${T2}\\s*-\\s*${T2}`, 'i') : /프리마켓\s*(\d{1,2}):(\d{2})()\s*~\s*(\d{1,2}):(\d{2})()/);
     const o0 = reg ? fix(reg[0]) : null, o1 = reg ? fix(reg[1]) : null;
     const p0 = pre ? pre[0] : null, p1 = pre ? fix(pre[1]) : null;
