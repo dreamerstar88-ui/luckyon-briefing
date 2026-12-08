@@ -778,13 +778,24 @@
   const schedBand = (list, s0) => {
     const rows = [...list.children].map(it => { const [tm, rail, tx] = it.children; return { it, tm, rail, tx, hd: tx.children[0], bd: tx.children[1], hot: [...rail.children].some(d => /#ffc400/i.test(d.getAttribute('style') || '')) }; });
     const main = list.parentElement, boxEl = [...main.children].at(-1), boxTxt = boxEl === list ? '' : boxEl.textContent, FF = getComputedStyle(list).fontFamily;
-    const pm = /미국/.test(boxTxt), hm = (h, m) => +h * 60 + +m;
+    // 영어판(2026-12-09): 카드에 한글이 없으면 영어 카드 — 상자 「US Market Hours · Regular session 11:30 PM - 6:00 AM KST · Pre-market 6:00 PM - 11:30 PM」을 읽고 글자를 영어로 그린다
+    const EN = !/[가-힣]/.test(document.body.textContent);
+    const pm = EN ? /\bUS\b/.test(boxTxt) : /미국/.test(boxTxt), hm = (h, m) => +h * 60 + +m;
     const PMH = window.BRIEF_PM_HOUR || 20, a0 = pm ? PMH * 60 : 8 * 60, a1 = pm ? 32 * 60 : PMH * 60;
     const fix = m => (pm && m < 12 * 60 ? m + 1440 : m);
-    const reg = boxTxt.match(/정규장\s*(\d{1,2}):(\d{2})\s*~\s*(?:익일\s*)?(\d{1,2}):(\d{2})/), pre = boxTxt.match(/프리마켓\s*(\d{1,2}):(\d{2})\s*~\s*(\d{1,2}):(\d{2})/);
-    const o0 = reg ? fix(hm(reg[1], reg[2])) : null, o1 = reg ? fix(hm(reg[3], reg[4])) : null;
-    const p0 = pre ? hm(pre[1], pre[2]) : null, p1 = pre ? fix(hm(pre[3], pre[4])) : null;
-    const dm = document.body.textContent.match(/(\d{4})\.(\d{2})\.(\d{2})/), base = dm ? new Date(+dm[1], +dm[2] - 1, +dm[3]) : null;
+    // 구간 읽기 → [시작 분, 끝 분]. 영어는 12시간제(AM · PM)일 수 있다. 한국어 정규식의 빈 묶음 () 은 영어와 묶음 번호를 맞추려고 둔 것
+    const h24 = (h, ap) => (ap ? (+h % 12) + (/p/i.test(ap) ? 12 : 0) : +h);
+    const T2 = '(\\d{1,2}):(\\d{2})\\s*(AM|PM)?', rng = re => { const q = boxTxt.match(re); return q ? [hm(h24(q[1], q[3]), q[2]), hm(h24(q[4], q[6]), q[5])] : null; };
+    const reg = rng(EN ? new RegExp(`Regular session\\s*${T2}\\s*-\\s*${T2}`, 'i') : /정규장\s*(\d{1,2}):(\d{2})()\s*~\s*(?:익일\s*)?(\d{1,2}):(\d{2})()/);
+    const pre = rng(EN ? new RegExp(`Pre-market\\s*${T2}\\s*-\\s*${T2}`, 'i') : /프리마켓\s*(\d{1,2}):(\d{2})()\s*~\s*(\d{1,2}):(\d{2})()/);
+    const o0 = reg ? fix(reg[0]) : null, o1 = reg ? fix(reg[1]) : null;
+    const p0 = pre ? pre[0] : null, p1 = pre ? fix(pre[1]) : null;
+    const W9 = EN ? { open: 'open', close: 'close', next: 'next brief', pre: 'Pre-market', reg: 'Regular', live: 'In session', before: 'Before open', after: 'After close' }
+      : { open: '개장', close: '마감', next: '다음 브리핑', pre: '프리마켓', reg: '정규장', live: '장중', before: '개장 전', after: '마감 뒤' };
+    // 카드 날짜: 한국어 머리 「2026.12.08」 · 영어 머리 「Tue, Dec 8, 2026」
+    const MON = 'JanFebMarAprMayJunJulAugSepOctNovDec', bt = document.body.textContent;
+    const dm = bt.match(/(\d{4})\.(\d{2})\.(\d{2})/), de = !dm && bt.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2}), (\d{4})\b/);
+    const base = dm ? new Date(+dm[1], +dm[2] - 1, +dm[3]) : de ? new Date(+de[3], MON.indexOf(de[1]) / 3, +de[2]) : null;
     // 일정 시각 → 카드 날짜 0시 기준 분(날짜가 붙으면 그날만큼 더함 · 저녁 카드에서 날짜 없는 새벽 시각은 다음 날)
     const when = t => {
       const m = t.match(/(?:(\d{1,2})\/(\d{1,2})\s+)?(\d{1,2}):(\d{2})/); if (!m) return null;
@@ -816,14 +827,14 @@
       if (pre && pm) seg(p0, o0, 'rgba(255,196,0,0.28)', '6px 0 0 6px', s0 + 0.3);
       seg(o0, o1, '#ffc400', pm ? '0' : '6px', s0 + 0.45, Math.max(0.5, A + Math.min(3, n - 1) * G - (s0 + 0.45)), 'sweep');   // 정규장 칠은 일정 줄과 함께 고르게 차오른다(4번째 줄에서 다 참) — 컨셉 컷 1(두 건째)에서 55%쯤
       const lab = (m, txt, al, s) => { const e = mk({ top: `${Y + H + 10}px`, fontSize: '22px', color: '#92908a' }, txt); const w = R(e).width; e.style.left = `${al === 'l' ? x(m) : al === 'r' ? x(m) - w : x(m) - w / 2}px`; e._s = s; return e; };
-      const L0 = lab(a0, hhmm(a0), 'l', s0 + 0.2), L1 = lab(o0, `${hhmm(o0)} 개장`, 'c', s0 + 0.55), L2 = lab(o1, `${hhmm(o1)} 마감`, 'c', s0 + 0.85);
-      let L3 = lab(a1, `${hhmm(a1)} 다음 브리핑`, 'r', s0 + 0.35);
+      const L0 = lab(a0, hhmm(a0), 'l', s0 + 0.2), L1 = lab(o0, `${hhmm(o0)} ${W9.open}`, 'c', s0 + 0.55), L2 = lab(o1, `${hhmm(o1)} ${W9.close}`, 'c', s0 + 0.85);
+      let L3 = lab(a1, `${hhmm(a1)} ${W9.next}`, 'r', s0 + 0.35);
       if (R(L2).right + 8 > R(L3).left) { L3.remove(); L3 = lab(a1, hhmm(a1), 'r', s0 + 0.35); }   // 「08:00 다음 브리핑」이 「06:00 마감」과 포개지면 시각만(저녁)
       const labs = [L1, L2, L3]; if (R(L0).right + 8 > R(L1).left) L0.remove(); else labs.push(L0);   // 축 시작이 개장과 포개지면 뺀다(아침 08:00 · 09:00 개장)
       labs.forEach(e => show(e, e._s, 0.3));
       const top = (m0, m1, txt, col, s) => { m0 = Math.max(a0, m0); m1 = Math.min(a1, m1); const e = mk({ top: `${Y - 36}px`, fontSize: '22px', fontWeight: '700', color: col }, txt); e.style.left = `${(x(m0) + x(m1)) / 2 - R(e).width / 2}px`; show(e, s, 0.3); };
-      if (pre && pm) top(p0, o0, '프리마켓', '#c9a93a', s0 + 0.5);
-      top(o0, o1, '정규장', '#ffc400', s0 + 0.7);
+      if (pre && pm) top(p0, o0, W9.pre, '#c9a93a', s0 + 0.5);
+      top(o0, o1, W9.reg, '#ffc400', s0 + 0.7);
     }
     rows.forEach((r, i) => {
       const at = A + i * G, m = when(r.tm.textContent);
@@ -839,7 +850,7 @@
         // 제자리에서 톡 — 위에서 떨어뜨리면 띠 위 「프리마켓」 라벨을 지나간다(12-08 겹침 검사 2화면)
         T.push(t => { const p = k(t), f = fin(t); if (p <= 0 || f <= 0) { dot.style.display = 'none'; return; } dot.style.display = ''; dot.style.opacity = (out(Math.min(1, p * 3)) * f).toFixed(3); dot.style.scale = (0.3 + 0.7 * pop(p)).toFixed(4); dot.style.translate = `0 ${((1 - f) * 8).toFixed(2)}px`; });
       }
-      const open = m >= o0 && m < o1, tag = mk({ fontSize: '21px', fontWeight: '700', padding: '2px 10px', borderRadius: '12px', color: open ? '#090a0c' : '#cecbc4', background: open ? '#ffc400' : 'rgba(246,244,240,0.10)', transformOrigin: 'left center' }, open ? '장중' : m < o0 ? '개장 전' : '마감 뒤');
+      const open = m >= o0 && m < o1, tag = mk({ fontSize: '21px', fontWeight: '700', padding: '2px 10px', borderRadius: '12px', color: open ? '#090a0c' : '#cecbc4', background: open ? '#ffc400' : 'rgba(246,244,240,0.10)', transformOrigin: 'left center' }, open ? W9.live : m < o0 ? W9.before : W9.after);
       // 꼬리표는 제목 끝 오른쪽 16px — 자리가 모자라면 설명 끝으로, 거기도 모자라면 뺀다
       const spot = el => { const rg = document.createRange(); rg.selectNodeContents(el); return [...rg.getClientRects()].at(-1); };
       const tw = R(tag).width; let q = spot(r.hd); if (q.right + 16 + tw > lr.right) q = r.bd ? spot(r.bd) : null;
@@ -931,12 +942,18 @@
   // 손가락 누름은 뺐다(컨셉 그림에 없음 — 제가 정한 것). window.CARD10_OLD 가 있으면 앞 판(한 줄씩 + 손가락).
   const clock10 = () => {
     const main = document.querySelector('[data-main]'); if (!main) return null;
-    const ks = [...main.children], nl = ks.find(e => /다음 브리핑/.test(e.textContent)); if (!nl) return null;
-    const m = nl.textContent.match(/(오늘|내일)\s*(아침|밤|저녁|오후|오전)?\s*(\d{1,2})시/); if (!m) return null;
+    // 영어판(2026-12-09): 「Next brief — 8 PM KST, …」 = 아침 회차 · 「8 AM KST」 = 저녁 회차. 글자도 영어로(카드에 한글이 없으면 영어 카드)
+    const EN = !/[가-힣]/.test(document.body.textContent);
+    const ks = [...main.children], nl = ks.find(e => /다음 브리핑|Next brief/.test(e.textContent)); if (!nl) return null;
+    let pm, hN;
+    if (EN) { const q = nl.textContent.match(/(\d{1,2})\s*(AM|PM)\s*KST/i); if (!q) return null; pm = /am/i.test(q[2]); hN = (+q[1] % 12) + (/pm/i.test(q[2]) ? 12 : 0); }
+    else {
+      const m = nl.textContent.match(/(오늘|내일)\s*(아침|밤|저녁|오후|오전)?\s*(\d{1,2})시/); if (!m) return null;
+      pm = m[1] === '내일'; hN = +m[3]; if (/밤|저녁|오후/.test(m[2] || '') && hN < 12) hN += 12;
+    }
     // 저녁 회차 출발 시각: 12-08 사용자 「저녁판을 19시 예약 … 12시간마다」 → 카드 표기는 지금 규칙(예약 + 1시간 · 아침 07:00 예약 = 「아침 8시」)대로 20시.
     // 옛 예약(20:00 예약 · 「밤 9시」)으로 볼 때는 window.BRIEF_PM_HOUR = 21
-    const pm = m[1] === '내일', now = pm ? (window.BRIEF_PM_HOUR || 20) : 8;
-    let hN = +m[3]; if (/밤|저녁|오후/.test(m[2] || '') && hN < 12) hN += 12;
+    const now = pm ? (window.BRIEF_PM_HOUR || 20) : 8, U = h => (EN ? `${h}h` : `${h}시간`);
     const next = hN + (pm ? 24 : 0), hrs = next - now; if (!(hrs > 0 && hrs < 24)) return null;
     const FF = getComputedStyle(main).fontFamily, NS = 'http://www.w3.org/2000/svg';
     const mk = (css, inner, g) => { const e = document.createElement('div'); Object.assign(e.style, { position: 'absolute', zIndex: '20', fontFamily: FF, whiteSpace: 'nowrap', boxSizing: 'border-box' }, css); if (inner != null) e.textContent = inner; e.dataset.c10 = g || '1'; document.body.append(e); return e; };
@@ -955,10 +972,10 @@
     const hh = h => String(h % 24).padStart(2, '0') + ':00';
     const lab = (h, s, col) => { const e = mk({ fontSize: '22px', fontWeight: '700', color: col }, s), r = e.getBoundingClientRect();   // 글자 상자의 가장 가까운 점이 고리 바깥(RR+20) 밖에 오도록 반지름을 늘려 가며 놓는다(컨셉 그림과 같은 규칙)
       for (let rr = RR + 24; rr < RR + 200; rr += 2) { const [x, y] = P(h, rr), L = x - r.width / 2, T0 = y - r.height / 2, dx = Math.max(L - CX, 0, CX - L - r.width), dy = Math.max(T0 - CY, 0, CY - T0 - r.height); if (Math.hypot(dx, dy) >= RR + 20) { e.style.left = `${L}px`; e.style.top = `${T0}px`; break; } } return e; };
-    const lNow = lab(now, `${pm ? '🌙' : '☀️'} 지금 ${hh(now)}`, '#cecbc4'), lNext = lab(next, `${pm ? '☀️' : '🌙'} 다음 ${hh(next)}`, '#ffc400');
-    const num = mk({ fontSize: '44px', fontWeight: '900', color: '#ffc400', lineHeight: '1', textAlign: 'center' }, `${hrs}시간`);
+    const lNow = lab(now, `${pm ? '🌙' : '☀️'} ${EN ? 'Now' : '지금'} ${hh(now)}`, '#cecbc4'), lNext = lab(next, `${pm ? '☀️' : '🌙'} ${EN ? 'Next' : '다음'} ${hh(next)}`, '#ffc400');
+    const num = mk({ fontSize: '44px', fontWeight: '900', color: '#ffc400', lineHeight: '1', textAlign: 'center' }, U(hrs));
     let r = num.getBoundingClientRect(); num.style.width = `${Math.ceil(r.width) + 2}px`; num.style.left = `${CX - (Math.ceil(r.width) + 2) / 2}px`; num.style.top = `${CY - 34}px`;
-    const sub = mk({ fontSize: '22px', color: '#cecbc4', lineHeight: '1' }, '뒤 다음 브리핑'); r = sub.getBoundingClientRect(); sub.style.left = `${CX - r.width / 2}px`; sub.style.top = `${CY + 18}px`;
+    const sub = mk({ fontSize: '22px', color: '#cecbc4', lineHeight: '1' }, EN ? 'until next brief' : '뒤 다음 브리핑'); r = sub.getBoundingClientRect(); sub.style.left = `${CX - r.width / 2}px`; sub.style.top = `${CY + 18}px`;
     const q = document.createRange(); q.selectNodeContents(nl); const tr = q.getBoundingClientRect();
     const ul = mk({ left: `${tr.left}px`, top: `${tr.bottom + 4}px`, width: `${tr.width}px`, height: '4px', background: '#ffc400', borderRadius: '2px' }, null, 'line');
     // 시간표(초) — 늘리기 전 값. 뽑을 때 --end 5 로 같은 비율로 늘어난다
@@ -971,7 +988,7 @@
     const ka = span(A0, AD), kp = span(A1, 0.4);
     T.push(t => { const p = ka(t), v = inout(p); arc.style.opacity = p > 0 ? '' : '0';
       if (p >= 1) arc.removeAttribute('stroke-dasharray'); else arc.setAttribute('stroke-dasharray', `${v.toFixed(4)} 2`);
-      num.textContent = `${p >= 1 ? hrs : Math.round(hrs * v)}시간`; num.style.opacity = p >= 1 ? '' : cl((t - A0) / 0.15);
+      num.textContent = U(p >= 1 ? hrs : Math.round(hrs * v)); num.style.opacity = p >= 1 ? '' : cl((t - A0) / 0.15);
       dNext.setAttribute('fill', t >= A1 ? '#ffc400' : '#090a0c');
       const w = kp(t); if (w > 0) dNext.style.scale = w >= 1 ? '' : (1 + 0.55 * Math.sin(Math.PI * w)).toFixed(4); });   // 닿는 순간 다음 점이 한 번 커졌다 돌아옴(중심 고정)
     fade(sub, A0 + 0.1, 0.4);
@@ -990,10 +1007,14 @@
   // 움직임(제가 정한 것): 시계 원이 나오고 → 날짜 줄 앞 시각 → 화살표 → 노란 호가 지난 자리에서 지금 자리로 차오르며 가운데 0→12시간 → 닿으면 지금 점이 노랗게 톡 + 끝 시각.
   // 끝 장면은 시계 · 범위를 남긴다(--keep-end). window.CARD1_OLD 가 있으면 앞 판(날짜 줄 그대로).
   const range1 = () => {
-    const dateEl = [...document.querySelectorAll('div')].find(e => !e.children.length && /^\d{4}\.\d{2}\.\d{2}\(.\) (아침|저녁)$/.test(e.textContent.trim()));
+    // 영어판(2026-12-09): 날짜 줄 「Tue, Dec 8, 2026 · Morning」 → 「Mon, Dec 7 20:00 → Tue, Dec 8 08:00」(영어 카드 날짜 표기 그대로) · 시계 가운데 「Last 12h」
+    const RK = /^(\d{4})\.(\d{2})\.(\d{2})\((.)\) (아침|저녁)$/, RE = /^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2}), (\d{4})\s*·\s*(Morning|Evening)$/;
+    const dateEl = [...document.querySelectorAll('div')].find(e => !e.children.length && (RK.test(e.textContent.trim()) || RE.test(e.textContent.trim())));
     if (!dateEl) return;
-    const m = dateEl.textContent.trim().match(/^(\d{4})\.(\d{2})\.(\d{2})\((.)\) (아침|저녁)$/), pm = m[5] === '저녁';
-    const D = new Date(+m[1], +m[2] - 1, +m[3]), W = '일월화수목금토', md = d => `${d.getMonth() + 1}/${d.getDate()}(${W[d.getDay()]})`;
+    const tx = dateEl.textContent.trim(), m = tx.match(RK), e = !m && tx.match(RE), EN = !m, MON = 'JanFebMarAprMayJunJulAugSepOctNovDec';
+    const pm = m ? m[5] === '저녁' : e[5] === 'Evening';
+    const D = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(+e[4], MON.indexOf(e[2]) / 3, +e[3]), W = '일월화수목금토', WE = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const md = d => (EN ? `${WE[d.getDay()]}, ${MON.substr(d.getMonth() * 3, 3)} ${d.getDate()}` : `${d.getMonth() + 1}/${d.getDate()}(${W[d.getDay()]})`), U = h => (EN ? `${h}h` : `${h}시간`);
     const prev = new Date(D); if (!pm) prev.setDate(prev.getDate() - 1);
     const PMH = window.BRIEF_PM_HOUR || 20, h0 = pm ? 8 : PMH, h1 = pm ? PMH : 8, hrs = (h1 - h0 + 24) % 24, hh = h => String(h).padStart(2, '0') + ':00';
     const same = prev.getDate() === D.getDate(), s0 = `${md(prev)} ${hh(h0)}`, s1 = same ? hh(h1) : `${md(D)} ${hh(h1)}`;
@@ -1019,7 +1040,7 @@
     document.body.append(sv);
     const num = document.createElement('div'); num.dataset.c1 = 'num';
     Object.assign(num.style, { position: 'absolute', zIndex: '20', fontFamily: FF, fontSize: '18px', fontWeight: '800', color: '#ffc400', lineHeight: '1.15', textAlign: 'center', whiteSpace: 'nowrap' });
-    num.innerHTML = `지난<br><span>${hrs}시간</span>`; document.body.append(num);
+    num.innerHTML = `${EN ? 'Last' : '지난'}<br><span>${U(hrs)}</span>`; document.body.append(num);
     const nr = num.getBoundingClientRect(); num.style.width = `${Math.ceil(nr.width) + 2}px`; num.style.left = `${CX - (Math.ceil(nr.width) + 2) / 2}px`; num.style.top = `${CY - nr.height / 2}px`;
     const numV = num.querySelector('span');
     // 시간표(초, 늘리기 전 — --end 5 로 같은 비율로 늘어난다). 표지 제목 · 줄들은 아래(0.45~)에서 그대로 움직인다
@@ -1030,7 +1051,7 @@
     const ka = span(A0, AD), kp = span(A1, 0.4);
     T.push(t => { const p = ka(t), v = inout(p); arc.style.opacity = p > 0 ? '' : '0';
       if (p >= 1) arc.removeAttribute('stroke-dasharray'); else arc.setAttribute('stroke-dasharray', `${v.toFixed(4)} 2`);
-      numV.textContent = `${p >= 1 ? hrs : Math.round(hrs * v)}시간`; num.style.opacity = p >= 1 ? '' : cl((t - A0) / 0.15);
+      numV.textContent = U(p >= 1 ? hrs : Math.round(hrs * v)); num.style.opacity = p >= 1 ? '' : cl((t - A0) / 0.15);
       d1.setAttribute('fill', t >= A1 ? '#ffc400' : '#090a0c'); d1.style.opacity = t >= A0 ? '' : '0';
       const w = kp(t); if (w > 0) d1.style.scale = w >= 1 ? '' : (1 + 0.5 * Math.sin(Math.PI * w)).toFixed(4); });
     fade(pB, A1 - 0.05, 0.35);
