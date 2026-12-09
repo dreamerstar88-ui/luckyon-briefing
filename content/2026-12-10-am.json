@@ -1,0 +1,685 @@
+{
+ "session": "am",
+ "date": "2026-12-10",
+ "dateLabel_ko": "2026.12.10(목) 아침",
+ "dateLabel_en": "Thu, Dec 10, 2026 · Morning",
+ "cover_photo": "nyse.jpg",
+ "headline_ko": "연준 25bp 인상에도 나스닥 0.16%↑…마이크론 11% 급등, 브로드컴 AI 매출 245%↑",
+ "headline_en": "Nasdaq Edges Up 0.16% After Fed Hike; Micron Jumps 11%, Broadcom AI Sales Soar 245%",
+ "headline_sub_ko": "S&P 500 +0.01% · 다우 -0.01% · 10년물 4.92% · 금 +1.63%",
+ "headline_sub_en": "S&P 500 +0.01% · Dow -0.01% · 10Y 4.92% · Gold +1.63%",
+ "cover_kicker": {
+  "ko": "간밤 미국장 · 12/9 마감",
+  "en": "US Overnight · Dec 9 Close"
+ },
+ "cover_facts": [
+  [
+   "rate",
+   {
+    "ko": "연준 25bp 인상 · 4.00~4.25%",
+    "en": "Fed hikes 25bp · 4.00-4.25%"
+   },
+   {
+    "ko": "만장일치 · 2027년 말 점도표 중간값 4.6%",
+    "en": "Unanimous · 2027 year-end dot median 4.6%"
+   }
+  ],
+  [
+   "chip",
+   {
+    "ko": "나스닥 +0.16% · S&P 500 +0.01%",
+    "en": "Nasdaq +0.16% · S&P 500 +0.01%"
+   },
+   {
+    "ko": "24,063.38 / 7,258.07 · 마이크론 +11.13%",
+    "en": "24,063.38 / 7,258.07 · Micron +11.13%"
+   }
+  ],
+  [
+   "ai",
+   {
+    "ko": "브로드컴 AI 매출 223억달러 (+245%)",
+    "en": "Broadcom AI sales $22.3B (+245%)"
+   },
+   {
+    "ko": "12/9 장 마감 후 4분기 · 1분기 AI 260억달러 제시",
+    "en": "Q4 after the Dec 9 close · Q1 AI guide $26.0B"
+   }
+  ]
+ ],
+ "summary": {
+  "lines_ko": [
+   "나스닥은 0.16% 오른 24,063.38, S&P 500은 0.01% 오른 7,258.07로 마감했다. 연준이 기준금리를 0.25%p 올려 4.00~4.25%로 정한 뒤 다우는 장중 1% 넘게 밀렸다가 -0.01%로 마쳤다.",
+   "반도체가 지수를 받쳤다. 마이크론 +11.13%, 엔비디아 +2.28%, 반도체 ETF(SMH) +3.04%. 브로드컴은 장 마감 뒤 4분기 AI 반도체 매출 223억달러(전년비 +245%)를 내놨다.",
+   "마이크로소프트 -3.98%, 테슬라 -4.30%. S&P 500 11개 업종 가운데 경기소비재는 6거래일 연속 내려 누적 -3.87%다.",
+   "미 10년물 금리는 5.01%에서 4.92%로 내렸고 금은 +1.63%, 비트코인은 5만달러를 넘었다. 오늘 밤 22:30 美 11월 소비자물가가 나온다."
+  ],
+  "lines_en": [
+   "The Nasdaq rose 0.16% to 24,063.38 and the S&P 500 0.01% to 7,258.07. After the Fed raised rates 25bp to 4.00-4.25%, the Dow fell more than 1% intraday before closing at -0.01%.",
+   "Chips held up the market: Micron +11.13%, Nvidia +2.28%, SMH +3.04%. After the close, Broadcom reported Q4 AI chip sales of $22.3B, up 245% from a year earlier.",
+   "Microsoft fell 3.98% and Tesla 4.30%. Consumer discretionary has now fallen six straight sessions, down 3.87% cumulatively.",
+   "The 10-year yield slipped from 5.01% to 4.92%, gold rose 1.63% and bitcoin topped $50,000. US November CPI is due tonight at 22:30 KST."
+  ]
+ },
+ "markets": [
+  {
+   "label": "NASDAQ",
+   "value": "24,063",
+   "value_sub": null,
+   "delta": "▲0.16%",
+   "dir": "up",
+   "note_ko": "12/9 종가 · 전일 24,026.11",
+   "note_en": "Dec 9 close · prior 24,026.11"
+  },
+  {
+   "label": "S&P 500",
+   "value": "7,258",
+   "value_sub": null,
+   "delta": "▲0.01%",
+   "dir": "up",
+   "note_ko": "12/9 종가 · 전일 7,257.08",
+   "note_en": "Dec 9 close · prior 7,257.08"
+  },
+  {
+   "label": "KOSPI",
+   "value": "5,260.88",
+   "value_sub": null,
+   "delta": "▼1.27%",
+   "dir": "down",
+   "note_ko": "12/9 종가 · 전일 5,328.41",
+   "note_en": "Dec 9 close · prior 5,328.41"
+  },
+  {
+   "label": "VIX",
+   "value": "20.73",
+   "value_sub": null,
+   "delta": "▼5.04%",
+   "dir": "down",
+   "note_ko": "12/9 종가 · 전일 21.83",
+   "note_en": "Dec 9 close · prior 21.83"
+  },
+  {
+   "label": "Fear&Greed",
+   "value": "31 → 29",
+   "value_sub": {
+    "ko": "· 공포",
+    "en": "· Fear"
+   },
+   "delta": "▼",
+   "dir": "down",
+   "note_ko": "공포 구간(25~44) · 1주 전 43",
+   "note_en": "Fear zone (25-44) · 1 wk ago 43"
+  },
+  {
+   "label": "US 10Y",
+   "value": "5.01% → 4.92%",
+   "value_sub": null,
+   "delta": "▼",
+   "dir": "down",
+   "note_ko": "12/8→12/9 재무부 종가",
+   "note_en": "Dec 8→9 Treasury close"
+  },
+  {
+   "label": "USD/KRW",
+   "value": "1,318",
+   "value_sub": "· DXY 104.60",
+   "delta": "▲0.47%",
+   "dir": "up",
+   "note_ko": "12/9 종가 · 전일 1,311.71",
+   "note_en": "Dec 9 close · prior 1,311.71"
+  },
+  {
+   "label": "Gold",
+   "value": "3,859",
+   "value_sub": null,
+   "delta": "▲1.63%",
+   "dir": "up",
+   "note_ko": "금 선물 $/oz · 전일 3,797.1",
+   "note_en": "Gold futures $/oz · prior 3,797.1"
+  },
+  {
+   "label": "WTI",
+   "value": "82.35",
+   "value_sub": null,
+   "delta": "▲0.07%",
+   "dir": "up",
+   "note_ko": "근월물(1월물) · 전일 82.29",
+   "note_en": "Front month (Jan) · prior 82.29"
+  },
+  {
+   "label": "Bitcoin",
+   "value": "50,034",
+   "value_sub": null,
+   "delta": "▲5.78%",
+   "dir": "up",
+   "note_ko": "12/10 07시 무렵 · 12/8 종가 47,298",
+   "note_en": "~7 AM KST Dec 10 · Dec 8 close 47,298"
+  }
+ ],
+ "tile_main": "NASDAQ",
+ "tile_side": [
+  "S&P 500",
+  "KOSPI"
+ ],
+ "tile_rest": [
+  "VIX",
+  "Fear&Greed",
+  "US 10Y",
+  "USD/KRW",
+  "Gold",
+  "WTI",
+  "Bitcoin"
+ ],
+ "main_tile_note": {
+  "ko": "37.27p 상승 · 최근 9거래일",
+  "en": "+37.27 pts · last 9 sessions"
+ },
+ "market_note_ko": "美 지수·VIX·금·WTI는 12/9 종가(전일 대비), 코스피는 12/9 종가, 10년물은 12/8→12/9 재무부 종가, 비트코인은 24시간 거래라 아침 시세",
+ "market_note_en": "US indexes, VIX, gold and WTI at the Dec 9 close (vs prior day); KOSPI at the Dec 9 close; 10Y is the Dec 8→9 Treasury close; bitcoin trades 24/7 so a morning quote",
+ "chart_series_values": [
+  24129.5,
+  24479.21,
+  24800.05,
+  24689.01,
+  24773.02,
+  24186.78,
+  23826.04,
+  24026.11,
+  24063.38
+ ],
+ "chart_series_labels": [
+  "11.27",
+  "11.30",
+  "12.01",
+  "12.02",
+  "12.03",
+  "12.04",
+  "12.07",
+  "12.08",
+  "12.09"
+ ],
+ "chart_title": {
+  "ko": "나스닥, 12/7 저점 뒤 이틀째 반등",
+  "en": "Nasdaq Rebounds for a Second Day After Dec 7 Low"
+ },
+ "chart_sub": {
+  "ko": "나스닥종합 종가 · 최근 9거래일",
+  "en": "Nasdaq Composite close · last 9 sessions"
+ },
+ "chart_note": {
+  "ko": "12.03 24,773.02  →  12.07 23,826.04  →  12.09 24,063.38",
+  "en": "Dec 3 24,773.02  →  Dec 7 23,826.04  →  Dec 9 24,063.38"
+ },
+ "record_section": "미국장 기록",
+ "record_kicker": "TODAY",
+ "sector_section": "섹터별 등락",
+ "sector_title": {
+  "ko": "경기소비재 6거래일 연속 하락 · 누적 -3.87%",
+  "en": "Consumer Discretionary Falls 6 Straight Sessions · -3.87%"
+ },
+ "sector_sub": {
+  "ko": "S&P 500 섹터 ETF · 반도체 SMH · 경기소비재 비중 10% · 12/9 종가",
+  "en": "S&P 500 sector ETFs · semis SMH · cons. disc. weight 10% · Dec 9 close"
+ },
+ "rank_kicker": "TOP TURNOVER",
+ "rank_title": {
+  "ko": "거래대금 상위",
+  "en": "Top Turnover"
+ },
+ "rank_sub": {
+  "ko": "12/9 美 정규장 · 막대 옆은 등락률",
+  "en": "Dec 9 US session · change shown beside bars"
+ },
+ "rank_unit": {
+  "ko": "단위 · 십억달러",
+  "en": "Unit · $ billion"
+ },
+ "econ_kicker": "EARNINGS · DATA",
+ "econ_title": {
+  "ko": "실적 · 지표 발표",
+  "en": "Earnings & Data"
+ },
+ "econ_sub": {
+  "ko": "12/9 美 발표분 · 실측 · 예상 · 이전",
+  "en": "Dec 9 US releases · actual · est. · prior"
+ },
+ "tech_section": "AI · 반도체 기술",
+ "stories_section": "주요 소식",
+ "sections": [
+  {
+   "title_ko": "미국장 기록",
+   "title_en": "US Scorecard",
+   "color": "#e66767",
+   "type": "stats",
+   "cols": 1,
+   "stats": [
+    {
+     "label_ko": "나스닥종합",
+     "label_en": "Nasdaq Composite",
+     "value": "24,063.38",
+     "delta": "▲0.16%",
+     "dir": "up",
+     "sub_ko": "37.27포인트 상승 · 전일 24,026.11",
+     "sub_en": "Up 37.27 pts · prior 24,026.11"
+    },
+    {
+     "label_ko": "S&P 500",
+     "label_en": "S&P 500",
+     "value": "7,258.07",
+     "delta": "▲0.01%",
+     "dir": "up",
+     "sub_ko": "0.99포인트 상승 · 전일 7,257.08",
+     "sub_en": "Up 0.99 pts · prior 7,257.08"
+    }
+   ],
+   "breadth": [
+    {
+     "label_ko": "S&P 500 11개 업종",
+     "label_en": "S&P 500 sectors",
+     "up": 5,
+     "flat": 1,
+     "down": 5
+    },
+    {
+     "label_ko": "거래대금 상위 300종목",
+     "label_en": "300 most-traded",
+     "up": 181,
+     "flat": 7,
+     "down": 112
+    }
+   ],
+   "flows": {
+    "label_ko": "상승 종목 대 하락 종목 거래대금 ($B)",
+    "label_en": "Turnover: gainers vs decliners ($B)",
+    "rows": [
+     {
+      "label_ko": "오른 종목",
+      "label_en": "Gainers",
+      "value": 243.4
+     },
+     {
+      "label_ko": "내린 종목",
+      "label_en": "Decliners",
+      "value": 135.3
+     }
+    ]
+   },
+   "note_ko": "다우 50,735.17(-0.01%)은 장중 50,151까지 밀렸다가 회복. 오른 종목에 몰린 거래대금이 64.3%.",
+   "note_en": "The Dow (50,735.17, -0.01%) dipped to 50,151 intraday before recovering. 64.3% of turnover went to gainers."
+  },
+  {
+   "title_ko": "섹터별 등락",
+   "title_en": "Sector Moves",
+   "color": "#4a9d7f",
+   "type": "bars",
+   "bars": [
+    {
+     "label_ko": "반도체 (SMH)",
+     "label_en": "Semis (SMH)",
+     "value": 3.04
+    },
+    {
+     "label_ko": "소재",
+     "label_en": "Materials",
+     "value": 1.27
+    },
+    {
+     "label_ko": "산업재",
+     "label_en": "Industrials",
+     "value": 1.09
+    },
+    {
+     "label_ko": "기술",
+     "label_en": "Technology",
+     "value": 0.83
+    },
+    {
+     "label_ko": "부동산",
+     "label_en": "Real Estate",
+     "value": 0.29
+    },
+    {
+     "label_ko": "에너지",
+     "label_en": "Energy",
+     "value": 0.26
+    },
+    {
+     "label_ko": "유틸리티",
+     "label_en": "Utilities",
+     "value": 0
+    },
+    {
+     "label_ko": "금융",
+     "label_en": "Financials",
+     "value": -0.3
+    },
+    {
+     "label_ko": "통신",
+     "label_en": "Comm. Svcs",
+     "value": -0.38
+    },
+    {
+     "label_ko": "경기소비재",
+     "label_en": "Cons. Disc.",
+     "value": -0.41
+    },
+    {
+     "label_ko": "필수소비재",
+     "label_en": "Staples",
+     "value": -0.64
+    },
+    {
+     "label_ko": "헬스케어",
+     "label_en": "Health Care",
+     "value": -0.7
+    }
+   ],
+   "note_ko": "경기소비재(XLY)가 6거래일째 같은 방향으로 움직였다. S&P 500 +0.01%. 섹터 비중은 S&P 500 구성 비중.",
+   "note_en": "Consumer discretionary (XLY) has moved the same way for six sessions. S&P 500 +0.01%. Weights are S&P 500 index weights."
+  },
+  {
+   "title_ko": "거래대금 상위",
+   "title_en": "Top Turnover",
+   "color": "#3987e5",
+   "type": "rank",
+   "rows": [
+    {
+     "name_ko": "마이크론",
+     "name_en": "Micron",
+     "value": "$36.3B",
+     "pct": 11.13
+    },
+    {
+     "name_ko": "엔비디아",
+     "name_en": "Nvidia",
+     "value": "$34.3B",
+     "pct": 2.28
+    },
+    {
+     "name_ko": "스페이스X",
+     "name_en": "SpaceX",
+     "value": "$16.1B",
+     "pct": 2.11
+    },
+    {
+     "name_ko": "테슬라",
+     "name_en": "Tesla",
+     "value": "$13.3B",
+     "pct": -4.3
+    },
+    {
+     "name_ko": "마이크로소프트",
+     "name_en": "Microsoft",
+     "value": "$11.9B",
+     "pct": -3.98
+    }
+   ],
+   "note_ko": "야후 스크리너 거래대금 상위 300종목의 종가×거래량 추정치(ETF 제외 · 다섯 종목 모두 같은 산식). 공매도 비중은 집계하지 못했다.",
+   "note_en": "Estimated as close × volume over Yahoo’s 300 most-active stocks (ETFs excluded; same formula for all five). Short-volume share was not available."
+  },
+  {
+   "title_ko": "실적 · 지표 발표",
+   "title_en": "Earnings & Data",
+   "color": "#5b8dd6",
+   "type": "stats",
+   "cols": 2,
+   "stats": [
+    {
+     "label_ko": "美 12월 FOMC 기준금리(상단)",
+     "label_en": "US Dec FOMC rate (upper)",
+     "value": "4.00% → 4.25%",
+     "delta": "▲",
+     "dir": "up",
+     "sub_ko": "예상 4.25% · 만장일치",
+     "sub_en": "Est. 4.25% · unanimous"
+    },
+    {
+     "label_ko": "FOMC 점도표 2027년 말 중간값",
+     "label_en": "FOMC 2027 year-end dot median",
+     "value": "4.1% → 4.6%",
+     "delta": "▲",
+     "dir": "up",
+     "sub_ko": "9월 전망 → 12월 전망",
+     "sub_en": "Sept projection → Dec"
+    },
+    {
+     "label_ko": "브로드컴 4Q 조정 EPS",
+     "label_en": "Broadcom Q4 adj. EPS",
+     "value": "$3.91",
+     "delta": "▲",
+     "dir": "up",
+     "sub_ko": "예상 $3.81 · 장 마감 후",
+     "sub_en": "Est. $3.81 · after close"
+    },
+    {
+     "label_ko": "브로드컴 4Q 매출",
+     "label_en": "Broadcom Q4 revenue",
+     "value": "$35.4B",
+     "delta": "▲",
+     "dir": "up",
+     "sub_ko": "예상 $34.88B · 전년비 +97%",
+     "sub_en": "Est. $34.88B · +97% YoY"
+    },
+    {
+     "label_ko": "브로드컴 AI 반도체 매출",
+     "label_en": "Broadcom AI chip revenue",
+     "value": "$22.3B",
+     "delta": "▲",
+     "dir": "up",
+     "sub_ko": "가이던스 $21.7B · 전년비 +245%",
+     "sub_en": "Guide $21.7B · +245% YoY"
+    },
+    {
+     "label_ko": "어도비 4Q 조정 EPS",
+     "label_en": "Adobe Q4 adj. EPS",
+     "value": "$6.38",
+     "delta": "▲",
+     "dir": "up",
+     "sub_ko": "예상 $6.33 · 장 마감 후",
+     "sub_en": "Est. $6.33 · after close"
+    },
+    {
+     "label_ko": "어도비 4Q 매출",
+     "label_en": "Adobe Q4 revenue",
+     "value": "$6.87B",
+     "delta": "▲",
+     "dir": "up",
+     "sub_ko": "예상 $6.83B",
+     "sub_en": "Est. $6.83B"
+    },
+    {
+     "label_ko": "美 11월 기존주택판매(연율)",
+     "label_en": "US Nov existing home sales (SAAR)",
+     "value": "3.49M",
+     "delta": "▼",
+     "dir": "down",
+     "sub_ko": "예상 3.65M · 이전 3.72M(수정)",
+     "sub_en": "Est. 3.65M · prior 3.72M (rev.)"
+    }
+   ],
+   "note_ko": "지표는 예상 대비, 지수는 전일 종가 대비",
+   "note_en": "Data vs estimates; indexes vs prior close"
+  },
+  {
+   "title_ko": "AI · 반도체 기술",
+   "title_en": "AI & Semiconductors",
+   "color": "#9b7bd4",
+   "items": [
+    {
+     "headline_ko": "브로드컴 AI 매출 223억달러, 245%↑",
+     "headline_en": "Broadcom AI Chip Sales $22.3B, Up 245%",
+     "body_ko": "AI 반도체 매출이 회사 가이던스 217억달러를 웃돌았다. 4분기 총매출은 354억달러(전년비 +97%)다.",
+     "body_en": "AI chip sales topped the company’s $21.7B guide. Q4 total revenue was $35.4B, up 97% YoY.",
+     "src": "Broadcom IR",
+     "time": "12/9"
+    },
+    {
+     "headline_ko": "브로드컴 1분기 AI 매출 260억달러 제시",
+     "headline_en": "Broadcom Guides Q1 AI Sales to $26.0B",
+     "body_ko": "1분기 총매출은 약 387억달러를 제시했다. AI 매출 260억달러는 4분기보다 약 17% 많다.",
+     "body_en": "It guided Q1 revenue to about $38.7B. AI sales of $26.0B are about 17% above Q4.",
+     "src": "Broadcom IR",
+     "time": "12/9"
+    },
+    {
+     "headline_ko": "마이크론 +11.13%, 반도체 ETF +3.04%",
+     "headline_en": "Micron +11.13%, Semiconductor ETF +3.04%",
+     "body_ko": "마이크론은 739.08달러로 마감해 美 거래대금 1위(약 363억달러)였다.",
+     "body_en": "Micron closed at $739.08 and led US turnover at about $36.3B.",
+     "src": "Yahoo Finance",
+     "time": "12/9"
+    },
+    {
+     "headline_ko": "엔비디아 +2.28%, 5거래일 하락 끊어",
+     "headline_en": "Nvidia +2.28%, Ending a Five-Session Slide",
+     "body_ko": "132.82달러로 마감했다. 12/8 종가 129.86달러까지 5거래일 연속 내렸다.",
+     "body_en": "It closed at $132.82 after five straight declines to $129.86 on Dec 8.",
+     "src": "Yahoo Finance",
+     "time": "12/9"
+    },
+    {
+     "headline_ko": "구글, 기업용 제미니 에이전트 단계적 출시 시작",
+     "headline_en": "Google Begins Phased Rollout of Gemini Agent",
+     "body_ko": "앤트로픽 모델을 지원하고 OpenAI 모델은 이달 중 시범 제공할 예정이다. AI 팀원 ‘미니’도 프리뷰로 공개했다.",
+     "body_en": "It supports Anthropic models, with OpenAI models in preview later this month. Google also previewed “minis,” AI teammates.",
+     "src": "Google",
+     "time": "12/9"
+    }
+   ]
+  },
+  {
+   "title_ko": "주요 소식",
+   "title_en": "Top Stories",
+   "color": "#e0a850",
+   "items": [
+    {
+     "headline_ko": "연준, 기준금리 0.25%p 인상…4.00~4.25%",
+     "headline_en": "Fed Raises Rates 0.25pt to 4.00-4.25%",
+     "body_ko": "연방공개시장위원회가 만장일치(12대 0)로 올렸다. 의장은 케빈 워시다.",
+     "body_en": "The FOMC voted 12-0 to hike. Kevin Warsh chairs the Fed.",
+     "src": "Federal Reserve",
+     "time": "12/9"
+    },
+    {
+     "headline_ko": "점도표, 2027년 말 중간값 4.6%",
+     "headline_en": "Dot Plot Median for End-2027 at 4.6%",
+     "body_ko": "9월 전망 4.1%보다 0.5%p 높다. 위원 다수가 2027년 추가 인상을 전망했다.",
+     "body_en": "That is 0.5pt above September’s 4.1%, with most officials seeing more hikes in 2027.",
+     "src": "Federal Reserve",
+     "time": "12/9"
+    },
+    {
+     "headline_ko": "워시 “점도표, 새해 바뀔 것으로 본다”",
+     "headline_en": "Warsh Expects Dot Plot to Change in New Year",
+     "body_ko": "기자회견에서 새해 변경을 예상한다고 밝혔다. 워시 의장은 자신의 금리 전망치는 제출하지 않았다.",
+     "body_en": "He said at the press conference he expects a change. Warsh did not submit his own rate projection.",
+     "src": "FOMC Press Conference",
+     "time": "12/9"
+    },
+    {
+     "headline_ko": "장중 낙폭 만회…MS -3.98%, 테슬라 -4.30%",
+     "headline_en": "Indexes Recover Losses; MSFT -3.98%, TSLA -4.30%",
+     "body_ko": "다우는 장중 50,151까지 밀렸다가 -0.01%로 마감했다. 마이크로소프트 457.89달러, 테슬라 349.02달러.",
+     "body_en": "The Dow dipped to 50,151 intraday and closed -0.01%. Microsoft ended at $457.89, Tesla at $349.02.",
+     "src": "Yahoo Finance",
+     "time": "12/9"
+    },
+    {
+     "headline_ko": "금 +1.63%, 비트코인 5만달러 회복",
+     "headline_en": "Gold +1.63%, Bitcoin Back Above $50,000",
+     "body_ko": "금 선물은 3,858.8달러. 미 10년물 금리는 5.01%에서 4.92%로 내렸다.",
+     "body_en": "Gold futures settled near $3,858.8. The 10-year yield fell from 5.01% to 4.92%.",
+     "src": "Yahoo Finance·US Treasury",
+     "time": "12/9"
+    }
+   ]
+  }
+ ],
+ "schedule_kicker": "KEY SCHEDULE",
+ "schedule_title_ko": "주요 일정",
+ "schedule_title_en": "Key Schedule",
+ "schedule_sub": {
+  "ko": "한국시간 기준 · 노란 점 = 주목",
+  "en": "KST · yellow dot = key event"
+ },
+ "market_hours": {
+  "title_ko": "한국 증시 운영시간",
+  "title_en": "Korea Market Hours",
+  "lines_ko": [
+   "정규장 09:00 ~ 15:30 · 동시호가 08:30~09:00 / 15:20~15:30"
+  ],
+  "lines_en": [
+   "Regular 09:00-15:30 · Auction 08:30-09:00, 15:20-15:30"
+  ]
+ },
+ "schedule": [
+  {
+   "time": "12/10 08:50",
+   "title_ko": "日 11월 생산자물가(전년비)",
+   "title_en": "Japan Nov PPI (YoY)",
+   "detail_ko": "예상 +7.2% · 이전 +7.1%",
+   "detail_en": "Est. +7.2% · prior +7.1%",
+   "importance": "mid"
+  },
+  {
+   "time": "12/10 08:50",
+   "title_ko": "日 대형 제조업 BSI(전분기비)",
+   "title_en": "Japan Large Mfg BSI (QoQ)",
+   "detail_ko": "예상 8.2 · 이전 7.6",
+   "detail_en": "Est. 8.2 · prior 7.6",
+   "importance": "mid"
+  },
+  {
+   "time": "12/10 16:00",
+   "title_ko": "獨 11월 조화소비자물가(전년비)",
+   "title_en": "Germany Nov HICP (YoY)",
+   "detail_ko": "예상 +2.7% · 이전 +2.7%",
+   "detail_en": "Est. +2.7% · prior +2.7%",
+   "importance": "mid"
+  },
+  {
+   "time": "12/10 22:30",
+   "title_ko": "美 11월 소비자물가(전년비)",
+   "title_en": "US Nov CPI (YoY)",
+   "detail_ko": "예상 +3.7% · 이전 +3.7% (전월비 예상 -0.1%)",
+   "detail_en": "Est. +3.7% · prior +3.7% (MoM est. -0.1%)",
+   "importance": "high"
+  },
+  {
+   "time": "12/10 22:30",
+   "title_ko": "美 11월 근원 소비자물가(전년비)",
+   "title_en": "US Nov Core CPI (YoY)",
+   "detail_ko": "식품·에너지 제외 · 예상 +2.9% · 이전 +2.6%",
+   "detail_en": "Ex food & energy · est. +2.9% · prior +2.6%",
+   "importance": "high"
+  },
+  {
+   "time": "12/10 22:30",
+   "title_ko": "美 신규 실업수당청구",
+   "title_en": "US Initial Jobless Claims",
+   "detail_ko": "예상 19.1만 건 · 이전 18.1만 건",
+   "detail_en": "Est. 191K · prior 181K",
+   "importance": "mid"
+  }
+ ],
+ "next_brief_ko": "🌙 다음 브리핑 — 오늘 저녁 8시, 미국장 개장 전",
+ "next_brief_en": "🌙 Next brief — 8 PM KST, before the US open",
+ "outro_tagline_ko": "",
+ "outro_tagline_en": "",
+ "card_photos": {
+  "1": "New York Stock Exchange facade at dawn with flags, dark moody sky, cinematic, no text",
+  "3": "A dark trading floor, large screens with a line chart bouncing off a low, traders in silhouette, deep blue and amber tones, no text"
+ },
+ "caption_ko": "📊 luckyon 브리핑 · 2026.12.10(목) 아침\n\n간밤 미국장은 연준이 기준금리를 0.25%p 올려 4.00~4.25%로 정한 가운데 나스닥 +0.16%(24,063.38), S&P 500 +0.01%(7,258.07)로 마감했습니다.\n\n마이크론 +11.13%, 엔비디아 +2.28% 등 반도체가 지수를 받쳤고, 브로드컴은 장 마감 뒤 4분기 AI 반도체 매출 223억달러(전년비 +245%)를 발표했습니다.\n\n오늘 밤 22:30에는 美 11월 소비자물가가 나옵니다.\n\n저장해 두고 오늘 저녁 8시 브리핑에서 이어서 확인하세요.\n\n#미국증시 #나스닥 #S&P500 #연준 #FOMC #마이크론 #브로드컴 #엔비디아 #반도체 #AI #금리 #비트코인 #투자 #경제 #luckyon\n\n🌙 다음 브리핑 — 오늘 저녁 8시, 미국장 개장 전",
+ "caption_en": "📊 luckyon Briefing · Thu, Dec 10, 2026 · Morning\n\nUS stocks closed little changed after the Fed raised rates 0.25pt to 4.00-4.25%: Nasdaq +0.16% (24,063.38), S&P 500 +0.01% (7,258.07).\n\nChips held the market up — Micron +11.13%, Nvidia +2.28% — and Broadcom reported Q4 AI chip sales of $22.3B (+245% YoY) after the close.\n\nUS November CPI is due tonight at 22:30 KST.\n\nSave this and catch the 8 PM KST brief.\n\n#USstocks #Nasdaq #SP500 #Fed #FOMC #Micron #Broadcom #Nvidia #semiconductors #AI #rates #bitcoin #investing #economy #luckyon\n\n🌙 Next brief — 8 PM KST, before the US open",
+ "sources": [
+  "Yahoo Finance",
+  "FMP",
+  "US Treasury",
+  "CNN Fear & Greed",
+  "FXStreet",
+  "Federal Reserve",
+  "Broadcom IR",
+  "Google"
+ ]
+}
