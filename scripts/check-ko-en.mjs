@@ -115,6 +115,32 @@ function checkData(d, name) {
       }
     }
   }
+  // 5장 · 6장 형식(2026-12-10~): 12-10 아침에 5장 비중 줄이 빠지고, 6장 8칸 중 6칸에 이전 값 · 8칸 모두 발표 시각이 없어
+  // 비중 줄이 안 나오고 칸이 한꺼번에 켜졌다 — FORMAT_BRIEFING 「6장 칸 형식」 · ROUTINE_PROMPT 5 · 6장 줄
+  if (day >= '2026-12-10' && Array.isArray(d.sections)) {
+    const r5 = d.sections.find(x => Array.isArray(x.rows));
+    if (r5 && !(r5.share && Array.isArray(r5.share.segments) && r5.share.segments.length))
+      found.push(['.sections(거래대금 상위).share', '5장 카드 아래 비중 줄(share)이 없다 — 아침 상승 종목 거래대금 비중 · 저녁 상위 2종목 비중', '']);
+    for (const [i, r] of ((r5 && r5.rows) || []).entries())
+      if (r.short != null) found.push([`.sections(거래대금 상위).rows[${i}].short`, '5장에 공매도 값을 넣지 않는다(2026-12-10 사용자 「5장 공매도 빼」)', String(r.short)]);
+    // 2장 아래 두 줄 4칸씩(2026-12-10): am 은 SOX(필라델피아 반도체지수 — 이름을 꼭 밝힌다) · pm 은 KOSDAQ 을 더해 tile_rest 8개
+    const mk = d.markets || [], extra = { am: 'SOX', pm: 'KOSDAQ' }[ses];
+    if (extra && !mk.some(m => m.label === extra)) found.push(['.markets', `2장 여덟째 아래 칸 ${extra} 가 없다 — ROUTINE_PROMPT A절(11개)`, mk.map(m => m.label).join(', ')]);
+    const sox = mk.find(m => m.label === 'SOX');
+    if (sox && !(sox.label_ko && sox.label_en)) found.push(['.markets(SOX)', 'SOX 칸에 label_ko 「필라델피아 반도체지수」 · label_en 「PHLX Semiconductor」가 없다', '']);
+    if (extra && (d.tile_rest || []).length !== 8) found.push(['.tile_rest', '2장 tile_rest 는 8개(아래 두 줄 4칸씩)', JSON.stringify(d.tile_rest || [])]);
+    const s6 = d.sections.find(x => Array.isArray(x.stats) && /실적|Earnings/.test(`${x.title_ko || ''}${x.title_en || ''}`));
+    for (const [i, x] of ((s6 && s6.stats) || []).entries()) {
+      const sub = String(x.sub_ko || ''), v = String(x.value || ''), at = `.sections(실적 · 지표 발표).stats[${i}] ${x.label_ko || ''}`;
+      if (!/\d{1,2}\/\d{1,2}\s+\d{1,2}:\d{2}/.test(sub) && !/(시드니|타이베이|도쿄|상하이|홍콩|뭄바이)\s*마감/.test(sub))
+        found.push([at, '6장 칸에 발표 시각이 없다 — sub_ko 에 한국시간 「M/D HH:MM 발표」(아시아 지수는 「○○ 마감」)', sub]);
+      const se = String(x.sub_en || '');
+      if (!/\d{1,2}\/\d{1,2}\s+\d{1,2}:\d{2}/.test(se) && !/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},?\s+\d{1,2}:\d{2}/.test(se) && !/(Sydney|Taipei|Tokyo|Shanghai|Hong Kong|Mumbai)\s+close/i.test(se))
+        found.push([at + ' (영어)', '6장 영어 칸에 발표 시각이 없다 — sub_en 에 「Dec 10 06:15 KST」(아시아 지수는 「Tokyo close」) — 없으면 영어판 칸이 한꺼번에 켜진다', se]);
+      if (!v.includes('→') && !/전일\s*[+\-−]?[\d,]/.test(sub))
+        found.push([at, '6장 칸 값에 이전 값이 없다 — value 는 「이전 → 실제」(실적은 전년 같은 분기 → 실제, 지수만 sub_ko 「전일 X」)', v]);
+    }
+  }
   return [name, found];
 }
 

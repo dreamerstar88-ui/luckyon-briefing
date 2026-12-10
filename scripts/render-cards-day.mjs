@@ -225,7 +225,7 @@ function card2() {
 
   const chart = C.chart_series_values
     ? proLine(C.chart_series_values, C.chart_series_labels, {
-        x: 28, y: 206, w: bw - 56, h: bh - 224, yTicks: 3, lw: 3, labelEvery: 2,
+        x: 28, y: 212, w: bw - 56, h: bh - 230, yTicks: 3, lw: 3, labelEvery: 2,
       })
     : '';
 
@@ -234,22 +234,29 @@ function card2() {
     return `
     <div style="position:absolute; left:0; top:${i * (sh + gap)}px; width:${sw}px; height:${sh}px;
                 background:${PAL.tile}; border-radius:16px; padding:22px 24px;">
-      <div style="font-size:16px; font-weight:700; color:${PAL.dim}; letter-spacing:0.06em;">${esc(k)}</div>
-      <div style="font-size:32px; font-weight:800; color:${PAL.text}; margin-top:8px;">${esc(mm.value)}${mm.value_sub ? `<span style="font-size:15px; font-weight:600; color:${PAL.dim}; margin-left:6px;">${esc(tf(mm.value_sub))}</span>` : ''}</div>
-      <div style="font-size:20px; font-weight:700; color:${dirColor(mm.dir)}; margin-top:11px;">${esc(tf(mm.delta))}</div>
-      <div style="font-size:15px; color:${PAL.faint}; margin-top:11px; line-height:1.4;">${esc(t(mm.note_ko, mm.note_en))}</div>
+      <div style="font-size:16px; font-weight:700; color:${PAL.dim}; letter-spacing:0.06em;">${esc(t(mm.label_ko || k, mm.label_en || k))}</div>
+      <div style="font-size:42px; font-weight:800; color:${PAL.text}; margin-top:4px; line-height:1.15;">${esc(mm.value)}${mm.value_sub ? `<span style="font-size:15px; font-weight:600; color:${PAL.dim}; margin-left:6px;">${esc(tf(mm.value_sub))}</span>` : ''}</div>
+      <div style="font-size:23px; font-weight:700; color:${dirColor(mm.dir)}; margin-top:6px;">${esc(tf(mm.delta))}</div>
+      <div style="font-size:15px; color:${PAL.faint}; margin-top:7px; line-height:1.4;">${esc(t(mm.note_ko, mm.note_en))}</div>
     </div>`;
   }).join('');
 
+  // 작은 칸은 아래 두 줄 모두 4칸(2026-12-10 사용자 「숫자 크기를 키워주고, 제일 아래칸 4칸이 되게」).
+  // 「A → B」 값은 A 를 작게 · 흐리게 앞에 두고 B 만 크게 — 큰 글자로 둘 다 쓰면 칸 폭(181px)을 넘어 두 줄이 된다.
+  const tileVal = (v, big, small) => {
+    const s = String(v ?? ''), ar = s.indexOf('→');
+    if (ar < 0) return esc(s);
+    return `<span style="font-size:${small}px; font-weight:700; color:${PAL.dim};">${esc(s.slice(0, ar).trim())} →&nbsp;</span>${esc(s.slice(ar + 1).trim())}`;
+  };
   const tile = (k, i, cols, h2, y) => {
     const mm = Mk[k], u = (total - (cols - 1) * gap) / cols;
     return `
     <div style="position:absolute; left:${M + i * (u + gap)}px; top:${y}px; width:${u}px; height:${h2}px;
-                background:${PAL.tile}; border-radius:14px; padding:20px 21px; z-index:2;">
-      <div style="font-size:${cols === 4 ? 14 : 15}px; font-weight:700; color:${PAL.dim}; letter-spacing:0.06em;">${esc(k)}</div>
-      <div style="font-size:${cols === 4 ? 25 : 28}px; font-weight:800; color:${PAL.text}; margin-top:8px;">${esc(mm.value)}${mm.value_sub ? `<span style="font-size:${cols === 4 ? 12 : 14}px; font-weight:600; color:${PAL.dim}; margin-left:5px;">${esc(tf(mm.value_sub))}</span>` : ''}</div>
-      <div style="font-size:${cols === 4 ? 18 : 19}px; font-weight:700; color:${dirColor(mm.dir)}; margin-top:9px;">${esc(tf(mm.delta))}</div>
-      <div style="font-size:${cols === 4 ? 14 : 15}px; color:${PAL.faint}; margin-top:10px; line-height:1.4;">${esc(t(mm.note_ko, mm.note_en))}</div>
+                background:${PAL.tile}; border-radius:14px; padding:18px 21px; z-index:2;">
+      <div style="font-size:15px; font-weight:700; color:${PAL.dim}; letter-spacing:0.06em;">${esc(t(mm.label_ko || k, mm.label_en || k))}</div>
+      <div style="font-size:34px; font-weight:800; color:${PAL.text}; margin-top:6px; line-height:1.2; white-space:nowrap;">${tileVal(mm.value, 34, 17)}${mm.value_sub ? `<span style="font-size:13px; font-weight:600; color:${PAL.dim}; margin-left:5px;">${esc(tf(mm.value_sub))}</span>` : ''}</div>
+      <div style="font-size:21px; font-weight:700; color:${dirColor(mm.dir)}; margin-top:6px;">${esc(tf(mm.delta))}</div>
+      <div style="font-size:14px; color:${PAL.faint}; margin-top:8px; line-height:1.4;">${esc(t(mm.note_ko, mm.note_en))}</div>
     </div>`;
   };
 
@@ -262,14 +269,14 @@ function card2() {
   <div style="position:absolute; left:${M}px; top:${gy}px; width:${bw}px; height:${bh}px;
               background:${PAL.tile}; border-radius:20px; z-index:2;">
     <div style="position:absolute; left:28px; top:26px; font-size:17px; font-weight:700; color:${PAL.dim}; letter-spacing:0.06em;">${esc(mainKey)}</div>
-    <div style="position:absolute; left:28px; top:56px; font-size:50px; font-weight:900; color:${PAL.text};">${esc(m.value)}${m.value_sub ? `<span style="font-size:22px; font-weight:600; color:${PAL.dim}; margin-left:8px;">${esc(tf(m.value_sub))}</span>` : ''}</div>
-    <div style="position:absolute; left:28px; top:126px; font-size:26px; font-weight:800; color:${dirColor(m.dir)};">${esc(tf(m.delta))}</div>
-    <div style="position:absolute; left:28px; top:170px; font-size:17px; color:${PAL.dim};">${esc(tf(C.main_tile_note) || '')}</div>
+    <div style="position:absolute; left:28px; top:52px; font-size:62px; font-weight:900; color:${PAL.text};">${esc(m.value)}${m.value_sub ? `<span style="font-size:22px; font-weight:600; color:${PAL.dim}; margin-left:8px;">${esc(tf(m.value_sub))}</span>` : ''}</div>
+    <div style="position:absolute; left:28px; top:132px; font-size:30px; font-weight:800; color:${dirColor(m.dir)};">${esc(tf(m.delta))}</div>
+    <div style="position:absolute; left:28px; top:176px; font-size:17px; color:${PAL.dim};">${esc(tf(C.main_tile_note) || '')}</div>
     ${chart}
   </div>
   <div style="position:absolute; left:${M + bw + gap}px; top:${gy}px; width:${sw}px; height:${bh}px; z-index:2;">${sideTiles}</div>
   ${rest.slice(0, 4).map((k, i) => tile(k, i, 4, h2, y2)).join('')}
-  ${rest.slice(4, 7).map((k, i) => tile(k, i, 3, h2, y3)).join('')}
+  ${rest.slice(4, 8).map((k, i, a) => tile(k, i, a.length >= 4 ? 4 : 3, h2, y3)).join('')}
   ${noteAt(t(C.market_note_ko, C.market_note_en), 150)}
   ${footer(2)}`)];
 }

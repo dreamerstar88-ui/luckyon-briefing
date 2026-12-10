@@ -41,17 +41,44 @@
   };
   // 제목 낱말이 하나씩 쌓인다. 끝나면 원래 글로 돌려놓는다(줄바꿈 자리가 같도록 낱말 사이 빈칸을 그대로 둔다).
   const NUM = /^(\D*?)([+\-−]?)(\d[\d,]*(?:\.\d+)?)(.*)$/;
-  const words = (el, s, gap = 0.06, d = 0.35, o = {}) => {
+  // 글이 줄을 바꾸는 글자 자리(UTF-16 위치, 첫 줄 빼고) — 글꼴이 다 실린 뒤 원래 글에서 잰다
+  const lineStarts = el => {
+    const r = document.createRange(), w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), res = [];
+    let off = 0, top = null, n;
+    while ((n = w.nextNode())) {
+      for (let i = 0; i < n.length; i++) {
+        const c = n.data.charCodeAt(i);
+        if (/\s/.test(n.data[i]) || (c >= 0xDC00 && c <= 0xDFFF)) continue;
+        r.setStart(n, i); r.setEnd(n, i + 1);
+        const b = r.getBoundingClientRect(); if (!b.height) continue;
+        if (top !== null && b.top > top + b.height / 2) res.push(off + i);
+        if (top === null || b.top > top + b.height / 2) top = b.top;
+      }
+      off += n.length;
+    }
+    return res;
+  };
+  const words =(el, s, gap = 0.06, d = 0.35, o = {}) => {
     const txt = el.textContent, parts = txt.split(/([^\S ]+)/), nW = parts.filter(w => w.trim()).length;   // 줄바꿈 없는 공백(U+00A0)으로 붙인 말은 한 덩어리로 등장(12-08 — 「반도체 / -1.69%」 갈라짐)
-    const wg = 0.045, wd = 0.4;
-    const endT = o.wave ? o.wave + wg * nW + wd : s + gap * nW + d + (o.count ? 0.6 : 0);
+    const wg = 0.045, wd = 0.4, brk = lineStarts(el);
+    const starts = new Set(); parts.reduce((a, w) => (starts.add(a), a + w.length), 0);
+    const cut = brk.filter(b => !starts.has(b)).length;   // 낱말 안에서 갈린 자리 — 갈린 뒤 조각이 한 낱말로 더 나온다
+    const endT = (o.wave ? o.wave + wg * (nW + cut) + wd : s + gap * (nW + cut) + d + (o.count ? 0.6 : 0));
     const k = span(s, endT - s);
     let on = false, sp = [];
     T.push(t => {
       if (k(t) >= 1) { if (on) { el.textContent = txt; on = false; } return; }
       if (!on) {
         el.textContent = '';
-        sp = parts.map(w => { const x = document.createElement('span'); x.textContent = w; if (w.trim()) x.style.display = 'inline-block'; el.appendChild(x); return x; }).filter(x => x.textContent.trim());
+        // 원래 글이 줄을 바꾸던 자리에 줄바꿈을 넣는다 — 낱말 칸(inline-block)은 안에서 줄이 안 갈려, 붙어 있는 덩어리(「0.16%↑…마이크론」)가
+        // 통째로 다음 줄로 밀려 움직이는 동안만 3줄이 됐다(2026-12-10 아침 1장 · 끝나면 2줄)
+        let at = 0; sp = [];
+        const add = w => { if (!w) return; const x = document.createElement('span'); x.textContent = w; if (w.trim()) { x.style.display = 'inline-block'; sp.push(x); } el.appendChild(x); };
+        for (const w of parts) {
+          let a = 0;
+          for (const b of brk) if (b > 0 && b >= at + a && b < at + w.length) { add(w.slice(a, b - at)); el.appendChild(document.createElement('br')); a = b - at; }
+          add(w.slice(a)); at += w.length;
+        }
         if (o.count) sp.forEach(x => { const m = x.textContent.match(NUM); if (m) { x._o = x.textContent; x._m = m; x.style.minWidth = x.getBoundingClientRect().width + 'px'; } });
         on = true;
       }
@@ -443,25 +470,32 @@
   };
 
   // ── 6장 실적 · 지표 발표(12-08 — 5장처럼 장의 이야기를 움직임으로) ──
-  // 판이 먼저 깔린다(새 값 자리엔 직전 값이 흐리게) → 발표 · 마감 시각 순서대로 칸이 켜지며 숫자가 직전 값에서 새 값으로 바뀐다.
+  // 판이 먼저 깔린다(새 값 자리엔 예상치가 흐리게 — 예상치가 없으면 직전 값) → 발표 · 마감 시각 순서대로 칸이 켜지며 숫자가 실제 값으로 바뀐다.
   // 같은 시각에 나온 것(고용보고서 4칸 · 미시간대 2칸)은 함께 켜진다. 머리 오른쪽 시각 알약이 지금 몇 시 발표분인지 보여 준다.
   // 시각: 아침은 칸 글의 「M/D HH:MM」, 저녁 지수는 「○○ 마감」 도시의 마감 순서(KST) — 시각은 순서에만 쓰고 화면엔 날짜 · 도시만.
   const CLOSE = { 시드니: 1400, 타이베이: 1430, 도쿄: 1530, 상하이: 1600, 홍콩: 1700, 뭄바이: 1900 };   // 12-08 확인: 시드니 16:00 AEDT · 상하이 15:00 · 홍콩 16:00 · 뭄바이 15:30 IST(IG · CMC 거래 시간표), 도쿄 15:30 · 타이베이 13:30 은 제 지식(검색 결과는 15:00 · 13:25 — 어느 쪽이든 순서는 같다)
   const ACC = '#ffc400';
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const CITY_EN = { sydney: '시드니', taipei: '타이베이', tokyo: '도쿄', shanghai: '상하이', 'hong kong': '홍콩', mumbai: '뭄바이' };
   const dataBoard = (grid, s0) => {
-    const tiles = [...grid.children], n = tiles.length;
+    const tiles = [...grid.children], n = tiles.length, EN6 = !/[가-힣]/.test(document.body.textContent);
     const dm = (document.body.innerText || '').match(/\d{4}\.(\d{2})\.(\d{2})\(/), day = dm ? [+dm[1], +dm[2]] : [1, 1];
     const SN = /^(\D*?)([+\-−]?)(\d[\d,]*(?:\.\d+)?)(.*)$/;
     const sval = s => { const m = String(s).match(/([+\-−]?)(\d[\d,]*(?:\.\d+)?)/); return m ? (m[1] === '-' || m[1] === '−' ? -1 : 1) * +m[2].replace(/,/g, '') : null; };
     const info = tiles.map(tl => {
       const [lab, row, sub, ...more] = tl.children, val = row && row.children[0], dl = row && row.children[1], st = sub ? sub.textContent : '';
       let key = 0, chip = '';
-      const ds = [...st.matchAll(/(\d{1,2})\/(\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?/g)], city = (st.match(/(\S+)\s*마감/) || [])[1];
-      if (ds.length) { const d = ds[ds.length - 1], hm = d[3] != null ? +d[3] * 100 + +d[4] : 2359; let M = +d[1]; if (M - day[0] > 6) M -= 12; else if (day[0] - M > 6) M += 12; key = M * 1e6 + +d[2] * 1e4 + hm; /* 해 넘김은 렌더러 정렬과 같게 */ chip = d[3] != null ? `${d[1]}/${d[2]} ${d[3]}:${d[4]} 발표` : `${d[1]}/${d[2]} ${/고시/.test(st) ? '재무부 고시' : '발표'}`; }
-      else if (city && CLOSE[city]) { key = day[0] * 1e6 + day[1] * 1e4 + CLOSE[city]; chip = `${day[0]}/${day[1]} ${city} 마감`; }
+      // 영어판 글은 「Dec 8 22:30」 · 「Tokyo close」라 한국어 꼴로 바꿔 읽는다 — 못 읽어 영어판 6장은 칸이 한꺼번에 켜졌다(12-09~10)
+      let ds = [...st.matchAll(/(\d{1,2})\/(\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?/g)], city = (st.match(/(\S+)\s*마감/) || [])[1];
+      if (!ds.length) ds = [...st.matchAll(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})(?:,?\s+(\d{1,2}):(\d{2}))?/g)].map(d => [d[0], String(MON.indexOf(d[1]) + 1), d[2], d[3], d[4]]);
+      if (!city) { const ce = st.match(/(Sydney|Taipei|Tokyo|Shanghai|Hong Kong|Mumbai)\s+close/i); if (ce) city = CITY_EN[ce[1].toLowerCase()]; }
+      if (ds.length) { const d = ds[ds.length - 1], hm = d[3] != null ? +d[3] * 100 + +d[4] : 2359; let M = +d[1]; if (M - day[0] > 6) M -= 12; else if (day[0] - M > 6) M += 12; key = M * 1e6 + +d[2] * 1e4 + hm; /* 해 넘김은 렌더러 정렬과 같게 */ chip = EN6 ? `${MON[+d[1] - 1]} ${d[2]}${d[3] != null ? ` ${d[3]}:${d[4]} KST` : /Treasury/i.test(st) ? ' Treasury' : ''}` : d[3] != null ? `${d[1]}/${d[2]} ${d[3]}:${d[4]} 발표` : `${d[1]}/${d[2]} ${/고시/.test(st) ? '재무부 고시' : '발표'}`; }
+      else if (city && CLOSE[city]) { key = day[0] * 1e6 + day[1] * 1e4 + CLOSE[city]; chip = EN6 ? `${MON[day[0] - 1]} ${day[1]} ${Object.keys(CITY_EN).find(k => CITY_EN[k] === city).replace(/\b\w/g, c => c.toUpperCase())} close` : `${day[0]}/${day[1]} ${city} 마감`; }
       const vt = val ? val.textContent : '', ar = vt.indexOf('→'), cur = (ar >= 0 ? vt.slice(ar + 1) : vt).trim();
-      const head = ar >= 0 ? vt.slice(0, ar + 1) + ' ' : '', prior = ar >= 0 ? sval(vt.slice(0, ar)) : sval((st.match(/전일\s*([+\-−]?[\d,]+(?:\.\d+)?)/) || [])[1] || '');
-      return { tl, lab, row, sub, more, val, dl, key, chip, vt, cur, head, prior, m: cur.match(SN) };
+      const head = ar >= 0 ? vt.slice(0, ar + 1) + ' ' : '', prior = ar >= 0 ? sval(vt.slice(0, ar)) : sval((st.match(/(?:전일|prior)\s*([+\-−]?[\d,]+(?:\.\d+)?)/i) || [])[1] || '');
+      // 예상치가 있으면 새 값 자리는 예상치로 기다렸다가 켜지며 실제 값으로 바뀐다 — 「이전 → 예상」 → 「이전 → 실제」(2026-12-10 사용자 「이전 -> 예상 으로 우선 넣고 불이 들어오면서 예상이 실제로 바뀌는거」)
+      const em = st.match(/(?:예상|[Ee]st\.?)\s*([+\-−]?[$€£¥₩]?\d[\d,]*(?:\.\d+)?[A-Za-z%]*)/), est = em ? sval(em[1]) : null;
+      return { tl, lab, row, sub, more, val, dl, key, chip, vt, cur, head, prior, est, estTxt: em ? em[1] : '', m: cur.match(SN) };
     });
     // ① 판: 줄마다 위에서 아래로(간격은 점점 좁게), 오른쪽 칸은 조금 늦게
     info.forEach((x, i) => {
@@ -479,7 +513,8 @@
     const env = p => p < 0.2 ? out(p / 0.2) : 1 - inout((p - 0.2) / 0.8);   // 켜지는 순간 바로 밝게 → 천천히 꺼짐(알약이 바뀔 때 가장 밝은 칸 = 그 시각 칸)
     info.forEach(x => {
       const gi = keys.indexOf(x.key), g = gi >= 0 ? gs[gi] : G0; x.g = g;
-      if (x.val && x.m && x.prior != null) {
+      const from = x.est != null ? x.est : x.prior;
+      if (x.val && x.m && from != null) {
         const m = x.m, dec = (m[3].split('.')[1] || '').length, comma = m[3].includes(','), plus = m[2] === '+' || /^\D*\+/.test(x.head), minus = m[2] === '−' ? '−' : '-';   // 직전 값에 + 가 있으면 세는 동안도 +(「+144K → -6K」)
         const target = (m[2] === '-' || m[2] === '−' ? -1 : 1) * +m[3].replace(/,/g, '');
         const fmt = v => (v < 0 ? minus : plus ? '+' : '') + (comma ? Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) : Math.abs(v).toFixed(dec));
@@ -488,9 +523,9 @@
         T.push(t => {
           if (k(t) >= 1) { if (on) { x.val.textContent = x.vt; on = false; } return; }
           if (!on) { x.val.textContent = x.head; sp = document.createElement('span'); x.val.appendChild(sp); on = true; }
-          const q = out(cl((t - g) / 0.5));                      // 직전 값 → 새 값
-          sp.textContent = m[1] + fmt(x.prior + (target - x.prior) * q) + m[4];
-          sp.style.color = q >= 1 ? '' : `rgba(246,244,240,${(0.32 + 0.68 * q).toFixed(3)})`;   // 대기 중엔 흐리게(직전 값) → 바뀌며 밝아짐
+          const q = out(cl((t - g) / 0.5));                      // 예상(없으면 직전 값) → 새 값
+          sp.textContent = q <= 0 && x.est != null ? x.estTxt : m[1] + fmt(from + (target - from) * q) + m[4];   // 기다리는 동안은 예상치 글 그대로(「$34.88B」)
+          sp.style.color = q >= 1 ? '' : `rgba(246,244,240,${(0.32 + 0.68 * q).toFixed(3)})`;   // 대기 중엔 흐리게 → 바뀌며 밝아짐
         });
       }
       if (x.dl) popIn(x.dl, g + 0.38, 0.45);                      // 바뀐 방향 꼬리표 톡
@@ -1182,7 +1217,7 @@
     }
     fadeUp(el, cur); if (!el.dataset.withPrev) cur += cover ? 0.25 : PAGE === 10 ? 0.5 : 0.12;   // 10장은 한 줄씩 천천히(12-08)   // data-with-prev: 앞 요소와 함께 나오는 풀이 줄 — 뒤를 밀지 않는다
                                 // 그 밖의 글
-  }  if (tcur !== null) { const w0 = Math.max(tcur - 0.2 + 1.1, 3.9); tileTags.forEach((x, i) => pulse(x, w0 + i * 0.08)); }   // 10칸 판 꼬리표 한 번 더 톡
+  }  if (tcur !== null) { const w0 = Math.max(tcur - 0.2 + 1.1, 3.9); const tg = Math.min(0.08, 0.72 / Math.max(1, tileTags.length - 1)); tileTags.forEach((x, i) => pulse(x, w0 + i * tg)); }   // 10칸 판 꼬리표 한 번 더 톡 — 칸이 11개(12-10 아랫줄 4칸)여도 10칸 때와 같은 0.72초 안에(0.08초씩이면 5.05초에 끝나 영상이 6초를 넘었다)
 
   window.render = t => { for (const f of T) f(t); };
   window.MOTION_END = END;
