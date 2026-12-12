@@ -1,5 +1,5 @@
 {
-  "probed_at": "2026-12-05T02:42:56.538Z",
+  "probed_at": "2026-12-12T10:50:24.638Z",
   "runner": "github-actions",
   "note": "탐침 결과. 값의 정확성은 검증하지 않았다 — 접근 가능 여부와 원본 조각만 기록한다.",
   "reachable": [
@@ -22,7 +22,7 @@
       "totalBytes": 2011,
       "bytes": 2010,
       "contentType": "text/html",
-      "ms": 335
+      "ms": 319
     },
     {
       "id": "ishares-ivv-fund-json",
@@ -33,11 +33,11 @@
       "method": "GET",
       "status": 200,
       "ok": true,
-      "totalBytes": 2409437,
-      "bytes": 2407223,
+      "totalBytes": 2430342,
+      "bytes": 2428028,
       "contentType": "application/json;charset=UTF-8",
       "jsonParseError": true,
-      "ms": 1034
+      "ms": 700
     },
     {
       "id": "ishares-ivv-product-page",
@@ -48,12 +48,12 @@
       "method": "GET",
       "status": 200,
       "ok": true,
-      "totalBytes": 3117973,
-      "bytes": 3115783,
+      "totalBytes": 3136898,
+      "bytes": 3134608,
       "contentType": "text/html;charset=UTF-8",
       "keywordFound": true,
       "snippet": "OptanonWrapper = function() {",
-      "ms": 377
+      "ms": 426
     },
     {
       "id": "invesco-qqq-holdings-csv",
@@ -67,7 +67,7 @@
       "totalBytes": 0,
       "bytes": 0,
       "contentType": "",
-      "ms": 86
+      "ms": 139
     },
     {
       "id": "nasdaq-ndx-overview",
@@ -78,12 +78,12 @@
       "method": "GET",
       "status": 200,
       "ok": true,
-      "totalBytes": 330936,
-      "bytes": 330909,
+      "totalBytes": 329954,
+      "bytes": 329927,
       "contentType": "text/html; charset=utf-8",
       "keywordFound": true,
       "snippet": "nav id=\"headerWrapper\" class=\"flex items-center justify-between flex-wrap xl:flex-no-wrap shadow px-0",
-      "ms": 418
+      "ms": 388
     },
     {
       "id": "ssga-dia-fund-json",
@@ -97,7 +97,7 @@
       "totalBytes": 132,
       "bytes": 132,
       "contentType": "application/json;charset=utf-8",
-      "ms": 439
+      "ms": 308
     },
     {
       "id": "wsj-pe-yields",
@@ -108,12 +108,12 @@
       "method": "GET",
       "status": 200,
       "ok": true,
-      "totalBytes": 757323,
-      "bytes": 757036,
+      "totalBytes": 758554,
+      "bytes": 758267,
       "contentType": "text/html; charset=utf-8",
       "keywordFound": true,
       "snippet": "meta name=\"description\" content=\"P/E data based on as-reported earnings; estimate data based on operating earnings.\"",
-      "ms": 237
+      "ms": 239
     },
     {
       "id": "krx-index-per",
@@ -129,7 +129,7 @@
       "bytes": 987125,
       "contentType": "text/html",
       "snippet": "gVpa4/uZtLOoF/vRHP0F/Yx1dwbFQ16hZiZwVaBcVLqxsl1eubJVv3UL74Mlp/eTotJkt1Nwuct8mEOEmIDzByEgiIt38Mi+MlmzWiO2gCeKstGSsBnFWZ9L7VZlvXZ+A3l3eAm9ZsBHIPz",
-      "ms": 485
+      "ms": 1501
     },
     {
       "id": "multpl-sp500-pe",
@@ -140,7 +140,7 @@
       "method": "GET",
       "ok": false,
       "error": "fetch failed",
-      "ms": 88
+      "ms": 103
     },
     {
       "id": "yahoo-quotesummary-spy",
@@ -154,7 +154,7 @@
       "totalBytes": 19,
       "bytes": 19,
       "contentType": "text/html",
-      "ms": 244
+      "ms": 147
     }
   ]
 }
