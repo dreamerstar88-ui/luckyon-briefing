@@ -393,6 +393,14 @@ function crossDots(ctx,upto){
   for(const i of crossIdx()){if(i>upto)break;ctx.beginPath();ctx.arc(X(i),y,5,0,7);ctx.fill();ctx.stroke();}
   ctx.restore();
 }
+// 주간 최저가(가장 낮은 저가) 봉에 점을 찍는다(COPY.lowDot, 14회차 — 질문 «주간 최저가는 무슨 요일»).
+// 질문 은행 loday 와 같은 봉이다. 답을 미리 보이지 않게 정답 화면부터만 부른다.
+function lowDot(ctx){
+  if(!COPY.lowDot)return;
+  const i=BARS.reduce((a,b,j)=>b.l<BARS[a].l?j:a,0);
+  ctx.save();ctx.fillStyle=C.hi;ctx.lineWidth=2.5;ctx.strokeStyle='rgba(0,0,0,.75)';
+  ctx.beginPath();ctx.arc(X(i),Y(BARS[i].l),10,0,7);ctx.fill();ctx.stroke();ctx.restore();
+}
 function openLine(ctx,a=1){
   const y=Y(refV());
   ctx.save();ctx.globalAlpha*=a;
@@ -667,7 +675,7 @@ function drawAnswer(ctx,t){
       ctx.save();ctx.globalAlpha=s*.40;ctx.fillStyle=C.down;
       ctx.fillRect(xw-30,CY,60,CH);ctx.restore();}
   }
-  eventLines(ctx,BARS.length-1,'lines');athDots(ctx,BARS.length-1);eventLines(ctx,BARS.length-1,'labels');polyline(ctx,BARS.length-1);crossDots(ctx,BARS.length-1);dayAxis(ctx);
+  eventLines(ctx,BARS.length-1,'lines');athDots(ctx,BARS.length-1);eventLines(ctx,BARS.length-1,'labels');polyline(ctx,BARS.length-1);crossDots(ctx,BARS.length-1);lowDot(ctx);dayAxis(ctx);
   // 구분선(y634)이 바로 위 줄(ansSub2, y632)의 글자 아랫부분을 지나갔다 — 4회차 표본에서 발견.
   // 이 화면에서는 선을 빼고 글자만 둔다(두 줄 사이 약 28px).
   enBand(ctx,COPY.enAnswer,q,690,false);
@@ -704,7 +712,7 @@ function drawSumm(ctx,t){
     ctx.restore();
   });
   chartPanel(ctx);dayShade(ctx);if(COPY.openLine)openLine(ctx);
-  eventLines(ctx,BARS.length-1,'lines');athDots(ctx,BARS.length-1);eventLines(ctx,BARS.length-1,'labels');polyline(ctx,BARS.length-1);crossDots(ctx,BARS.length-1);dayAxis(ctx);
+  eventLines(ctx,BARS.length-1,'lines');athDots(ctx,BARS.length-1);eventLines(ctx,BARS.length-1,'labels');polyline(ctx,BARS.length-1);crossDots(ctx,BARS.length-1);lowDot(ctx);dayAxis(ctx);
   const c=easeOut(seg(st,0.95,1.35));
   if(c>0){ctx.save();ctx.globalAlpha=(1-fadeOut)*c;
     txt(ctx,'몇 번 고르셨나요?',60,1512,'400 88px PEN',C.hi);

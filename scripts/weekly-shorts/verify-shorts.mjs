@@ -678,7 +678,8 @@ try {
     }
     // FXStreet 는 고용처럼 천 단위로 내는 값에 단위를 안 붙인다(ADP 76 = 7.6만 명). 매니페스트 cal_scale:'K' 인 사건만
     // 캘린더 값 끝에 K 를 붙여 대조한다(13회차부터). 사건마다 적어야 하므로 다른 지표 값이 말없이 바뀌지 않는다.
-    if (e.cal_scale === 'K') for (const k of ['actual', 'previous', 'consensus', 'revised']) if (row[k] && !/[KMB%]$/.test(row[k])) row[k] = `${row[k]}K`;
+    // 10억 달러 단위 값(소비자 신용 6.15 = 61.5억 달러)은 cal_scale:'B' 로 같은 방식(14회차부터).
+    if (e.cal_scale === 'K' || e.cal_scale === 'B') for (const k of ['actual', 'previous', 'consensus', 'revised']) if (row[k] && !/[KMB%]$/.test(row[k])) row[k] = `${row[k]}${e.cal_scale}`;
     cmp(`사건${e.n} 실제값`, row.actual, e.actual);
     // 기자회견·연설은 발표값이 없어 비교 필드도 비어 있다. 6장에서 캘린더가 정말로
     // 비어 있는지 따로 확인하므로 여기서는 건너뛴다.
