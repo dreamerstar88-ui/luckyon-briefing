@@ -1,5 +1,7 @@
 // publish-instagram.mjs
 // GitHub Pages에 올라간 카드 이미지들을 Instagram 캐러셀로 발행한다.
+// 2026-12-14 아침부터 평일판(am · pm)은 캐러셀 대신 reel.mp4(10장을 이은 60초 세로 릴스) 한 편만 올린다 — 12-13 사용자 결정. 아래 publishReel.
+//   평일판은 무조건 릴스 — 실패해도 캐러셀로 넘기지 않고 릴스로 다시 시도한다(12-13 사용자 「무조건 릴스로만 … 차라리 다시 시도하는걸로」).
 // 2026-12-09: 카드 폴더에 card<N>.mp4(움직이는 카드 — scripts/motion/animate-day.mjs)가 있으면 그 장은 영상으로 올린다.
 //   영상이 실패하면 그 장만 PNG 로, 캐러셀째 실패하면 모두 PNG 로 다시 올린다. MOTION=0 이면 모두 PNG. --dry-run 은 게시 직전까지만.
 // Instagram API with Instagram Login (graph.instagram.com) 사용.
@@ -105,6 +107,14 @@ const videoUrls = Array.from({ length: CARD_COUNT }, (_, i) =>
     ? `${PAGES}/${cardSubPath}/card${i + 1}.mp4${bust}` : null);
 // --dry-run: 컨테이너까지만 만들고 게시하지 않는다(24시간 뒤 저절로 만료 — 공식 문서)
 const DRY = process.argv.includes('--dry-run');
+
+// 릴스(2026-12-14 아침부터 — 12-13 사용자 결정 「릴스만」): 평일판(am · pm)은 카드 폴더의 reel.mp4(10장을 이은 60초 세로 영상,
+// scripts/motion/animate-day.mjs 가 만든다) 한 편만 올리고 캐러셀은 올리지 않는다. 한국어판 · 영어판 각각.
+// 무조건 릴스(12-13 사용자 「무조건 릴스로만 하는 걸로 해. 차라리 다시 시도하는걸로 해.」): reel.mp4 가 없으면 멈추고,
+// 실패하면 1분 쉬고 릴스로 다시 — 3번까지. 캐러셀 경로(아래 main 뒷부분)는 주말판(sat · sun)만 탄다.
+const reelLocal = path.join(localCardDir, 'reel.mp4');
+const REEL = ['am', 'pm'].includes(session);
+const reelUrl = `${PAGES}/${cardSubPath}/reel.mp4${bust}`;
 
 async function api(pathPart, params) {
   const url = new URL(`${BASE}/${pathPart}`);
@@ -222,7 +232,47 @@ async function publish(parentId) {
   }
 }
 
+// 릴스 한 편 — 게시하면 media id, --dry-run 이면 null. 게시 전에 실패하면 throw(→ 캐러셀로), 게시 단계 오류인데 새 게시물이 이미 있으면 'posted'.
+async function publishReel(t0) {
+  console.log(`\n▶ Instagram 릴스 발행 [${lang.toUpperCase()} ${session.toUpperCase()}] ${date} (${(fs.statSync(reelLocal).size / 1048576).toFixed(1)}MB)${DRY ? ' — 시험(게시 안 함)' : ''}`);
+  console.log(`  video: ${reelUrl}`);
+  if (process.env.SKIP_PAGES_WAIT === '1') console.log('· SKIP_PAGES_WAIT=1 → Pages 반영 확인 생략');
+  else if (!(await headOk(reelUrl, 40))) throw new Error(`릴스 영상이 아직 공개되지 않음: ${reelUrl}`);   // 최대 ~4분
+  const params = { media_type: 'REELS', video_url: reelUrl, caption, share_to_feed: 'true' };
+  // 표지(피드 · 프로필 격자 그림)는 첫 화면(움직임 시작 전 — 거의 빈 화면)이 아니라 1장이 다 뜬 5초 화면. 받지 않으면 빼고 다시 만든다
+  let c;
+  try { c = await api(`${IG_USER}/media`, { ...params, thumb_offset: '5000' }); }
+  catch (e) { console.log(`· thumb_offset 거절 → 빼고 다시 (${e.message})`); c = await api(`${IG_USER}/media`, params); }
+  console.log(`· 릴스 컨테이너 생성: ${c.id}`);
+  await waitFinished(c.id, '릴스', 120, 5000);   // 60초 영상 — 10분까지 기다린다
+  console.log('· 릴스 인코딩 완료 ✅');
+  if (DRY) { console.log('\n🧪 --dry-run: 게시하지 않고 끝냄 (컨테이너는 24시간 뒤 만료)'); return null; }
+  try { return (await publish(c.id)).id; }
+  catch (e) {
+    // 오류가 났어도 실제로는 올라갔을 수 있다 — 시작 뒤 새 게시물이 있으면 두 번 올리지 않는다
+    if ((await latestMediaTime()) >= t0 - 5000) { console.log(`· 발행 응답은 오류였지만 새 게시물이 있음 — 다시 올리지 않음 (${e.message})`); return 'posted'; }
+    throw e;
+  }
+}
+
 async function main() {
+  if (REEL) {
+    if (!fs.existsSync(reelLocal)) throw new Error(`${cardSubPath}/reel.mp4 가 없습니다 — node scripts/motion/animate-day.mjs ${date} ${lang} ${session} 로 릴스를 다시 만들고 커밋 · 푸시한 뒤 다시 발행한다(평일판은 릴스만 — 캐러셀로 올리지 않는다)`);
+    const t0 = Date.now();
+    for (let k = 1; ; k++) {
+      try {
+        const id = await publishReel(t0);
+        if (id && id !== 'posted') console.log(`\n✅ 발행 완료! media id = ${id} [${lang.toUpperCase()} ${session.toUpperCase()}] · 릴스`);
+        return id;
+      } catch (e) {
+        if (k >= 3) throw new Error(`릴스 3번 모두 실패 — ${e.message}`);
+        console.log(`· 릴스 ${k}번째 시도 실패 → 1분 뒤 릴스로 다시 (${e.message})`);
+        await sleep(60000);
+        // 앞 시도가 오류를 냈어도 실제로는 올라갔을 수 있다 — 새 게시물이 있으면 다시 올리지 않는다
+        if (!DRY && (await latestMediaTime()) >= t0 - 5000) { console.log('· 시작 뒤 새 게시물이 이미 있음 — 다시 올리지 않음'); return 'posted'; }
+      }
+    }
+  }
   const nVideo = videoUrls.filter(Boolean).length;
   console.log(`\n▶ Instagram 발행 시작 [${lang.toUpperCase()}${session ? ' ' + session.toUpperCase() : ''}] ${date} (${CARD_COUNT}장${nVideo ? ` · 움직이는 카드 ${nVideo}장` : ''})${DRY ? ' — 시험(게시 안 함)' : ''}`);
   const t0 = Date.now();

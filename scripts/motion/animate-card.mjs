@@ -31,10 +31,11 @@ const still = await pg.screenshot({ type: 'png' });                 // 게시 �
 if (process.env.MOTION_CONTENT) { const C = JSON.parse(fs.readFileSync(process.env.MOTION_CONTENT, 'utf8')); await pg.evaluate(v => { window.MOTION_SERIES = v; }, C.chart_series_values || null); }
 await pg.addScriptTag({ path: runtime });
 const end0 = await pg.evaluate(() => window.MOTION_END);
-// --end 5: 움직임이 5초보다 일찍 끝나면 시간표 전체를 같은 비율로 늘려 5초에 끝나게 한다(늦게 끝나는 장은 그대로).
+// --end N: 움직임이 N초보다 일찍 끝나면 시간표 전체를 같은 비율로 늘려 N초에 끝나게 한다(--fit 이 없으면 늦게 끝나는 장은 그대로).
 // 12-08 사용자 「5초 이하는 5초로 맞추고 7장은 그대로 둬」
 const TARGET = opt('--end', null) == null ? null : +opt('--end', null);
-const K = TARGET && end0 < TARGET ? end0 / TARGET : 1, end = end0 / K;
+// --fit: 늦게 끝나는 장도 같은 비율로 줄여 정확히 TARGET 에 끝낸다(12-13 사용자 「움직임 시간 비율은 똑같이 하되 모든 장 움직임 끝을 4.5초로 통일」)
+const K = TARGET && (args.includes('--fit') || end0 < TARGET) ? end0 / TARGET : 1, end = end0 / K;
 const HOLD = +opt('--hold', 1);   // 끝에 멈춰 있을 최소 시간(초). 기본 1초는 제가 정한 값(사용자 확인 없음). 12-08 7장 「움직임이 5.5초에 끝나도록」은 --hold 0.5
 // --auto-dur: 그날 자료가 길어 움직임이 늦게 끝나면 멈춤 시간을 지키도록 영상을 늘린다(최대 8초) — 매일 루틴용(2026-12-09)
 if (args.includes('--auto-dur') && end > DUR - HOLD + 1e-6 && end + HOLD <= 8) DUR = Math.ceil((end + HOLD) * FPS) / FPS;
@@ -66,5 +67,5 @@ const fin = await pg.screenshot({ type: 'png' });
 await browser.close();
 const same = Buffer.compare(fin, still) === 0;
 if (!same) { fs.writeFileSync(outMp4.replace(/\.mp4$/, '_final.png'), fin); fs.writeFileSync(outMp4.replace(/\.mp4$/, '_card.png'), still); }
-console.log(`${path.basename(outMp4)} — ${n}화면 · ${DUR}초 · 움직임 끝 ${end.toFixed(2)}초${K < 1 ? `(원래 ${end0.toFixed(2)}초 → ×${(1 / K).toFixed(3)} 늘림)` : ''} ·${((Date.now() - t0) / 1000).toFixed(1)}초 걸림 · 마지막 화면 = 게시 카드: ${same ? '같음' : '다름'}`);
+console.log(`${path.basename(outMp4)} — ${n}화면 · ${DUR}초 · 움직임 끝 ${end.toFixed(2)}초${K !== 1 ? `(원래 ${end0.toFixed(2)}초 → ×${(1 / K).toFixed(3)} ${K < 1 ? '늘림' : '줄임'})` : ''} ·${((Date.now() - t0) / 1000).toFixed(1)}초 걸림 · 마지막 화면 = 게시 카드: ${same ? '같음' : '다름'}`);
 process.exitCode = same || KEEP ? 0 : 1;   // --keep-end 는 끝 장면이 게시 카드와 다른 것이 정상

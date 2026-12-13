@@ -459,7 +459,7 @@ mcp__FMP__marketHours, endpoint: "holidays-by-exchange", exchange: "KRX", from_d
 2. **`FORMAT_BRIEFING.md` §5 스키마**로 `content/<DATE>-<SESSION>.json` 을 저장한다. `content/` 의 가장 최근 파일을 예시로 참고하되 반드시 이번 세션 내용으로 새로 만든다. **`econ`·`ai` 필드는 쓰지 않는다** (렌더러가 하위 호환으로 남겨둔 것일 뿐).
    - `pm` 세션은 먼저 `content/<DATE>-am.json` 을 읽고 **아침에 이미 다룬 항목은 제외한다.** (파일이 없으면 `content/` 의 가장 최근 파일을 참고하되, 없다고 중단하지 않는다.)
    - 저장한 뒤 렌더 전에 `node scripts/check-ko-en.mjs <DATE> <SESSION>` 를 돌려 `✅` 가 나올 때까지 고친다 (`ROUTINE_COMMON.md` §3 B «한영 뜻 뒤집힘» — 사이드카·환율 방향·연속 일수가 영어판에서 뒤집혀 나간 회차가 여럿이었다).
-3. **`FORMAT_BRIEFING.md` §6** 대로 ko·en 카드를 렌더링하고 9장 전부 분량 초과를 눈으로 확인한다. 이어서 같은 절의 `scripts/motion/animate-day.mjs` 로 ko·en 움직이는 카드(장마다 mp4)를 만든다 — 실패해도 멈추지 않는다(그 장은 PNG 로 발행).
+3. **`FORMAT_BRIEFING.md` §6** 대로 ko·en 카드를 렌더링하고 9장 전부 분량 초과를 눈으로 확인한다. 이어서 같은 절의 `scripts/motion/animate-day.mjs` 로 ko·en 움직이는 카드(장마다 mp4)와 릴스(`reel.mp4` — 10장을 이은 60초 세로 영상)를 만든다 — 실패해도 멈추지 않는다. **2026-12-14 아침부터 평일판은 무조건 릴스 한 편만 올린다 — 캐러셀 안 올림, 실패하면 릴스로 다시(12-13 사용자 결정).**
 4. **`ROUTINE_COMMON.md` §4~§7** 대로 커밋·푸시 → 토큰 점검 → Instagram 발행 → 카카오톡 알림 → 마무리 보고.
 
 ### 최초 1회 준비사항 (사람이 직접)

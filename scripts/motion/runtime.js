@@ -1014,7 +1014,7 @@
     const sub = mk({ fontSize: '22px', color: '#cecbc4', lineHeight: '1' }, EN ? 'until next brief' : '뒤 다음 브리핑'); r = sub.getBoundingClientRect(); sub.style.left = `${CX - r.width / 2}px`; sub.style.top = `${CY + 18}px`;
     const q = document.createRange(); q.selectNodeContents(nl); const tr = q.getBoundingClientRect();
     const ul = mk({ left: `${tr.left}px`, top: `${tr.bottom + 4}px`, width: `${tr.width}px`, height: '4px', background: '#ffc400', borderRadius: '2px' }, null, 'line');
-    // 시간표(초) — 늘리기 전 값. 뽑을 때 --end 5 로 같은 비율로 늘어난다
+    // 시간표(초) — 늘리기 전 값. 뽑을 때 --end 4.5 --fit 으로 같은 비율로 맞춰진다
     const A0 = 1.0, AD = 2.0, A1 = A0 + AD;   // 호가 차오르는 구간 — 닿는 시각 A1
     const [logo, intro, ...after] = ks.filter(e => e !== nl);   // 로고 · 소개 문구는 시계와 함께, 나머지(팔로우 안내 · 계정 · 면책)는 닿은 뒤 차례로
     if (logo) fadeUp(logo, 0.15); if (intro) words(intro, 0.35);
@@ -1079,7 +1079,7 @@
     num.innerHTML = `${EN ? 'Last' : '지난'}<br><span>${U(hrs)}</span>`; document.body.append(num);
     const nr = num.getBoundingClientRect(); num.style.width = `${Math.ceil(nr.width) + 2}px`; num.style.left = `${CX - (Math.ceil(nr.width) + 2) / 2}px`; num.style.top = `${CY - nr.height / 2}px`;
     const numV = num.querySelector('span');
-    // 시간표(초, 늘리기 전 — --end 5 로 같은 비율로 늘어난다). 표지 제목 · 줄들은 아래(0.45~)에서 그대로 움직인다
+    // 시간표(초, 늘리기 전 — --end 4.5 --fit 으로 같은 비율로 맞춰진다). 표지 제목 · 줄들은 아래(0.45~)에서 그대로 움직인다
     const A0 = 0.95, AD = 1.15, A1 = A0 + AD;
     ringG.forEach(e => fade(e, 0.35, 0.45));
     popIn(d0, 0.55, 0.4); fade(pA, 0.55, 0.35);
@@ -1103,7 +1103,7 @@
     const grp = !st.background && el.children.length >= 2 && [...el.children].every(isTile);
     if (isTile(el) || grp) {                                    // 10칸 판의 칸 · 칸 묶음(옆 두 칸)
       if (tcur === null) tcur = Math.max(cur, 0.7);
-      for (const c of grp ? [...el.children] : [el]) { tileCell(c, tcur); tcur += 0.2; }
+      for (const c of grp ? [...el.children] : [el]) tileCell(c, tcur);   // 칸 모두 같은 시각에 — 12-13 사용자 「2장에서 모든 수치가 동시에 보이도록」(그 전엔 0.2초씩 차례로, 11칸이면 마지막 칸이 2초 늦었다)
       cur = Math.max(cur, 3.6); continue;
     }
     if (st.zIndex !== '0' && el.getBoundingClientRect().height < 1000 && st.overflow === 'hidden' && el.firstElementChild && /url\(/.test(el.firstElementChild.style.background)) {   // 표지 사진 칸
@@ -1217,7 +1217,7 @@
     }
     fadeUp(el, cur); if (!el.dataset.withPrev) cur += cover ? 0.25 : PAGE === 10 ? 0.5 : 0.12;   // 10장은 한 줄씩 천천히(12-08)   // data-with-prev: 앞 요소와 함께 나오는 풀이 줄 — 뒤를 밀지 않는다
                                 // 그 밖의 글
-  }  if (tcur !== null) { const w0 = Math.max(tcur - 0.2 + 1.1, 3.9); const tg = Math.min(0.08, 0.72 / Math.max(1, tileTags.length - 1)); tileTags.forEach((x, i) => pulse(x, w0 + i * tg)); }   // 10칸 판 꼬리표 한 번 더 톡 — 칸이 11개(12-10 아랫줄 4칸)여도 10칸 때와 같은 0.72초 안에(0.08초씩이면 5.05초에 끝나 영상이 6초를 넘었다)
+  }  if (tcur !== null) { const w0 = Math.max(tcur + 1.1, 3.9); const tg = Math.min(0.08, 0.72 / Math.max(1, tileTags.length - 1)); tileTags.forEach((x, i) => pulse(x, w0 + i * tg)); }   // 10칸 판 꼬리표 한 번 더 톡 — 칸이 11개(12-10 아랫줄 4칸)여도 10칸 때와 같은 0.72초 안에(0.08초씩이면 5.05초에 끝나 영상이 6초를 넘었다)
 
   window.render = t => { for (const f of T) f(t); };
   window.MOTION_END = END;

@@ -178,7 +178,7 @@ function card1() {
     ${subTxt ? `<div style="font-size:28px; color:${PAL.dim}; line-height:1.45; margin-top:18px;">${esc(subTxt)}</div>` : ''}
     ${facts.length ? `<div style="height:1px; background:${PAL.rule}; margin:30px 0 28px;"></div>${facts.map((f, i) => fact(f, i === facts.length - 1)).join('')}` : ''}
   </div>
-  ${footer(1, t('오른쪽으로 넘겨보세요 →', 'Swipe to read →'))}`;
+  ${footer(1)}`;   // 넘김 안내 대신 다른 장과 같은 로고 — 2026-12-14 아침부터 평일판은 캐러셀이 아니라 10장을 이은 릴스로 올린다(12-13 사용자 결정)
   };
   return uniq([3, 2, 1, 0].map(n => Math.min(n, all.length))).map(n => V(make(n), n < Math.min(3, all.length) ? `아래 줄 ${n}개로 줄임` : ''));
 }

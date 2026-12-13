@@ -25,12 +25,12 @@ const tmp = `.motion-${session}-${lang}`;
 const outDir = path.join(root, 'cards', date, session, lang);
 const contentFile = path.join(root, 'content', `${date}-${session}.json`);
 
-// 장마다 뽑는 설정 — 12-08 확정판과 같다.
-//   --end 5: 움직임이 5초보다 일찍 끝나면 시간표를 같은 비율로 늘려 5초에 끝낸다(사용자 「5초 이하는 5초로 맞추고」)
-//   7장 --hold 0.5: 움직임이 5.5초에 끝난다(사용자 「움직임이 5.5초에 끝나도록」)
+// 장마다 뽑는 설정
+//   --end 4.5 --fit: 모든 장의 시간표를 같은 비율로 늘이거나 줄여 움직임이 4.5초에 끝나게 한다 — 영상은 6초, 끝 1.5초는 멈춤
+//     (2026-12-13 사용자 「움직임 시간 비율은 똑같이 하되 모든 장수 움직임끝을 4.5초로 다 통일」. 그 전 12-08 판은 「5초 이하는 5초로」 · 7장만 5.5초,
+//      자료가 길면 영상을 8초까지 늘렸다 — 이제는 늘 4.5초라 영상 길이가 늘지 않는다)
 //   1 · 9 · 10장 --keep-end: 끝 장면(1장 시계 · 범위, 9장 시간 띠, 10장 시계)을 남긴다 — 마지막 화면이 게시 카드와 다르다
-//   --auto-dur: 그날 자료가 길어 늦게 끝나면 영상을 최대 8초까지 늘린다(확정판에는 없던 것 — 매일 자료가 달라서 넣음)
-const opts = n => ['--end', '5', '--auto-dur', ...(n === 7 ? ['--hold', '0.5'] : []), ...([1, 9, 10].includes(n) ? ['--keep-end'] : [])];
+const opts = n => ['--end', '4.5', '--fit', ...([1, 9, 10].includes(n) ? ['--keep-end'] : [])];
 
 const run = (cmd, args, env = {}) => new Promise(res => {
   const p = spawn(cmd, args, { cwd: root, env: { ...process.env, ...env } });
@@ -88,3 +88,27 @@ const one = async n => {
 for (let k = 0; k < cards.length; k += 2) await Promise.all(cards.slice(k, k + 2).map(one));
 fs.rmSync(path.join(root, 'cards', tmp), { recursive: true, force: true });
 console.log(`움직이는 카드 ${ok}/${cards.length} [${lang} ${session}] · ${((Date.now() - t0) / 1000).toFixed(0)}초`);
+
+// 릴스 — 2026-12-14 아침부터 평일판은 캐러셀 대신 10장을 이은 세로 릴스 한 편만 올린다(12-13 사용자 결정, publish-instagram.mjs).
+// 12-13 시안(브리핑 모션그래픽 시안_2026-12-06/세로릴스_움직이는카드_12월11일아침)과 같은 설정: 1080×1920 · 카드 위 끝 y=134 ·
+// 바깥 #08090c(카드 아래 가장자리 색) · 장마다 6초 · 소리 없는 AAC. mp4 가 없는 장은 그 장 PNG 를 6초 멈춘 화면으로 넣는다.
+const reel = path.join(outDir, 'reel.mp4');
+fs.rmSync(reel, { force: true });
+const ins = [], chains = [];
+for (let n = 1; n <= 10; n++) {
+  const mp4 = path.join(outDir, `card${n}.mp4`), png = path.join(outDir, `card${n}.png`);
+  if (fs.existsSync(mp4)) { ins.push('-i', mp4); chains.push(''); }
+  else if (fs.existsSync(png)) { ins.push('-loop', '1', '-framerate', '30', '-t', '6', '-i', png); chains.push('format=yuv420p,'); }
+}
+if (chains.length === 10) {
+  const pad = 'pad=1080:1920:0:134:color=0x08090c,setsar=1';
+  const fc = chains.map((c, i) => `[${i}:v]${c}${pad}[v${i}]`).join(';') + ';' + chains.map((_, i) => `[v${i}]`).join('') + 'concat=n=10:v=1:a=0[v]';
+  const q = spawnSync(ffPath, ['-hide_banner', '-loglevel', 'error', '-y', ...ins, '-f', 'lavfi', '-t', '60', '-i', 'anullsrc=r=48000:cl=stereo',
+    '-filter_complex', fc, '-map', '[v]', '-map', '10:a', '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p',
+    '-c:a', 'aac', '-b:a', '64k', '-shortest', '-movflags', '+faststart', reel], { encoding: 'utf8', timeout: 300000 });
+  // 화면 수를 세어 60초(1800화면)인지 본다 — 아니면 지운다. 평일판은 릴스만 올리므로(캐러셀로 넘기지 않음) 릴스가 없으면 발행이 멈춘다 — 이 명령을 다시 돌린다
+  const f = spawnSync(ffPath, ['-hide_banner', '-i', reel, '-map', '0:v', '-f', 'null', '-'], { encoding: 'utf8', timeout: 120000 });
+  const frames = +((f.stderr || '').match(/frame=\s*(\d+)/g)?.pop()?.match(/\d+/)?.[0] || 0);
+  if (q.status === 0 && frames === 1800) console.log(`릴스 reel.mp4 — 1800화면 · 60초 · ${(fs.statSync(reel).size / 1048576).toFixed(1)}MB · 영상 ${chains.filter(c => !c).length}장 + 멈춘 그림 ${chains.filter(Boolean).length}장`);
+  else { fs.rmSync(reel, { force: true }); console.log(`릴스 못 만듦 — 끝값 ${q.status} · ${frames}화면 (${(q.stderr || '').trim().slice(-200)}) → 이 명령을 다시 돌린다(릴스가 없으면 발행하지 않는다)`); }
+} else console.log(`릴스 못 만듦 — 카드 ${chains.length}/10장만 있음 → 이 명령을 다시 돌린다(릴스가 없으면 발행하지 않는다)`);
