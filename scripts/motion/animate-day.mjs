@@ -91,8 +91,12 @@ console.log(`움직이는 카드 ${ok}/${cards.length} [${lang} ${session}] · $
 
 // 릴스 — 2026-12-14 아침부터 평일판은 캐러셀 대신 10장을 이은 세로 릴스 한 편만 올린다(12-13 사용자 결정, publish-instagram.mjs).
 // 12-13 시안(브리핑 모션그래픽 시안_2026-12-06/세로릴스_움직이는카드_12월11일아침)과 같은 설정: 1080×1920 · 카드 위 끝 y=134 ·
-// 바깥 #08090c(카드 아래 가장자리 색) · 장마다 6초 · 소리 없는 AAC. mp4 가 없는 장은 그 장 PNG 를 6초 멈춘 화면으로 넣는다.
+// 바깥 #08090c(카드 아래 가장자리 색) · 장마다 6초. mp4 가 없는 장은 그 장 PNG 를 6초 멈춘 화면으로 넣는다.
+// 소리 — 2026-12-15 아침부터 배경음악(12-14 사용자 〔내일 아침부터 배경음악이 들어가게〕): assets/audio/brief-reel-bgm.m4a 를 그대로 붙인다.
+// 이미 60초로 다 섞어 둔 파일이다(1분 120박 · 리듬 6.0초 진입 · 장이 바뀌는 9곳에 종이 넘김 소리 · -14 LUFS · 56~60초 서서히 줄임 ·
+// AAC 48kHz 스테레오 128kbps) — 매일 다시 섞지 않고 복사만 한다(-shortest 는 AAC 앞머리 보정 때문에 1798화면에서 끊어서 -t 60 으로 자른다). 만든 곳: 브리핑 모션그래픽 시안_2026-12-06/세로릴스_소리시안_12월11일저녁.
 const reel = path.join(outDir, 'reel.mp4');
+const bgm = path.join(root, 'assets', 'audio', 'brief-reel-bgm.m4a');
 fs.rmSync(reel, { force: true });
 const ins = [], chains = [];
 for (let n = 1; n <= 10; n++) {
@@ -100,15 +104,18 @@ for (let n = 1; n <= 10; n++) {
   if (fs.existsSync(mp4)) { ins.push('-i', mp4); chains.push(''); }
   else if (fs.existsSync(png)) { ins.push('-loop', '1', '-framerate', '30', '-t', '6', '-i', png); chains.push('format=yuv420p,'); }
 }
-if (chains.length === 10) {
+if (!fs.existsSync(bgm)) console.log(`릴스 못 만듦 — 배경음악 파일이 없음(${path.relative(root, bgm)}) → 소리 없이 만들지 않는다. main 에 그 파일이 있는지 본다`);
+else if (chains.length === 10) {
   const pad = 'pad=1080:1920:0:134:color=0x08090c,setsar=1';
   const fc = chains.map((c, i) => `[${i}:v]${c}${pad}[v${i}]`).join(';') + ';' + chains.map((_, i) => `[v${i}]`).join('') + 'concat=n=10:v=1:a=0[v]';
-  const q = spawnSync(ffPath, ['-hide_banner', '-loglevel', 'error', '-y', ...ins, '-f', 'lavfi', '-t', '60', '-i', 'anullsrc=r=48000:cl=stereo',
+  const q = spawnSync(ffPath, ['-hide_banner', '-loglevel', 'error', '-y', ...ins, '-i', bgm,
     '-filter_complex', fc, '-map', '[v]', '-map', '10:a', '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p',
-    '-c:a', 'aac', '-b:a', '64k', '-shortest', '-movflags', '+faststart', reel], { encoding: 'utf8', timeout: 300000 });
-  // 화면 수를 세어 60초(1800화면)인지 본다 — 아니면 지운다. 평일판은 릴스만 올리므로(캐러셀로 넘기지 않음) 릴스가 없으면 발행이 멈춘다 — 이 명령을 다시 돌린다
-  const f = spawnSync(ffPath, ['-hide_banner', '-i', reel, '-map', '0:v', '-f', 'null', '-'], { encoding: 'utf8', timeout: 120000 });
+    '-c:a', 'copy', '-t', '60', '-movflags', '+faststart', reel], { encoding: 'utf8', timeout: 300000 });
+  // 화면 수를 세어 60초(1800화면)인지, 소리의 평균 크기로 배경음악이 실제로 들어갔는지(무음이면 -91dB, 이 파일은 약 -17dB) 본다 — 아니면 지운다.
+  // 평일판은 릴스만 올리므로(캐러셀로 넘기지 않음) 릴스가 없으면 발행이 멈춘다 — 이 명령을 다시 돌린다
+  const f = spawnSync(ffPath, ['-hide_banner', '-i', reel, '-map', '0:v', '-map', '0:a', '-af', 'volumedetect', '-f', 'null', '-'], { encoding: 'utf8', timeout: 120000 });
   const frames = +((f.stderr || '').match(/frame=\s*(\d+)/g)?.pop()?.match(/\d+/)?.[0] || 0);
-  if (q.status === 0 && frames === 1800) console.log(`릴스 reel.mp4 — 1800화면 · 60초 · ${(fs.statSync(reel).size / 1048576).toFixed(1)}MB · 영상 ${chains.filter(c => !c).length}장 + 멈춘 그림 ${chains.filter(Boolean).length}장`);
-  else { fs.rmSync(reel, { force: true }); console.log(`릴스 못 만듦 — 끝값 ${q.status} · ${frames}화면 (${(q.stderr || '').trim().slice(-200)}) → 이 명령을 다시 돌린다(릴스가 없으면 발행하지 않는다)`); }
+  const mean = +((f.stderr || '').match(/mean_volume:\s*(-?[\d.]+)/)?.[1] ?? -999);
+  if (q.status === 0 && frames === 1800 && mean > -30) console.log(`릴스 reel.mp4 — 1800화면 · 60초 · 배경음악 평균 ${mean}dB · ${(fs.statSync(reel).size / 1048576).toFixed(1)}MB · 영상 ${chains.filter(c => !c).length}장 + 멈춘 그림 ${chains.filter(Boolean).length}장`);
+  else { fs.rmSync(reel, { force: true }); console.log(`릴스 못 만듦 — 끝값 ${q.status} · ${frames}화면 · 소리 평균 ${mean}dB (${(q.stderr || '').trim().slice(-200)}) → 이 명령을 다시 돌린다(릴스가 없으면 발행하지 않는다)`); }
 } else console.log(`릴스 못 만듦 — 카드 ${chains.length}/10장만 있음 → 이 명령을 다시 돌린다(릴스가 없으면 발행하지 않는다)`);
