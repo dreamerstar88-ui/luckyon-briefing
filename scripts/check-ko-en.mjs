@@ -123,6 +123,20 @@ function checkData(d, name) {
       found.push(['.sections(거래대금 상위).share', '5장 카드 아래 비중 줄(share)이 없다 — 아침 상승 종목 거래대금 비중 · 저녁 상위 2종목 비중', '']);
     for (const [i, r] of ((r5 && r5.rows) || []).entries())
       if (r.short != null) found.push([`.sections(거래대금 상위).rows[${i}].short`, '5장에 공매도 값을 넣지 않는다(2026-12-10 사용자 「5장 공매도 빼」)', String(r.short)]);
+    // 3장 거래대금 막대(2026-12-17~): 아침판은 오른 · 내린 종목 거래대금(둘 다 0보다 큰 금액)이라 행마다 dir 'up'|'down' 을 붙여야
+    // 색이 맞는다 — 없으면 「내린 종목」이 빨강 · 「+238.5」로 나왔다(12-10~12-16 아침판). 저녁판은 부호 있는 순매수라 dir 을 붙이지 않는다
+    if (day >= '2026-12-17') {
+      for (const [k, s] of d.sections.entries()) for (const [i, r] of ((s.flows && s.flows.rows) || []).entries()) {
+        if (ses === 'am' && !['up', 'down'].includes(r.dir)) found.push([`.sections[${k}].flows.rows[${i}].dir`, '아침판 3장 거래대금 행에 dir(오른 종목 "up" · 내린 종목 "down")이 없다 — FORMAT_BRIEFING 「flows」', `${r.label_ko || ''} ${r.value}`]);
+        if (ses === 'pm' && r.dir != null) found.push([`.sections[${k}].flows.rows[${i}].dir`, '저녁판 순매수 행에는 dir 을 붙이지 않는다 — 색은 부호(+ · −)로 정해진다', `${r.label_ko || ''} ${r.dir}`]);
+      }
+      // 빼기로 한 것을 화면에 적지 않는다(12-16 사용자 검토 — 5장 각주 「공매도 비중은 싣지 않았다」가 12-10부터 매 회차 복사됐다)
+      for (const [p, s] of strings(d)) {
+        if (p.startsWith('.sources')) continue;
+        const m = /공매도[^.。]{0,20}싣지 않|short[- ]volume share is not shown/i.exec(s);
+        if (m) found.push([p, '빼기로 한 공매도를 «싣지 않았다»고 화면에 적지 않는다 — 그 문장을 지운다', cut(s, m)]);
+      }
+    }
     // 2장 아래 두 줄 4칸씩(2026-12-10): am 은 SOX(필라델피아 반도체지수 — 이름을 꼭 밝힌다) · pm 은 KOSDAQ 을 더해 tile_rest 8개
     const mk = d.markets || [], extra = { am: 'SOX', pm: 'KOSDAQ' }[ses];
     if (extra && !mk.some(m => m.label === extra)) found.push(['.markets', `2장 여덟째 아래 칸 ${extra} 가 없다 — ROUTINE_PROMPT A절(11개)`, mk.map(m => m.label).join(', ')]);

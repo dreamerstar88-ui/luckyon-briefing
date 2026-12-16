@@ -64,7 +64,7 @@
 | `type` | 쓰임 | 필드 |
 |---|---|---|
 | (없음) | 서술형 — 공시·정책 발표·인물 동정처럼 문장 설명이 필요한 항목 | `items:[{headline_ko/en, body_ko/en, src(선택), time(선택)}]` |
-| `stats` | 큰 숫자 몇 개 + (선택) 등락 종목 수 + (선택) 투자자별 순매수 | `stats:[{label_ko/en, value, delta, dir, sub_ko/en}]`, `cols`(선택), `breadth:[{label_ko/en, up, flat, down}]`(선택), `flows:{label_ko/en, unit_ko/en, rows:[{label_ko/en, value}]}`(선택) |
+| `stats` | 큰 숫자 몇 개 + (선택) 등락 종목 수 + (선택) 투자자별 순매수 | `stats:[{label_ko/en, value, delta, dir, sub_ko/en}]`, `cols`(선택), `breadth:[{label_ko/en, up, flat, down}]`(선택), `flows:{label_ko/en, unit_ko/en, rows:[{label_ko/en, value, dir(아침판만)}]}`(선택) |
 | `bars` | 업종·섹터별 등락처럼 부호가 핵심인 데이터 | `bars:[{label_ko/en, value}]` — value 는 %, 0 기준 발산 막대, 상승 빨강·하락 파랑 자동 |
 | `rank` | 순위 + 상위 항목이 차지하는 비중 | `rows:[{name_ko/en, value, pct, short(선택)}]`, `col_name_ko/en`·`col_value_ko/en`(선택, 열 제목), `share:{label_ko/en, mode, segments:[{label_ko/en, pct, color}], baseline(선택), baseline_label_ko/en(선택)}`(선택) |
 | `econ` | 실적·지표 발표 — 실측치를 예상치와 나란히 놓아 "예상보다 좋았나"를 보여준다 | `rows:[{region:"KR"|"US", name_ko/en, sub_ko/en(선택), actual, estimate(없으면 null), surprise(없으면 null)}]`, `col_delta_ko/en`(선택) |
@@ -88,6 +88,7 @@
 - **카드3 에서 `breadth`·`flows` 를 둘 다 생략하면 "등락 종목수" 소제목 자체가 안 그려진다** (2026-09-24 수정). 한국 시장이 휴장이라 record 카드를 미국 선물/아시아 지수 등으로 대체하는 회차처럼 등락 종목수 데이터가 아예 없을 때, 예전에는 소제목만 찍히고 그 아래가 빈 채로 남았다(2026-09-24 pm 세션에서 실측) — 지금은 둘 다 없으면 그 블록 전체가 생략된다. `breadth`·`flows` 중 하나라도 있으면 예전처럼 그려진다.
 - **카드3 의 `flows.rows` 는 최대 3행이다.** `breadth`(2행) 아래 `flows` 가 이어 그려지는데, 그 아래 `note` 블록은 카드 안에서 고정된 위치(`top:834px`, `bottom:132px`)에 있다 — `flows.rows` 가 4행(예: 개인·외국인·기관·기타법인)이 되면 마지막 행이 note 와 겹친다(2026-08-25 pm 세션에서 실측). `data/krx-flows.json` 은 기타법인(otherCorp)까지 네 주체를 다 주지만, 카드에는 개인·외국인·기관 3행만 넣고 기타법인은 `note_ko/en` 문장으로 풀어 쓴다.
   - **3행이어도 겹칠 수 있다 — `flows.unit_ko/en` 을 채우면 특히 그렇다.** `note` 는 `top`이 아니라 카드 바닥에서 `bottom:132px` 고정이라, 그 위 `breadth`+`flows`(라벨 줄+3행+`unit` 줄)가 총 몇 줄인지와 무관하게 자리를 침범할 수 있다. `flows.unit_*` 을 채우면 행 하나만큼의 높이가 더 필요해 국문·영문 모두에서 겹침이 생길 수 있다(2026-09-01 pm 세션에서 ko·en 카드 모두 "기관" 행과 note 가 겹치는 것을 렌더 확인 단계에서 잡았다). **`unit`은 별도 필드에 채우지 말고 `flows.label_ko/en` 안에 괄호로 접어 넣는다** (예: `"코스피 투자자별 순매수 (억원)"` / `"KOSPI net buy/sell by investor (₩100M)"`) — 그러면 `unit` 줄 자체가 안 그려져 한 줄만큼 여유가 생긴다. 그래도 영문에서 헤드라인·차트 부제·`note` 가 길어 줄바꿈이 늘면 다시 겹칠 수 있으니, 이 카드의 `note_en`은 1줄(약 140자 이내)로 짧게 쓴다.
+  - **아침판 3장 `flows`(오른 종목 · 내린 종목 거래대금, $B)는 행마다 `dir` 을 붙인다 — 오른 종목 `"up"` · 내린 종목 `"down"`** (2026-12-17 아침부터 · 12-16 사용자 「고쳐서 올려」). 두 값이 모두 0보다 큰 금액이라 `dir` 이 없으면 「내린 종목」도 빨간 막대 · 「+238.5」로 나온다(12-10~12-16 아침판 결함). `dir` 이 있으면 색은 `dir` 로 정하고 막대는 왼쪽부터 · 「+」 없음. **저녁판 투자자별 순매수(부호 있는 값)에는 `dir` 을 붙이지 않는다** — 색은 부호로 정해진다. `check-ko-en.mjs` 가 둘 다 잡는다.
   - **`flows.rows[].value` 는 순수 숫자(number)여야 한다 — 문자열 금지.** `"−30,332"`처럼 콤마·부호가 든 문자열을 넣으면 렌더러(`cardkit.mjs`의 `flowRows`)가 `TypeError: flows.rows[].value 는 숫자여야 한다`로 렌더를 멈춘다(2026-09-08 pm 세션에서 문자열 때문에 렌더가 죽은 뒤, 2026-12-06 에 이 검사를 명시적으로 넣었다). `-30332`처럼 부호 있는 순수 숫자로 넣는다 — 렌더러가 부호·막대 폭·천 단위 쉼표를 알아서 붙인다(`-30332` → 카드에 `-30,332`, `-6.8` → `-6.8`). **소수 둘째 자리를 억지로 붙이지 않는다** — 2026-12-05 까지는 렌더러가 `toFixed(2)` 로 찍어 억원 단위 정수가 `-17206.00` 처럼 쉼표 없이 나갔다(8/7 pm~12/2 pm 36회차 · 94칸). 단위(억원 등)는 위 항목대로 `flows.label_ko/en` 괄호에 적는다.
 - **`rank` 의 `rows[].pct` 는 "그 종목 자체의 등락률"이지, 상위 종목이 전체에서 차지하는 비중이 아니다.** 비중(거래대금 집중도 등)은 별도 필드인 `share.segments[].pct` 로 표현한다. 둘을 헷갈려 `rows[].pct` 에 비중을 넣으면 순위표 옆 등락 표시가 그 종목의 실제 등락과 달라진다.
   - **`rows[].pct` 도 순수 숫자(number)다 — `"+0.56%"` 같은 문자열을 넣으면 등락률 칸이 `-NaN%`으로 깨진다.** 렌더러가 `pctColor(r.pct)`·`fmtPct(r.pct)`로 직접 연산한다(2026-09-08 pm 세션 실측). `0.56`·`-0.19`처럼 부호 있는 숫자만 넣는다 — 기호(`▲`/`▼`)와 `%`는 렌더러가 붙인다.
@@ -528,7 +529,7 @@ korea/weekend/ai/watch .items[].src
      "stats":[{"label_ko","label_en","value","delta","dir","sub_ko","sub_en"}],   // 2개
      "breadth":[{"label_ko","label_en","up","flat","down"}],                      // 1~2개
      "flows":{"label_ko","label_en","unit_ko","unit_en",
-              "rows":[{"label_ko","label_en","value"}]},
+              "rows":[{"label_ko","label_en","value","dir"}]},   // dir: 아침판만 "up" · "down"(2026-12-17~), 저녁판은 빼기
      "note_ko","note_en"},
     {"title_ko":"섹터별 등락","bars":[{"label_ko","label_en","value"}],"note_ko","note_en"},
     {"title_ko":"거래대금 상위",

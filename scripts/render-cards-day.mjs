@@ -318,15 +318,20 @@ function card3() {
   const fr = (f && f.rows) || [];
   for (const r of fr) if (typeof r.value !== 'number') throw new TypeError(`flows.rows[].value 는 숫자여야 한다: ${JSON.stringify(r.value)}`);
   const fmax = Math.max(...fr.map(r => Math.abs(r.value)), 0.0001);
+  // dir('up'|'down')이 있는 행은 금액(아침판 오른 · 내린 종목 거래대금 — 둘 다 0보다 크다): 색은 dir 로, 막대는 왼쪽부터, 「+」 없음.
+  // dir 이 없는 행은 부호 있는 순매수(저녁판 개인 · 외국인 · 기관): 가운데 축에서 좌우로, 「+」 붙임 — 2026-12-16 아침판 「내린 종목」이 빨강 · +238.5 로 나온 결함
   const flows = fr.map(r => {
-    const c = r.value >= 0 ? PAL.up : PAL.down, pct = Math.abs(r.value) / fmax * 46;   // 반폭 50% 중 46% 까지만
+    const amt = r.dir === 'up' || r.dir === 'down';
+    const c = amt ? (r.dir === 'up' ? PAL.up : PAL.down) : (r.value >= 0 ? PAL.up : PAL.down);
+    const pct = Math.abs(r.value) / fmax * (amt ? 92 : 46);   // 금액은 칸 폭 92%, 순매수는 반폭 50% 중 46% 까지만
+    const bar = amt ? `left:0; width:${pct.toFixed(2)}%;` : `${r.value >= 0 ? 'left' : 'right'}:50%; width:${pct.toFixed(2)}%;`;
     return `
       <div style="height:48px; display:flex; align-items:center; font-size:28px; font-weight:700; color:${PAL.text};">${esc(t(r.label_ko, r.label_en))}</div>
       <div style="position:relative; height:28px;">
-        <div style="position:absolute; left:50%; top:-10px; bottom:-10px; width:1px; background:${PAL.axis};"></div>
-        <div data-mark="막대" style="position:absolute; ${r.value >= 0 ? 'left' : 'right'}:50%; width:${pct.toFixed(2)}%; top:0; height:28px; background:${c}; border-radius:2px;"></div>
+        ${amt ? '' : `<div style="position:absolute; left:50%; top:-10px; bottom:-10px; width:1px; background:${PAL.axis};"></div>`}
+        <div data-mark="막대" style="position:absolute; ${bar} top:0; height:28px; background:${c}; border-radius:2px;"></div>
       </div>
-      <div style="font-size:28px; font-weight:700; color:${c}; font-variant-numeric:tabular-nums;">${r.value > 0 ? '+' : ''}${r.value.toLocaleString('en-US', { maximumFractionDigits: 2 })}</div>`;
+      <div style="font-size:28px; font-weight:700; color:${c}; font-variant-numeric:tabular-nums;">${!amt && r.value > 0 ? '+' : ''}${r.value.toLocaleString('en-US', { maximumFractionDigits: 2 })}</div>`;
   }).join('');
   const flowLabel = f ? [t(f.label_ko, f.label_en), String(t(f.unit_ko, f.unit_en) || '').trim()].filter(Boolean)
     .reduce((a, u) => (a.includes(`(${u})`) ? a : `${a} (${u})`)) : '';

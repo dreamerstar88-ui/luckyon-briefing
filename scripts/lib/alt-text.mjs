@@ -52,7 +52,7 @@ function weekdayAltTexts(content, lang) {
       const breadth = (s.breadth || []).map(b =>
         `${t(b.label_ko, b.label_en)} ${t('상승', 'up')} ${b.up} / ${t('하락', 'down')} ${b.down}`);
       const flows = s.flows ? (s.flows.rows || []).map(r =>
-        `${t(r.label_ko, r.label_en)} ${r.value > 0 ? '+' : ''}${r.value}${t(s.flows.unit_ko, s.flows.unit_en) || ''}`) : [];
+        `${t(r.label_ko, r.label_en)} ${r.value > 0 && !r.dir ? '+' : ''}${r.value}${t(s.flows.unit_ko, s.flows.unit_en) || ''}`) : [];   // dir 있는 행(아침판 거래대금)은 금액이라 「+」 없음
       return [...tiles, ...breadth, ...flows].join(', ');
     }
     if (s.type === 'bars') {
