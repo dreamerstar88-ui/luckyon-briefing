@@ -122,7 +122,7 @@ const kicker = label => `
       <div style="font-size:24px; font-weight:700; color:${PAL.accent}; letter-spacing:0.16em; line-height:1.2;">${esc(label)}</div>
     </div>`;
 const title = (txt, size = 54) => `
-    <div style="flex:none; font-size:${size}px; font-weight:900; color:${PAL.text}; line-height:1.16; letter-spacing:-0.02em; margin-top:14px;">${esc(txt)}</div>`;
+    <div style="flex:none; font-size:${size}px; font-weight:900; color:${PAL.text}; line-height:1.16; letter-spacing:-0.02em; margin-top:14px; text-wrap:balance;">${esc(txt)}</div>`;   // balance: 두 줄이면 줄 길이를 고르게 — 끝 숫자만 둘째 줄로 떨어지지 않게(12-16 영어 3장 「… Down / 0.87%」)
 const subline = txt => txt ? `
     <div style="flex:none; font-size:28px; color:${PAL.dim}; line-height:1.4; margin-top:12px;">${esc(txt)}</div>` : '';
 // ※ 각주 — 본문 칸 맨 아래로 밀린다(margin-top:auto).
@@ -453,7 +453,7 @@ function card5() {
     </div>
     ${tf(C.rank_unit) ? `<div style="flex:none; font-size:24px; color:${PAL.faint}; margin-top:14px;">${esc(tf(C.rank_unit))}</div>` : ''}
     ${shareLabel || share ? `<div style="flex:none; height:1px; background:${PAL.rule}; margin-top:28px;"></div>` : ''}
-    ${shareLabel ? `<div style="flex:none; font-size:32px; font-weight:700; color:${PAL.text}; line-height:1.4; margin-top:28px;">${esc(shareLabel)}</div>` : ''}
+    ${shareLabel ? `<div style="flex:none; font-size:32px; font-weight:700; color:${PAL.text}; line-height:1.4; margin-top:28px; text-wrap:balance;">${esc(shareLabel)}</div>` : ''}
     ${share}
     ${noteBlock(t(s.note_ko, s.note_en))}`)}
   ${footer(5)}`;
