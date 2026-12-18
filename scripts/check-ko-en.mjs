@@ -155,9 +155,9 @@ function checkData(d, name) {
         found.push([at, '6장 칸 값에 이전 값이 없다 — value 는 「이전 → 실제」(실적은 전년 같은 분기 → 실제, 지수만 sub_ko 「전일 X」)', v]);
     }
   }
-  // 선물·옵션 동시만기일(2026-12-19~ · ROUTINE_PROMPT C절): 12-18 저녁판이 美 동시만기일을 9장 다섯째 줄 「보통」으로만 싣고 1장 요약에 안 넣었다(사용자 「비중 있게」).
-  // 3·6·9·12월 — 미국 셋째 금요일은 그날 저녁판, 한국 둘째 목요일은 그날 아침판: 일정 줄 · importance "high" · 1장 표지 사실 줄(cover_facts) 한 줄(한 · 영)이 있어야 한다.
-  // summary 는 지금 카드(render-cards-day)에 그려지지 않아 표지 사실 줄을 본다.
+  // 선물·옵션 동시만기일(2026-12-19~ · ROUTINE_PROMPT C절): 12-18 저녁판이 美 동시만기일을 9장 다섯째 줄 「보통」으로만 실었다(사용자 「비중 있게」).
+  // 3·6·9·12월 — 미국 셋째 금요일은 그날 저녁판, 한국 둘째 목요일은 그날 아침판: 9장 일정 줄이 importance "high" 로 있어야 하고,
+  // 1장 표지(제목 · 부제 · 사실 줄)에는 예고를 넣지 않는다 — 표지는 지난 12시간 동안 있었던 일(12-18 사용자 「1페이지에는 넣지 마」).
   // shortcut: 휴장으로 앞당겨진 만기일(그 전 거래일)은 못 잡고, 그날 회차에 「휴장」 안내가 있으면 건너뛴다 — 휴장일 표가 생기면 날짜를 그 표로 정한다
   if (day >= '2026-12-19' && (ses === 'am' || ses === 'pm')) {
     const dt = new Date(day + 'T00:00:00Z'), mo = dt.getUTCMonth() + 1, dd = dt.getUTCDate(), wd = dt.getUTCDay();
@@ -169,10 +169,9 @@ function checkData(d, name) {
       const it = (d.schedule || []).find(x => /동시\s*만기|witching/i.test(`${x.title_ko || ''} ${x.title_en || ''}`));
       if (!it) found.push(['.schedule', `오늘은 ${where} 선물·옵션 동시만기일 — 9장 일정에 넣는다(ROUTINE_PROMPT C절)`, '']);
       else if (it.importance !== 'high') found.push(['.schedule(동시만기일).importance', '동시만기일은 importance "high"(주목)로 싣는다 — ROUTINE_PROMPT C절', String(it.importance)]);
-      const facts = (d.cover_facts || []).flatMap(f => (Array.isArray(f) ? f.slice(1) : []));
-      const side = k => facts.map(x => (x && typeof x === 'object' ? x[k] : x) || '').join(' ');
-      if (!/동시\s*만기/.test(side('ko'))) found.push(['.cover_facts', `오늘은 ${where} 선물·옵션 동시만기일 — 1장 표지 사실 3줄 중 한 줄에 「동시만기일」을 넣는다`, '']);
-      if (!/witching|expir/i.test(side('en'))) found.push(['.cover_facts (영어)', '1장 영어 표지 사실 줄에 만기일(witching · expiration)이 없다', '']);
+      const cover = JSON.stringify([d.headline_ko, d.headline_en, d.headline_sub_ko, d.headline_sub_en, d.cover_kicker, d.cover_facts]);
+      const m = /동시\s*만기|witching/i.exec(cover);
+      if (m) found.push(['.cover_facts · headline', '1장 표지에 동시만기일 예고를 넣지 않는다 — 표지는 지난 12시간 동안 있었던 일, 예고는 9장 일정에만', cut(cover, m)]);
     }
   }
   return [name, found];
@@ -195,20 +194,21 @@ if (args[0] === '--self-test') {
   const fri = { session: 'pm', next_brief_ko: '📊 다음 브리핑 — 내일 아침 8시, 한 주 결산', next_brief_en: '📊 Next brief — 8 AM KST, the week in review' };
   const t1 = checkData(old, '2026-12-09-am')[1].length, t2 = checkData(now, '2026-12-09-am')[1].length, t3 = checkData(old, '2026-12-08-am')[1].length, t4 = checkData(fri, '2026-12-11-pm')[1].length;
   console.log(`자체 시험(다음 브리핑): 옛 문구 3개 중 ${t1}개 걸림 · 새 문구 ${t2}개 · 12-08 옛 문구 ${t3}개 · 금요일 저녁 ${t4}개 걸림`);
-  // 선물·옵션 동시만기일: 2027-03-19(셋째 금) 저녁판이 12-18 처럼 「보통」 · 요약 없음이면 3곳 걸리고, 주목 · 요약이 있으면 0 · 하루 전(목) 저녁판 0 ·
-  // 2027-03-11(둘째 목) 아침판에 일정 · 요약이 없으면 3곳 · 같은 날 휴장 안내가 있으면 0
+  // 선물·옵션 동시만기일: 2027-03-19(셋째 금) 저녁판이 12-18 처럼 「보통」이면 1곳 · 「주목」이면 0 · 「주목」이어도 1장 표지에 예고가 있으면 1곳 ·
+  // 하루 전(목) 저녁판은 표지에 있어도 0 · 2027-03-11(둘째 목) 아침판에 일정이 없으면 1곳 · 같은 날 휴장 안내가 있으면 0
   const wSch = imp => [{ time: '3/20 05:00', title_ko: '美 선물·옵션 동시만기일', title_en: 'US Quadruple Witching', detail_ko: '3월 셋째 금요일 · 정규장 마감 시각', detail_en: 'Third Friday of March · at the regular-session close', importance: imp }];
   const wNo = [['chip', { ko: '코스피 +0.5%', en: 'KOSPI +0.5%' }, '2,600']];
   const wYes = [['clock', { ko: '오늘 밤 美 선물·옵션 동시만기일', en: 'US quadruple witching tonight' }, { ko: '마감 내일 새벽 5시', en: 'Close 5 AM KST' }]];
   const w = [
     checkData({ session: 'pm', date: '2027-03-19', schedule: wSch('mid'), cover_facts: wNo }, 'w1'),
-    checkData({ session: 'pm', date: '2027-03-19', schedule: wSch('high'), cover_facts: wYes }, 'w2'),
-    checkData({ session: 'pm', date: '2027-03-18', schedule: wSch('mid'), cover_facts: wNo }, 'w3'),
-    checkData({ session: 'am', date: '2027-03-11', schedule: [], cover_facts: wNo }, 'w4'),
-    checkData({ session: 'am', date: '2027-03-11', market_hours: { lines_ko: ['※ 오늘(3/11)은 임시 휴장'] }, schedule: [], cover_facts: wNo }, 'w5'),
+    checkData({ session: 'pm', date: '2027-03-19', schedule: wSch('high'), cover_facts: wNo }, 'w2'),
+    checkData({ session: 'pm', date: '2027-03-19', schedule: wSch('high'), cover_facts: wYes }, 'w3'),
+    checkData({ session: 'pm', date: '2027-03-18', schedule: wSch('mid'), cover_facts: wYes }, 'w4'),
+    checkData({ session: 'am', date: '2027-03-11', schedule: [], cover_facts: wNo }, 'w5'),
+    checkData({ session: 'am', date: '2027-03-11', market_hours: { lines_ko: ['※ 오늘(3/11)은 임시 휴장'] }, schedule: [], cover_facts: wNo }, 'w6'),
   ].map(r => r[1].length);
-  console.log(`자체 시험(동시만기일): 美 보통 · 표지 없음 ${w[0]}곳(3) · 주목 · 표지 ${w[1]}(0) · 하루 전 ${w[2]}(0) · 한국 일정 없음 ${w[3]}곳(3) · 휴장 ${w[4]}(0)`);
-  const wOk = w.join() === '3,0,0,3,0';
+  console.log(`자체 시험(동시만기일): 美 보통 ${w[0]}곳(1) · 주목 ${w[1]}(0) · 주목+표지 예고 ${w[2]}곳(1) · 하루 전 ${w[3]}(0) · 한국 일정 없음 ${w[4]}곳(1) · 휴장 ${w[5]}(0)`);
+  const wOk = w.join() === '1,0,1,0,1,0';
   process.exit(nb === 5 && ng === 0 && t1 === 3 && t2 === 0 && t3 === 0 && t4 === 0 && wOk ? 0 : 1);
 }
 const files = args.length === 2 && /^\d{4}-\d{2}-\d{2}$/.test(args[0]) ? [`content/${args[0]}-${args[1]}.json`] : args;
