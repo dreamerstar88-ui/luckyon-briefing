@@ -857,6 +857,46 @@
     }); };
     const n = rows.length, A = s0 + 0.35, G = n > 1 ? Math.min(0.7, (4.3 - 0.6 - A) / (n - 1)) : 0, dots = new Set(), later = [];
     const note = { band, room: Math.round(room), Y, rows: [] };
+    // 장이 쉬는 아침판(2026-12-19 사용자가 고른 「나안」 · 사용자 「주말로 하고 그 외 휴일 등으로 휴장을 하면 그 때 휴장으로」):
+    // 상자에 정규장 시각이 없고 「다음 정규장 ○요일 HH:MM」이 있으면, 빈자리에 지금(08:00)부터 그 개장까지 막대를 그린다.
+    // 토 · 일은 「주말」, 그 밖의 쉬는 날(공휴일 · 대체공휴일)은 「휴장」 — 날마다 0시 눈금. 다음 브리핑 자리에 노란 점(토요일은 13:00 한 주 결산, 그 밖은 저녁 20:00).
+    // 개장 전 일정은 흰 점, 그 뒤 일정은 날짜(「12/29 · 12/30 →」). 상자에서 요일을 못 읽으면 토요일만 월요일 09:00 으로 본다.
+    const DW = EN ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['일', '월', '화', '수', '목', '금', '토'];
+    const nx = boxTxt.match(EN ? /Next regular session (Mon|Tue|Wed|Thu|Fri) (\d{1,2}):(\d{2})/ : /다음 정규장 ([월화수목금])요일 (\d{1,2}):(\d{2})/);
+    const wd0 = base ? base.getDay() : -1, nd = nx ? DW.indexOf(nx[1]) : wd0 === 6 ? 1 : -1;
+    if (!reg && !pm && base && nd > 0 && room >= 130) {
+      const ahead = (nd - wd0 + 7) % 7 || 7, b0 = 8 * 60, b1 = ahead * 1440 + (nx ? hm(nx[2], nx[3]) : 9 * 60);
+      const xb = m => X0 + (m - b0) / (b1 - b0) * (X1 - X0), later2 = [], over = (p, q) => p.left < q.right + 8 && q.left < p.right + 8;
+      const lab2 = (txt, xx, al, y, col = '#92908a', fw = '400') => { const e = mk({ top: `${y}px`, fontSize: '22px', color: col, fontWeight: fw }, txt); const w = R(e).width; e.style.left = `${al === 'l' ? xx : al === 'r' ? xx - w : xx - w / 2}px`; return e; };
+      const nb = (m, col, s) => show(mk({ left: `${xb(m) - 9}px`, top: `${Y + H / 2 - 9}px`, width: '18px', height: '18px', borderRadius: '50%', boxSizing: 'border-box', zIndex: '21', background: '#090a0c', border: `3px solid ${col}` }), s, 0.3, 'pop');
+      show(mk({ left: `${X0}px`, top: `${Y}px`, width: `${X1 - X0}px`, height: `${H}px`, borderRadius: '6px', background: 'rgba(246,244,240,0.22)', transformOrigin: 'left center' }), s0, 0.8, 'sweep');
+      // 아래 글: 왼쪽 「토 08:00」 · 오른쪽 「월 09:00 개장」 · 날마다 0시 요일(겹치면 뺀다)
+      const L0 = lab2(`${DW[wd0]} 08:00`, X0, 'l', Y + H + 10), L1 = lab2(`${DW[nd]} ${hhmm(b1)} ${W9.open}`, X1, 'r', Y + H + 10), bot = [L0, L1];
+      for (let k = 1; k <= ahead; k++) {   // 개장일 0시 눈금엔 요일을 안 쓴다 — 오른쪽 「월 09:00 개장」과 「월 월」이 된다
+        const m = k * 1440, e = k < ahead ? lab2(DW[(wd0 + k) % 7], xb(m), 'c', Y + H + 10) : null;
+        show(mk({ left: `${xb(m) - 1}px`, top: `${Y - 6}px`, width: '2px', height: `${H + 12}px`, background: 'rgba(246,244,240,0.45)' }), s0 + 0.5, 0.3);
+        if (e && bot.some(q => over(R(e), R(q)))) e.remove(); else if (e) bot.push(e);
+      }
+      bot.forEach((e, i) => show(e, s0 + 0.2 + i * 0.15, 0.3));
+      // 위 글: 다음 브리핑(노란 점) 먼저, 그다음 쉬는 날 묶음마다 「주말」 · 「휴장」 — 브리핑 글과 겹치면 그 오른쪽으로 민다
+      const sat = wd0 === 6, bm = sat ? 13 * 60 : (window.BRIEF_PM_HOUR || 20) * 60;
+      nb(bm, '#ffc400', s0 + 0.7);
+      const BL = lab2(sat ? (EN ? '13:00 week in review' : '13:00 한 주 결산') : `${hhmm(bm)} ${W9.next}`, xb(bm) + 14, 'l', Y - 36, '#ffc400', '700'); show(BL, s0 + 0.8, 0.3);
+      const runs = []; for (let k = 0; k < ahead; k++) { const d = (wd0 + k) % 7, kind = d === 0 || d === 6 ? 'wk' : 'hol', m0 = k ? k * 1440 : b0, m1 = (k + 1) * 1440; const r = runs.at(-1); if (r && r.kind === kind) r.m1 = m1; else runs.push({ kind, m0, m1 }); }
+      runs.forEach(r => {
+        const e = lab2(r.kind === 'wk' ? (EN ? 'Weekend' : '주말') : (EN ? 'Closed' : '휴장'), (xb(r.m0) + xb(r.m1)) / 2, 'c', Y - 36, '#cecbc4', '700');
+        const pe = R(e), pb = R(BL); if (pe.left < pb.right + 24 && pb.left < pe.right + 24) { const lo = R(BL).right + 24, hi = xb(r.m1), w = R(e).width; e.style.left = `${hi - lo > w + 24 ? (lo + hi - w) / 2 : lo}px`; }   // 브리핑 글과 붙으면 「한 주 결산 주말」로 읽힌다 — 남은 칸 가운데로
+        show(e, s0 + 0.5, 0.3);
+      });
+      rows.forEach((r, i) => {
+        fadeUp(r.it, A + i * G, 0.45, 14);
+        const m = when(r.tm.textContent); if (m == null) return;
+        if (m >= b0 && m <= b1) nb(m, '#f6f4f0', A + i * G + 0.12); else if (m > b1) later2.push((r.tm.textContent.match(/\d{1,2}\/\d{1,2}/) || [''])[0]);
+      });
+      if (later2.length) show(lab2(`${[...new Set(later2.filter(Boolean))].join(' · ')} →`, X1, 'r', Y + H + 40, '#ffc400', '700'), A + 0.6, 0.3);
+      window.SCHED9 = { ...note, closed: runs.map(r => r.kind).join('+'), open: b1 };
+      return s0 + 0.3;
+    }
     if (band) {
       show(mk({ left: `${X0}px`, top: `${Y}px`, width: `${X1 - X0}px`, height: `${H}px`, borderRadius: '6px', background: 'rgba(246,244,240,0.14)', transformOrigin: 'left center' }), s0, 0.45, 'grow');
       const seg = (m0, m1, bg, rad, s, d = 0.5, how = 'grow') => { m0 = Math.max(a0, m0); m1 = Math.min(a1, m1); if (m1 > m0) show(mk({ left: `${x(m0)}px`, top: `${Y}px`, width: `${x(m1) - x(m0)}px`, height: `${H}px`, background: bg, borderRadius: rad, transformOrigin: 'left center' }), s, d, how); };

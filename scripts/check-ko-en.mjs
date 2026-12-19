@@ -114,6 +114,14 @@ function checkData(d, name) {
   // 월요일 아침판(sun)은 «이번 주» — 칸 제목 · 라벨에 «다음 주»가 남으면 일요일판 견본을 베낀 것이다
   if (nw && ses === 'sun') for (const [p, s] of strings(d))
     if (/(weekLabel_ko|title_ko|sub_ko)$/.test(p) && /다음 주/.test(s)) found.push([p, '월요일 아침 「이번 주 일정」은 «다음 주»가 아니라 «이번 주»로 쓴다(2026-12-19)', s.slice(0, 60)]);
+  // 토요일 아침판 상자(2026-12-19 사용자 「주말로 하고 그 외 휴일 등으로 휴장을 하면 그 때 휴장으로」): «주말 · 다음 정규장 ○요일 HH:MM» — 9장 주말 막대가 이 글을 읽는다
+  if (ses === 'am' && wkd === 6 && day >= '2026-12-26' && d.market_hours) {
+    const mk = (d.market_hours.lines_ko || []).join(' '), me = (d.market_hours.lines_en || []).join(' ');
+    if (!/^주말 · /.test(mk) || !/다음 정규장 [월화수목금]요일 \d{1,2}:\d{2}/.test(mk) || /정규장\s*\d{1,2}:\d{2}\s*~/.test(mk))
+      found.push(['.market_hours.lines_ko', '토요일 아침판 상자는 «주말 · 다음 정규장 월요일 09:00» 꼴로 쓴다(FORMAT_BRIEFING 「토요일 아침판」)', mk.slice(0, 60)]);
+    if (!/^Weekend · /.test(me) || !/Next regular session (Mon|Tue|Wed|Thu|Fri) \d{1,2}:\d{2}/.test(me))
+      found.push(['.market_hours.lines_en', '토요일 아침판 영어 상자는 «Weekend · Next regular session Mon 09:00» 꼴로 쓴다', me.slice(0, 60)]);
+  }
   if (NB && day >= '2026-12-09') {
     for (const [p, s] of strings(d)) {
       if (p.startsWith('.sources')) continue;
@@ -229,9 +237,11 @@ if (args[0] === '--self-test') {
     checkData({ session: 'sun', date: '2026-12-28', earnings: { title_ko: '다음 주 실적', title_en: 'Earnings ahead' }, outro: { next_ko: '☀️ 다음 브리핑 — 내일 아침 8시, 미국장 마감 정리', next_en: '☀️ Next brief — 8 AM KST, US close wrap-up' } }, 's6'),
     checkData({ session: 'sun', date: '2026-12-28', earnings: { title_ko: '이번 주 실적', title_en: 'Earnings ahead' }, outro: { next_ko: '🌙 다음 브리핑 — 오늘 저녁 8시, 미국장 개장 전', next_en: '🌙 Next brief — 8 PM KST, before the US open' } }, 's7'),
     checkData({ session: 'pm', date: '2026-12-25', next_brief_ko: '☀️ 다음 브리핑 — 내일 아침 8시, 미국장 마감 정리', next_brief_en: '☀️ Next brief — 8 AM KST, US close wrap-up' }, 's8'),
+    checkData({ session: 'am', date: '2026-12-26', ...AM('📊 다음 브리핑 — 오늘 오후 1시, 한 주 결산', '📊 Next brief — 1 PM KST, the week in review'), market_hours: { lines_ko: ['토요일 · 일요일 휴장 · 다음 정규장 월요일 09:00'], lines_en: ['Closed Sat & Sun · Next regular session Mon 09:00'] } }, 's9'),
+    checkData({ session: 'am', date: '2026-12-26', ...AM('📊 다음 브리핑 — 오늘 오후 1시, 한 주 결산', '📊 Next brief — 1 PM KST, the week in review'), market_hours: { lines_ko: ['주말 · 다음 정규장 월요일 09:00'], lines_en: ['Weekend · Next regular session Mon 09:00'] } }, 's10'),
   ].map(r => r[1].length);
-  console.log(`자체 시험(일정 변경): ${s.join(' · ')} (기대 2 · 0 · 0 · 2 · 0 · 3 · 0 · 0)`);
-  const sOk = s.join() === '2,0,0,2,0,3,0,0';
+  console.log(`자체 시험(일정 변경): ${s.join(' · ')} (기대 2 · 0 · 0 · 2 · 0 · 3 · 0 · 0 · 2 · 0)`);
+  const sOk = s.join() === '2,0,0,2,0,3,0,0,2,0';
   process.exit(nb === 5 && ng === 0 && t1 === 3 && t2 === 0 && t3 === 0 && t4 === 0 && wOk && sOk ? 0 : 1);
 }
 const files = args.length === 2 && /^\d{4}-\d{2}-\d{2}$/.test(args[0]) ? [`content/${args[0]}-${args[1]}.json`] : args;
