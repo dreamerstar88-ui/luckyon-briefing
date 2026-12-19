@@ -122,6 +122,15 @@ function checkData(d, name) {
     if (!/^Weekend · /.test(me) || !/Next regular session (Mon|Tue|Wed|Thu|Fri) \d{1,2}:\d{2}/.test(me))
       found.push(['.market_hours.lines_en', '토요일 아침판 영어 상자는 «Weekend · Next regular session Mon 09:00» 꼴로 쓴다', me.slice(0, 60)]);
   }
+  // 휴장일 상자(2026-12-19 사용자 「주말로 하고 그 외 휴일 등으로 휴장을 하면 그 때 휴장으로」 · 저녁판 「네, 고쳐」): 휴장이면 정규장 시각을 지우고 한 줄 «○○ 휴장 · 다음 정규장 ○요일 HH:MM»
+  // — 정규장 시각이 남으면 9장 막대가 장이 열리는 것처럼 그려진다(옛 규칙 「※ 오늘은 ○○로 하루 휴장」 줄을 더하던 꼴)
+  if ((ses === 'am' || ses === 'pm') && day >= '2026-12-20' && d.market_hours) {
+    const hk = (d.market_hours.lines_ko || []).join(' '), he = (d.market_hours.lines_en || []).join(' ');
+    if (/휴장/.test(hk) && (/정규장\s*\d{1,2}:\d{2}\s*~/.test(hk) || !/다음 정규장 [월화수목금]요일 \d{1,2}:\d{2}/.test(hk)))
+      found.push(['.market_hours.lines_ko', '휴장일 상자는 정규장 시각을 지우고 한 줄 «○○ 휴장 · 다음 정규장 ○요일 HH:MM» 으로 쓴다(FORMAT_BRIEFING 「휴장일 처리(평일)」)', hk.slice(0, 60)]);
+    if (/Closed/i.test(he) && (/Regular(?: session)?\s*\d{1,2}:\d{2}\s*-/i.test(he) || !/Next regular session (Mon|Tue|Wed|Thu|Fri) \d{1,2}:\d{2}/.test(he)))
+      found.push(['.market_hours.lines_en', '휴장일 영어 상자는 «Closed (○○) · Next regular session Mon 23:30» 꼴로 쓴다', he.slice(0, 60)]);
+  }
   if (NB && day >= '2026-12-09') {
     for (const [p, s] of strings(d)) {
       if (p.startsWith('.sources')) continue;
@@ -222,7 +231,7 @@ if (args[0] === '--self-test') {
     checkData({ session: 'pm', date: '2027-03-19', schedule: wSch('high'), cover_facts: wYes }, 'w3'),
     checkData({ session: 'pm', date: '2027-03-18', schedule: wSch('mid'), cover_facts: wYes }, 'w4'),
     checkData({ session: 'am', date: '2027-03-11', schedule: [], cover_facts: wNo }, 'w5'),
-    checkData({ session: 'am', date: '2027-03-11', market_hours: { lines_ko: ['※ 오늘(3/11)은 임시 휴장'] }, schedule: [], cover_facts: wNo }, 'w6'),
+    checkData({ session: 'am', date: '2027-03-11', market_hours: { lines_ko: ['임시 휴장 · 다음 정규장 금요일 09:00'] }, schedule: [], cover_facts: wNo }, 'w6'),   // 휴장일 상자는 한 줄 꼴(2026-12-19)
   ].map(r => r[1].length);
   console.log(`자체 시험(동시만기일): 美 보통 ${w[0]}곳(1) · 주목 ${w[1]}(0) · 주목+표지 예고 ${w[2]}곳(1) · 하루 전 ${w[3]}(0) · 한국 일정 없음 ${w[4]}곳(1) · 휴장 ${w[5]}(0)`);
   const wOk = w.join() === '1,0,1,0,1,0';
@@ -239,9 +248,11 @@ if (args[0] === '--self-test') {
     checkData({ session: 'pm', date: '2026-12-25', next_brief_ko: '☀️ 다음 브리핑 — 내일 아침 8시, 미국장 마감 정리', next_brief_en: '☀️ Next brief — 8 AM KST, US close wrap-up' }, 's8'),
     checkData({ session: 'am', date: '2026-12-26', ...AM('📊 다음 브리핑 — 오늘 오후 1시, 한 주 결산', '📊 Next brief — 1 PM KST, the week in review'), market_hours: { lines_ko: ['토요일 · 일요일 휴장 · 다음 정규장 월요일 09:00'], lines_en: ['Closed Sat & Sun · Next regular session Mon 09:00'] } }, 's9'),
     checkData({ session: 'am', date: '2026-12-26', ...AM('📊 다음 브리핑 — 오늘 오후 1시, 한 주 결산', '📊 Next brief — 1 PM KST, the week in review'), market_hours: { lines_ko: ['주말 · 다음 정규장 월요일 09:00'], lines_en: ['Weekend · Next regular session Mon 09:00'] } }, 's10'),
+    checkData({ session: 'pm', date: '2026-12-25', next_brief_ko: '☀️ 다음 브리핑 — 내일 아침 8시, 미국장 마감 정리', next_brief_en: '☀️ Next brief — 8 AM KST, US close wrap-up', market_hours: { lines_ko: ['정규장 23:30 ~ 익일 06:00', '※ 오늘(12/25)은 성탄절로 하루 휴장'], lines_en: ['Regular 23:30-06:00 · Closed today (Christmas)'] } }, 's11'),
+    checkData({ session: 'pm', date: '2026-12-25', next_brief_ko: '☀️ 다음 브리핑 — 내일 아침 8시, 미국장 마감 정리', next_brief_en: '☀️ Next brief — 8 AM KST, US close wrap-up', market_hours: { lines_ko: ['성탄절 휴장 · 다음 정규장 월요일 23:30'], lines_en: ['Closed (Christmas) · Next regular session Mon 23:30'] } }, 's12'),
   ].map(r => r[1].length);
-  console.log(`자체 시험(일정 변경): ${s.join(' · ')} (기대 2 · 0 · 0 · 2 · 0 · 3 · 0 · 0 · 2 · 0)`);
-  const sOk = s.join() === '2,0,0,2,0,3,0,0,2,0';
+  console.log(`자체 시험(일정 변경): ${s.join(' · ')} (기대 2 · 0 · 0 · 2 · 0 · 3 · 0 · 0 · 2 · 0 · 2 · 0)`);
+  const sOk = s.join() === '2,0,0,2,0,3,0,0,2,0,2,0';
   process.exit(nb === 5 && ng === 0 && t1 === 3 && t2 === 0 && t3 === 0 && t4 === 0 && wOk && sOk ? 0 : 1);
 }
 const files = args.length === 2 && /^\d{4}-\d{2}-\d{2}$/.test(args[0]) ? [`content/${args[0]}-${args[1]}.json`] : args;
