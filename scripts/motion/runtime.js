@@ -1006,9 +1006,17 @@
     const dNow = dot(now, '#f6f4f0'), dNext = dot(next, '#ffc400');
     document.body.append(sv);
     const hh = h => String(h % 24).padStart(2, '0') + ':00';
+    const logoTop = (ks.find(e => e !== nl) || main).getBoundingClientRect().top;   // 로고(마무리 칸 첫 줄) 윗변 — 시계 글자는 이보다 위에
     const lab = (h, s, col) => { const e = mk({ fontSize: '22px', fontWeight: '700', color: col }, s), r = e.getBoundingClientRect();   // 글자 상자의 가장 가까운 점이 고리 바깥(RR+20) 밖에 오도록 반지름을 늘려 가며 놓는다(컨셉 그림과 같은 규칙)
-      for (let rr = RR + 24; rr < RR + 200; rr += 2) { const [x, y] = P(h, rr), L = x - r.width / 2, T0 = y - r.height / 2, dx = Math.max(L - CX, 0, CX - L - r.width), dy = Math.max(T0 - CY, 0, CY - T0 - r.height); if (Math.hypot(dx, dy) >= RR + 20) { e.style.left = `${L}px`; e.style.top = `${T0}px`; break; } } return e; };
-    const lNow = lab(now, `${pm ? '🌙' : '☀️'} ${EN ? 'Now' : '지금'} ${hh(now)}`, '#cecbc4'), lNext = lab(next, `${pm ? '☀️' : '🌙'} ${EN ? 'Next' : '다음'} ${hh(next)}`, '#ffc400');
+      for (let rr = RR + 24; rr < RR + 200; rr += 2) { const [x, y] = P(h, rr), L = x - r.width / 2, T0 = y - r.height / 2, dx = Math.max(L - CX, 0, CX - L - r.width), dy = Math.max(T0 - CY, 0, CY - T0 - r.height); if (Math.hypot(dx, dy) >= RR + 20) { e.style.left = `${L}px`; e.style.top = `${T0}px`; break; } }
+      // 고리 아래쪽 시각(토요일 아침판 「다음 13:00」 · 2026-12-19)은 글자가 로고에 닿는다 — 로고 위 10px 까지만 내리고, 고리에서 떨어질 때까지 옆으로 민다
+      const B = logoTop - 10, T1 = B - r.height;
+      if (parseFloat(e.style.top) > T1) { const dir = P(h, RR)[0] < CX ? -1 : 1;
+        for (let L = P(h, RR)[0] - r.width / 2, k = 0; k < 600; k++, L += dir * 2) { const dx = Math.max(L - CX, 0, CX - L - r.width), dy = Math.max(T1 - CY, 0, CY - T1 - r.height); if (Math.hypot(dx, dy) >= RR + 20) { e.style.left = `${L}px`; e.style.top = `${T1}px`; break; } } }
+      return e; };
+    // 아이콘은 시각으로 고른다(06~18시 해 · 그 밖 달) — 아침 08 · 저녁 20 은 예전과 같고, 토요일 아침판 「다음 13:00」은 해(2026-12-19)
+    const ico = h => (h % 24 >= 6 && h % 24 < 18 ? '☀️' : '🌙');
+    const lNow = lab(now, `${ico(now)} ${EN ? 'Now' : '지금'} ${hh(now)}`, '#cecbc4'), lNext = lab(next, `${ico(next)} ${EN ? 'Next' : '다음'} ${hh(next)}`, '#ffc400');
     const num = mk({ fontSize: '44px', fontWeight: '900', color: '#ffc400', lineHeight: '1', textAlign: 'center' }, U(hrs));
     let r = num.getBoundingClientRect(); num.style.width = `${Math.ceil(r.width) + 2}px`; num.style.left = `${CX - (Math.ceil(r.width) + 2) / 2}px`; num.style.top = `${CY - 34}px`;
     const sub = mk({ fontSize: '22px', color: '#cecbc4', lineHeight: '1' }, EN ? 'until next brief' : '뒤 다음 브리핑'); r = sub.getBoundingClientRect(); sub.style.left = `${CX - r.width / 2}px`; sub.style.top = `${CY + 18}px`;

@@ -216,7 +216,7 @@ function cardCover() {
 function cardWeek() {
   const w = data.week;
   return `<div class="pad">
-  ${bar()}${title(t('다음 주 캘린더', 'The week ahead'), t('모든 시각 KST', 'All times KST'))}
+  ${bar()}${title(t('이번 주 캘린더', 'The week ahead'), t('모든 시각 KST', 'All times KST'))}
   <div style="flex:1;min-height:0;display:flex;align-items:center">
   <div style="width:100%;display:grid;grid-template-columns:repeat(${w.days.length},1fr);gap:9px;align-items:start">
     ${w.days.map(d => `<div style="display:flex;flex-direction:column;gap:8px;min-width:0;justify-content:flex-start">
@@ -323,7 +323,7 @@ const cardNews = key => () => {
 function cardStart() {
   const s = data.start;
   return `<div class="pad">
-  ${bar()}${title(t('다음 주 출발선', 'Where next week starts'), t('금요일 마감 기준', 'At Friday\'s close'))}
+  ${bar()}${title(t('이번 주 출발선', 'Where this week starts'), t('금요일 마감 기준', 'At Friday\'s close'))}
   <div style="display:flex;flex-direction:column;gap:12px;flex:none;margin-bottom:16px">
     ${s.indexes.map(x => `<div class="blk" style="padding:18px 26px;display:flex;align-items:center;gap:20px">
       <div style="flex:1;min-width:0;font-size:27px;font-weight:800;letter-spacing:-.02em">${t(x.name_ko, x.name_en)}</div>

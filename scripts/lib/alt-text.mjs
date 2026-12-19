@@ -167,16 +167,16 @@ function sunAltTexts(content, lang) {
     `${brief} ${dateLabel}: ${stripTags(t(cov.headline_ko, cov.headline_en))}`
       + (hero.label_ko || hero.label_en ? ` — ${t(hero.label_ko, hero.label_en)} ${t(hero.value_ko, hero.value_en) ?? hero.value ?? ''}` : ''),
     newsBlock(content.weekend, '주말 사이 소식', 'Over the weekend'),
-    t('다음 주 캘린더: ', 'Next week calendar: ') + (content.week?.days || [])
+    t('이번 주 캘린더: ', "This week's calendar: ") + (content.week?.days || [])
       .map(d => `${t(d.day_ko, d.day_en)} — ` + (d.rows || []).map(r => t(r.name_ko, r.name_en)).join(', ')).join(' / '),
     t('미국·글로벌 지표 (직전치 → 컨센서스): ', 'US & global data (prior → consensus): ') + (content.econ?.rows || [])
       .map(r => `${t(r.name_ko, r.name_en)} ${r.prev} → ${r.est}`).join(', '),
-    t('다음 주 실적 (전년 동기 → 컨센서스): ', 'Earnings ahead (year-ago → consensus): ') + (content.earnings?.items || [])
+    t('이번 주 실적 (전년 동기 → 컨센서스): ', 'Earnings ahead (year-ago → consensus): ') + (content.earnings?.items || [])
       .map(i => `${t(i.name_ko, i.name_en)} ${i.epsPrev} → ${i.eps}`).join(', '),
-    newsBlock(content.korea, '한국 다음 주', 'Korea next week'),
+    newsBlock(content.korea, '한국 이번 주', 'Korea this week'),
     newsBlock(content.ai, 'AI · 반도체', 'AI & semiconductors'),
     newsBlock(content.watch, '놓치면 안 될 것', "Don't miss"),
-    t('다음 주 출발선 (금요일 마감): ', "Where next week starts (Friday's close): ") + (content.start?.indexes || [])
+    t('이번 주 출발선 (금요일 마감): ', "Where this week starts (Friday's close): ") + (content.start?.indexes || [])
       .map(x => `${t(x.name_ko, x.name_en)} ${x.close} (${x.wk > 0 ? '+' : ''}${x.wk}%)`).join(', ')
       + ', ' + (content.start?.metrics || []).map(m => `${t(m.name_ko, m.name_en)} ${m.value}`).join(', '),
     `${t(content.outro?.next_ko, content.outro?.next_en) || ''} · ${brief}`.trim(),

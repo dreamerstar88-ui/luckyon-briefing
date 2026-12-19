@@ -16,7 +16,12 @@ if (!TOKEN || !USER) { console.error('IG_ACCESS_TOKEN · IG_USER_ID 환경변수
 const kst = d => new Date(d.getTime() + 9 * 3600e3);   // UTC 메서드로 한국 시각을 읽는다
 const day = process.argv[2] || kst(new Date()).toISOString().slice(0, 10);
 const wd = new Date(day + 'T00:00:00Z').getUTCDay();
-if (wd === 0 || wd === 6) { console.log(`⏭️ ${day} 주말 — 평일 브리핑 확인 안 함`); process.exit(0); }
+// 2026-12-19 사용자 일정 변경: 월요일 아침판 없앰(그 자리는 「이번 주 일정」 캐러셀) · 금요일 미국장 마감은 토요일 아침판.
+// 12-21(월)부터 월요일은 저녁만, 12-26(토)부터 토요일은 아침만 본다
+const ses2 = wd >= 1 && wd <= 5 ? ['am', 'pm'] : [];
+if (wd === 1 && day >= '2026-12-21') ses2.splice(0, 1);
+if (wd === 6 && day >= '2026-12-26') ses2.push('am');
+if (!ses2.length) { console.log(`⏭️ ${day} — 평일 아침 · 저녁 브리핑 회차가 없는 날`); process.exit(0); }
 
 const res = await fetch(`https://graph.instagram.com/${VER}/${USER}/media?fields=timestamp,caption,media_type&limit=50&access_token=${TOKEN}`);
 const j = await res.json();
@@ -25,13 +30,18 @@ if (!res.ok) { console.error('인스타 목록을 못 받음:', JSON.stringify(j
 const seen = new Set();
 for (const m of j.data || []) {
   const t = kst(new Date(m.timestamp.replace(/\+0000$/, 'Z')));
-  if (m.media_type !== 'CAROUSEL_ALBUM' || t.toISOString().slice(0, 10) !== day) continue;
+  // 평일판은 2026-12-14 부터 릴스(VIDEO)다 — 캐러셀만 세던 때는 12-14~12-18 다섯 날 모두 「빠짐」으로 잘못 알렸다(12-19 확인).
+  // 릴스는 다른 축(백테스트 · 추세 채널)도 올라오니 캡션 앞머리가 「luckyon 브리핑 / Briefing」인 것만 센다
+  const reel = m.media_type === 'VIDEO';
+  if ((m.media_type !== 'CAROUSEL_ALBUM' && !reel) || t.toISOString().slice(0, 10) !== day) continue;
   const h = t.getUTCHours(), c = m.caption || '';
   const ses = h >= 5 && h < 13 ? 'am' : h >= 18 ? 'pm' : null;
-  if (!ses || !/luckyon|브리핑|brief/i.test(c) || /한 주 결산|다음 주 일정|week ahead|weekly/i.test(c.slice(0, 80))) continue;
+  if (!ses || !(reel ? /luckyon\s*(브리핑|briefing)/i.test(c.slice(0, 60)) : /luckyon|브리핑|brief/i.test(c))
+    || /한 주 결산|다음 주 일정|이번 주 일정|week ahead|weekly/i.test(c.slice(0, 80))) continue;
   seen.add(`${ses}-${/[가-힣]/.test(c.slice(0, 200)) ? 'ko' : 'en'}`);
 }
-const want = { 'am-ko': '아침 한국어', 'am-en': '아침 영어', 'pm-ko': '저녁 한국어', 'pm-en': '저녁 영어' };
+const name = { 'am-ko': '아침 한국어', 'am-en': '아침 영어', 'pm-ko': '저녁 한국어', 'pm-en': '저녁 영어' };
+const want = Object.fromEntries(Object.entries(name).filter(([k]) => ses2.includes(k.slice(0, 2))));
 const miss = Object.keys(want).filter(k => !seen.has(k)).map(k => want[k]);
-console.log(miss.length ? `❌ ${day} 브리핑 빠짐: ${miss.join(' · ')}` : `✅ ${day} 아침·저녁 브리핑 한국어·영어 모두 올라감`);
+console.log(miss.length ? `❌ ${day} 브리핑 빠짐: ${miss.join(' · ')}` : `✅ ${day} ${ses2.map(x => ({ am: '아침', pm: '저녁' })[x]).join('·')} 브리핑 한국어·영어 모두 올라감`);
 process.exitCode = miss.length ? 1 : 0;   // fetch 뒤 process.exit() 는 윈도 노드에서 libuv 단언 오류(127)로 죽는다

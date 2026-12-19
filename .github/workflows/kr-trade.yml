@@ -15,7 +15,7 @@ name: KR Trade (Exports/Imports)
 on:
   schedule:
     - cron: '10 10 * * 1-5'   # 10:10 UTC = 19:10 KST — 저녁 브리핑 직전 (2026-12-09 1시간 당김)
-    - cron: '20 22 * * 0-4'   # 22:20 UTC = 07:20 KST(다음날) — 아침 브리핑 직전
+    - cron: '20 22 * * 0-5'   # 22:20 UTC = 07:20 KST(다음날) — 아침 브리핑 직전 (2026-12-19 토요일 아침판이 생겨 토요일도)
   workflow_dispatch: {}
 
 permissions:

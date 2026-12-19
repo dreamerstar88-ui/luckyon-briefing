@@ -104,7 +104,16 @@ function checkData(d, name) {
   // 다음 브리핑 시각(2026-12-09~ · FORMAT_BRIEFING 「next_brief」 표): 저녁 루틴 19:00 · 12시간 간격 — 아침판 「오늘 저녁 8시 / 8 PM KST」 · 저녁판 「내일 아침 8시 / 8 AM KST」.
   // 앞 회차 파일을 복사하면 옛 문구(「오늘 밤 9시 / 9 PM KST」)가 10장 · 캡션에 남는다(12-08 pm 루틴이 next_brief 를 앞 회차에서 복사함) — 10장 움직이는 카드 시계도 이 문구의 시각을 읽는다
   const day = d.date || (name.match(/^\d{4}-\d{2}-\d{2}/) || [])[0] || '';
-  const NB = { am: ['오늘 저녁 8시', '8 PM KST'], pm: ['내일 아침 8시', '8 AM KST'] }[ses];
+  // 2026-12-19 사용자 일정 변경(12-20~): 토요일 아침판(am)은 「오늘 오후 1시」(한 주 결산 13:00) · sat 은 「월요일 아침 8시」 ·
+  // sun(월요일 07:00 「이번 주 일정」)은 평일 am 과 같은 「오늘 저녁 8시」. 금요일 pm 은 다른 평일 pm 과 같다
+  const wkd = new Date(day + 'T00:00:00Z').getUTCDay(), nw = day >= '2026-12-20';
+  const NB = nw && ses === 'am' && wkd === 6 ? ['오늘 오후 1시', '1 PM KST']
+    : nw && ses === 'sat' ? ['월요일 아침 8시', '8 AM KST Monday']
+    : nw && ses === 'sun' ? ['오늘 저녁 8시', '8 PM KST']
+    : { am: ['오늘 저녁 8시', '8 PM KST'], pm: ['내일 아침 8시', '8 AM KST'] }[ses];
+  // 월요일 아침판(sun)은 «이번 주» — 칸 제목 · 라벨에 «다음 주»가 남으면 일요일판 견본을 베낀 것이다
+  if (nw && ses === 'sun') for (const [p, s] of strings(d))
+    if (/(weekLabel_ko|title_ko|sub_ko)$/.test(p) && /다음 주/.test(s)) found.push([p, '월요일 아침 「이번 주 일정」은 «다음 주»가 아니라 «이번 주»로 쓴다(2026-12-19)', s.slice(0, 60)]);
   if (NB && day >= '2026-12-09') {
     for (const [p, s] of strings(d)) {
       if (p.startsWith('.sources')) continue;
@@ -209,7 +218,21 @@ if (args[0] === '--self-test') {
   ].map(r => r[1].length);
   console.log(`자체 시험(동시만기일): 美 보통 ${w[0]}곳(1) · 주목 ${w[1]}(0) · 주목+표지 예고 ${w[2]}곳(1) · 하루 전 ${w[3]}(0) · 한국 일정 없음 ${w[4]}곳(1) · 휴장 ${w[5]}(0)`);
   const wOk = w.join() === '1,0,1,0,1,0';
-  process.exit(nb === 5 && ng === 0 && t1 === 3 && t2 === 0 && t3 === 0 && t4 === 0 && wOk ? 0 : 1);
+  // 일정 변경(2026-12-19): 토요일 아침판 옛 문구 2곳 · 새 문구 0 · 화요일 아침 0 · sat 옛 문구 2곳 · 새 0 · sun(월요일) 옛 문구 + 「다음 주」 제목 3곳 · 새 0 · 금요일 저녁 0
+  const AM = (ko, en) => ({ next_brief_ko: ko, next_brief_en: en });
+  const s = [
+    checkData({ session: 'am', date: '2026-12-26', ...AM('🌙 다음 브리핑 — 오늘 저녁 8시, 미국장 개장 전', '🌙 Next brief — 8 PM KST, before the US open') }, 's1'),
+    checkData({ session: 'am', date: '2026-12-26', ...AM('📊 다음 브리핑 — 오늘 오후 1시, 한 주 결산', '📊 Next brief — 1 PM KST, the week in review') }, 's2'),
+    checkData({ session: 'am', date: '2026-12-22', ...AM('🌙 다음 브리핑 — 오늘 저녁 8시, 미국장 개장 전', '🌙 Next brief — 8 PM KST, before the US open') }, 's3'),
+    checkData({ session: 'sat', date: '2026-12-26', outro: { next_ko: '🗓 다음 브리핑 — 내일 밤 9시, 다음 주 일정', next_en: '🗓 Next brief — 9 PM KST tomorrow, the week ahead' } }, 's4'),
+    checkData({ session: 'sat', date: '2026-12-26', outro: { next_ko: '🗓 다음 브리핑 — 월요일 아침 8시, 이번 주 일정', next_en: '🗓 Next brief — 8 AM KST Monday, the week ahead' } }, 's5'),
+    checkData({ session: 'sun', date: '2026-12-28', earnings: { title_ko: '다음 주 실적', title_en: 'Earnings ahead' }, outro: { next_ko: '☀️ 다음 브리핑 — 내일 아침 8시, 미국장 마감 정리', next_en: '☀️ Next brief — 8 AM KST, US close wrap-up' } }, 's6'),
+    checkData({ session: 'sun', date: '2026-12-28', earnings: { title_ko: '이번 주 실적', title_en: 'Earnings ahead' }, outro: { next_ko: '🌙 다음 브리핑 — 오늘 저녁 8시, 미국장 개장 전', next_en: '🌙 Next brief — 8 PM KST, before the US open' } }, 's7'),
+    checkData({ session: 'pm', date: '2026-12-25', next_brief_ko: '☀️ 다음 브리핑 — 내일 아침 8시, 미국장 마감 정리', next_brief_en: '☀️ Next brief — 8 AM KST, US close wrap-up' }, 's8'),
+  ].map(r => r[1].length);
+  console.log(`자체 시험(일정 변경): ${s.join(' · ')} (기대 2 · 0 · 0 · 2 · 0 · 3 · 0 · 0)`);
+  const sOk = s.join() === '2,0,0,2,0,3,0,0';
+  process.exit(nb === 5 && ng === 0 && t1 === 3 && t2 === 0 && t3 === 0 && t4 === 0 && wOk && sOk ? 0 : 1);
 }
 const files = args.length === 2 && /^\d{4}-\d{2}-\d{2}$/.test(args[0]) ? [`content/${args[0]}-${args[1]}.json`] : args;
 if (!files.length) { console.error('사용: node scripts/check-ko-en.mjs <DATE> <SESSION>  |  파일 경로…'); process.exit(2); }
