@@ -38,7 +38,8 @@ for (const f of FILES) if (!fs.existsSync(at(`${LIVE}/${f}`))) die(`${LIVE}/${f}
 // 빈 문구로는 올리지 않는다. 7회차에 캡션 파일이 비어 인스타가 캡션 없이 나갔고, 제목이 비어 유튜브는 안 올라갔다(2026-10-17).
 const need = [[`${LIVE}/caption.txt`, '인스타 캡션'], [`${OUT}/제목.txt`, '유튜브 제목'], [`${OUT}/설명란.txt`, '유튜브 설명'], [`${OUT}/고정댓글.txt`, '고정 댓글']];
 for (const [f, k] of need) if (fs.existsSync(at(f)) && !fs.readFileSync(at(f), 'utf8').trim()) die(`${k} 파일이 비어 있다(${f}) — make-episode.mjs 를 다시 돌린다`);
-const PAGES = (fs.readFileSync(IGENV, 'utf8').match(/^PAGES_BASE_URL=(.*)$/m) || [])[1]?.trim().replace(/^['"]|['"]$/g, '').replace(/\/$/, '');
+// 환경변수 PAGES_BASE_URL 이 있으면 그것을 쓴다 — Pages 배포가 15분 한도에 걸리면 raw 주소로 올린다(15회차, 메모 instagram-publish-path-gotchas).
+const PAGES = (process.env.PAGES_BASE_URL || (fs.readFileSync(IGENV, 'utf8').match(/^PAGES_BASE_URL=(.*)$/m) || [])[1])?.trim().replace(/^['"]|['"]$/g, '').replace(/\/$/, '');
 const url = (f) => `${PAGES}/cards/reels/${SLUG}/ko/${f}`;
 console.log(`${GO ? '▶ 올린다' : '미리보기(아무것도 안 올림)'} — ${EP}회차 ${STAMP} · 단계 ${[...ONLY].join(', ')}`);
 

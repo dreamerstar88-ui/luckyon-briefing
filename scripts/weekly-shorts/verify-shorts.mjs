@@ -502,7 +502,18 @@ console.log(`\n[3-2] 요약 표 범위`);
 {
   const S = M.summary;
   if (!S) bad('요약 표 범위', 'summary 블록에 범위와 머리말을 적어라', '없음');
-  else {
+  else if (S.kind === 'buytime') {
+    // 15회차: 요약 표를 «언제 샀느냐»(그때 산 사람의 금요일 마감 수익)로 바꿨다 — 사건 1~3위가 0.01%p 안이라 뜻이 없었다.
+    const C = BARS.at(-1).c, loI = BARS.reduce((a, b, i) => (b.l < BARS[a].l ? i : a), 0);
+    const buy = { open: BARS[0].o, prelow_high: Math.max(...BARS.slice(0, loI).map((b) => b.h)), low: BARS[loI].l };
+    S.rows.forEach((r, k) => {
+      const p = (C / buy[r.basis] - 1) * 100;
+      cmp(`요약 ${k + 1}줄 ${r.basis} 재계산`, +p.toFixed(2), r.pct, 0.005);
+      cmp(`요약 ${k + 1}줄 화면 값`, M.copy.screen.rows[k][1], (r.pct >= 0 ? '+' : '') + r.pct.toFixed(2) + '%');
+    });
+    cmp('금요일 종가보다 낮게 끝난 봉', BARS.filter((b) => b.c < C).length, S.wins.n);
+    cmp('봉 수(요약 문구)', BARS.length, S.wins.of);
+  } else {
     const want = [...M.events].sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct)).slice(0, 3);
     const same = S.rows && S.rows.length === 3 && S.rows.every((r, k) => r.tag === want[k].tag && Math.abs(r.pct - want[k].pct) < 1e-9);
     same ? ok('요약 표 행', S.rows.map((r) => `${r.tag} ${r.pct >= 0 ? '+' : ''}${r.pct}%`).join(' / '))

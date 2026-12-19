@@ -102,7 +102,8 @@ const COPY={
   span:`${dw(d0)}요일 개장 → ${dw(d1)}요일 마감`,
   ...S,
   // 1위와 2위가 두 자리에서 같게 찍힐 수 있어 이 표에서만 세 자리로 쓴다(3회차 교훈).
-  rows:rank3.map((e,k)=>[`${k+1}위 · ${NAMES[e.tag]}`,(e.pct>=0?'+':'')+e.pct.toFixed(3)+'%',colKey(e.pct)]),
+  // 매니페스트 copy.screen.rows([글, 값, 색]) 가 있으면 그 표를 쓴다 — 15회차, 1~3위가 0.01%p 안이라 뜻이 없었다.
+  rows:S.rows||rank3.map((e,k)=>[`${k+1}위 · ${NAMES[e.tag]}`,(e.pct>=0?'+':'')+e.pct.toFixed(3)+'%',colKey(e.pct)]),
 };
 for(const k of ['enHook','enAnswer','enSumm'])if((COPY[k]||'').length>72)die(`영어 줄이 72자를 넘는다(지침 5-5): ${k} ${COPY[k].length}자`);
 console.log(`질문: ${COPY.q1} ${COPY.q2} · 정답 ${COPY.ansBig} · 시가 밑 종가 ${below}개`);

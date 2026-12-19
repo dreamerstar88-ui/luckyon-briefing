@@ -55,6 +55,9 @@ for (const f of ['render.mjs', 'scene.js', 'srt2.mjs']) {
   fs.writeFileSync(dst, s);
   console.log(`· 틀 복사: ${DIR}/${f}`);
 }
+// 15회차: 틀을 손으로 복사하니 날짜 줄이 틀의 기본값(4회차)으로 남아 4회차 화면이 렌더됐고, 기계 검사는 통과했다.
+if (!fs.readFileSync(at(path.join(DIR, 'render.mjs')), 'utf8').includes(`args.stamp || '${STAMP}'`))
+  die(`${DIR}/render.mjs 의 날짜가 ${STAMP} 가 아니다 — 손으로 복사했으면 지우고 다시 돌린다(이 스크립트가 날짜를 바꿔 복사한다)`);
 
 run('렌더 (1,050프레임)', node, [path.join(DIR, 'render.mjs'), `--out=${OUT}/frames`]);
 
