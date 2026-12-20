@@ -43,19 +43,21 @@ if (document.getElementById('t1')) {
 // 1 한 주를 한 문장 — 큰 숫자를 세고, 한 주의 길을 월요일부터 그린다
 (() => { const id = 't1'; head(id);
   fade(id, q(id, '.lab'), .75, .35); fadeUp(id, q(id, '.big'), .8, .5, 30); count(id, q(id, '.big'), .85, 1.0);
-  const ch = [...q(id, 'svg').children], grid = ch.slice(0, 10), base = ch.slice(10, 12), segs = ch.slice(12, 17), dots = ch.slice(17, 23);
+  const n = +q(id, 'svg').dataset.n, ch = [...q(id, 'svg').children], grid = ch.slice(0, 2 * n), base = ch.slice(2 * n, 2 * n + 2), segs = ch.slice(2 * n + 2, 3 * n + 2), dots = ch.slice(3 * n + 2);
   grid.forEach(e => fade(id, e, 1.7, .35)); fade(id, base[0], 1.8, .35, .6); fade(id, base[1], 1.8, .35);
   pop(id, dots[0], 2.0, .3);
-  segs.forEach((s, i) => { draw(id, s, 2.15 + i * .36, .36, 'lin'); pop(id, dots[i + 1], 2.15 + (i + 1) * .36 - .06, .32); });
+  const seg = 1.8 / n; segs.forEach((s, i) => { draw(id, s, 2.15 + i * seg, seg, 'lin'); pop(id, dots[i + 1], 2.15 + (i + 1) * seg - .06, .32); });
   fade(id, q(id, '.tail'), 4.0, .4); })();
 
 // 2 요일로 되짚기 — 월요일부터 한 줄씩, 막대는 0선에서 좌우로 자라고 목요일에 판이 켜진다
 (() => { const id = 't2'; head(id); count(id, q(id, '.h2 span'), .3, .8);
   qa(id, '.row').forEach((r, i) => { const t = .75 + i * .5, g = s => r.querySelector(s);
     fade(id, g('.day'), t, .3); fade(id, g('.date'), t, .3); fade(id, g('.zero'), t, .25);
-    growX(id, g('.bar'), t + .1, .5, NQ[i] > 0 ? 'left' : 'right');
+    if (!g('.bar')) return fade(id, g('.note'), t + .1, .35);          // 휴장일 줄
+    growX(id, g('.bar'), t + .1, .5, g('.bar').dataset.dir);
     fade(id, g('.val'), t + .12, .25); count(id, g('.val'), t + .12, .5); fade(id, g('.note'), t + .32, .35);
     if (r.classList.contains('hot')) { const rs = keep(r, ['background', 'boxShadow']);
+      // 줄이 다 깔린 뒤(마지막 줄 2.75초 + 0.7초) 판이 켜진다
       add(id, 3.45, .5, (e, raw) => { if (raw >= 1) return rs(); r.style.background = `rgba(247,250,253,${e})`; r.style.boxShadow = `0 10px 30px rgba(30,60,110,${.14 * e})`; }); } }); })();
 
 // 3 지수 성적표 — 다섯 칸이 한꺼번에 뜨고 숫자도 함께 센다(평일판 2장에서 정한 방식)
@@ -86,7 +88,7 @@ position('t4', .07); position('t6', .1);
   fadeUp(id, q(id, '.first'), .55, .45, 20);
   qa(id, '.flap i').filter(d => /[0-9]/.test(d.textContent)).forEach((d, i) => { const fin = +d.textContent;
     add(id, .75 + i * .12, .7, (e, raw) => { d.textContent = raw >= 1 ? fin : (fin + Math.ceil((1 - e) * 9)) % 10; }); });
-  const to = +MET[0].v, from = to - MET[0].d * parseInt(MET[0].c.replace(/[^0-9]/g, ''), 10), v = q(id, '.fg .v'), pin = q(id, '.fg .pin'), on = q(id, '.fg .bar .on');
+  const to = +q(id, '.fg').dataset.to, from = +q(id, '.fg').dataset.from, v = q(id, '.fg .v'), pin = q(id, '.fg .pin'), on = q(id, '.fg .bar .on');
   fadeUp(id, q(id, '.fg .k'), 1.3, .4, 16); fadeUp(id, v, 1.45, .4, 16); count(id, v, 1.8, 1.0, from, 'io');
   qa(id, '.fg .bar span').forEach((s, i) => fade(id, s, 1.4 + i * .05, .3)); qa(id, '.fg .tk').forEach(e => fade(id, e, 1.6, .3));
   pop(id, pin, 1.55, .3); { const rs = keep(pin, ['left']); add(id, 1.8, 1.0, (e, raw) => raw >= 1 ? rs() : (pin.style.left = (from + (to - from) * e) + '%'), 'io'); }

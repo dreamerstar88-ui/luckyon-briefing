@@ -1,0 +1,179 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>토요일 「한 주 결산」 — 주간 영상 10장면</title>
+<!-- 사용자가 2026-12-19 확정한 시안(주간 브리핑 영상_2026-12-19/시안_장면/sat.html)을 회차 자료로 채우게 옮긴 것. 자료는 window.WK(derive-sat.mjs 의 deriveSat) -->
+<link rel="stylesheet" href="base.css">
+<style>
+.ribbon.vals .c{padding:0 16px}
+html[lang=en] .ribbon.vals .c{padding:0 12px;font-size:34px} html[lang=en] .ribbon.vals .c small{font-size:27px}
+/* 1 표지 */
+#t1 .big{position:absolute;left:64px;top:760px;font-size:292px;line-height:1;white-space:nowrap}
+#t1 .big small{font-size:120px;margin-left:6px}
+#t1 .lab{position:absolute;left:72px;top:712px;font-size:44px;font-weight:700;color:var(--mist)}
+#t1 svg{position:absolute;left:72px;top:1090px}
+#t1 .tail{position:absolute;left:72px;right:72px;top:1486px;font-size:42px;font-weight:700;color:var(--mist)}
+/* 2 요일별 */
+#t2 .rows{position:absolute;left:72px;right:72px;top:700px}
+#t2 .row{position:relative;height:168px;border-radius:26px;margin-bottom:10px;padding:18px 28px 0 28px}
+#t2 .row.hot{background:var(--sheet);box-shadow:0 10px 30px rgba(30,60,110,.14)}
+#t2 .row.off{opacity:.5}
+#t2 .day{position:absolute;left:28px;top:20px;font-size:60px;font-weight:900;white-space:nowrap}
+html[lang=en] #t2 .day{font-size:46px;top:30px}
+#t2 .date{position:absolute;left:104px;top:42px;font-size:30px;color:var(--ink2);font-weight:700}
+html[lang=en] #t2 .date{left:152px}
+#t2 .bar{position:absolute;top:30px;height:44px;border-radius:6px}
+#t2 .zero{position:absolute;left:330px;top:14px;width:3px;height:76px;background:rgba(14,26,43,.28)}
+#t2 .val{position:absolute;right:28px;top:14px;font-size:64px}
+#t2 .note{position:absolute;left:28px;right:28px;top:100px;font-size:40px;font-weight:600;color:var(--ink);white-space:nowrap}
+/* 3 지수 성적표 */
+#t3 .h2{font-size:80px}
+#t3 .grid{position:absolute;left:72px;right:72px;top:690px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+#t3 .tile{background:var(--sheet);border-radius:30px;padding:30px 32px;height:258px;box-shadow:0 10px 30px rgba(30,60,110,.12);position:relative}
+#t3 .tile.ld{grid-column:1/3;height:330px}
+#t3 .nm{font-size:42px;font-weight:800}
+#t3 .wk{font-size:104px;line-height:1.05;margin-top:6px}
+#t3 .ld .wk{font-size:170px}
+#t3 .ytd{position:absolute;left:32px;right:32px;bottom:24px;font-size:38px;font-weight:700;color:var(--ink2);display:flex;justify-content:space-between}
+#t3 .ytd b{color:var(--ink);font-weight:700}
+#t3 .ld svg{position:absolute;right:32px;top:40px}
+#t3 .capn{position:absolute;left:72px;right:72px;top:640px;font-size:32px;font-weight:700;color:var(--ink2)}
+/* 4 · 6 지금 어디쯤 */
+#t4 .legend,#t6 .legend{top:612px}
+#t4 .list{position:absolute;left:72px;right:72px;top:672px}
+#t4 .gh{height:52px;font-size:32px;font-weight:800;color:var(--sand);display:flex;align-items:flex-end;padding-bottom:6px}
+#t4 .pr{display:grid;grid-template-columns:366px 1fr 230px;align-items:center;height:89px;border-top:2px solid rgba(168,183,207,.2)}
+#t4 .pr .n{font-size:40px;font-weight:800;white-space:nowrap} #t4 .pr .v{font-size:54px;text-align:right}
+#t6 .list{position:absolute;left:72px;right:72px;top:672px}
+#t6 .pr{position:relative;height:150px;border-top:3px solid rgba(14,26,43,.18);padding-top:12px;white-space:nowrap}
+#t6 .pr .n{font-size:46px;font-weight:900;line-height:1.12} #t6 .pr .w{font-size:34px;font-weight:700;margin-left:16px}
+#t6 .pr .v{position:absolute;right:0;top:10px;font-size:60px}
+#t6 .pr .track{margin-top:20px;width:640px}
+#t6 .pr .ends{width:640px;display:flex;justify-content:space-between;font-size:26px;font-weight:600;color:var(--ink2);margin-top:12px;line-height:1.1}
+#t6 .pr .vl{position:absolute;right:0;top:84px;font-size:28px;font-weight:600;color:var(--ink2)}
+/* 5 업종 */
+#t5 .h2{font-size:80px} #t5 .sub{position:absolute;left:72px;right:72px;top:566px;color:var(--mist)}
+#t5 .map{position:absolute;left:72px;top:690px;width:936px;height:850px}
+#t5 .cell{position:absolute;border-radius:14px;padding:18px 20px;color:#fff;overflow:hidden}
+#t5 .cell .n{font-size:38px;font-weight:800;line-height:1.15}
+#t5 .cell .n small{display:block;font-size:26px;font-weight:600;opacity:.8}
+#t5 .cell .v{position:absolute;left:20px;bottom:14px;font-size:54px}
+#t5 .cell.xl .n{font-size:60px} #t5 .cell.xl .v{font-size:104px;bottom:20px} #t5 .cell.xl .n small{font-size:34px}
+#t5 .cell.s{padding:0 22px} #t5 .cell.s .n{display:flex;justify-content:space-between;align-items:center;gap:12px;height:100%;font-size:34px;white-space:nowrap} #t5 .cell.s .n span:last-child{font-size:1.3em}
+/* 7 지표 */
+#t7{background:#101737} #t7 .h2{font-size:80px} #t7 .sub{position:absolute;left:72px;right:72px;top:566px;color:var(--mist)}
+.flap{display:flex;gap:6px}
+.flap i{font-style:normal;display:block;width:76px;height:118px;border-radius:12px;background:linear-gradient(#22344f 0 49%,#0b1524 49% 51%,#1a2a43 51%);font-size:92px;line-height:118px;text-align:center;color:var(--white)}
+.flap i.p{width:34px;background:none}
+#t7 .first{position:absolute;left:72px;right:72px;top:676px;height:168px;display:flex;justify-content:space-between;align-items:center;border-top:2px solid rgba(168,183,207,.22);border-bottom:2px solid rgba(168,183,207,.22)}
+#t7 .first .k{font-size:48px;font-weight:800} #t7 .first .k small{display:block;font-size:34px;font-weight:600;color:var(--mist);margin-top:6px}
+#t7 .first .u{font-size:60px;font-weight:800;color:var(--mist);padding-bottom:14px}
+#t7 .fg{position:absolute;left:72px;right:72px;top:862px;height:240px}
+#t7 .fg .k{position:absolute;left:0;top:16px;font-size:48px;font-weight:800}
+#t7 .fg .k small{display:block;font-size:34px;font-weight:600;color:var(--mist);margin-top:6px}
+#t7 .fg .v{position:absolute;right:0;top:4px;font-size:108px;line-height:1.1;white-space:nowrap}
+#t7 .fg .v b{font-family:Pretendard;font-size:54px;font-weight:900;color:var(--sand);margin-left:18px}
+#t7 .fg .pin{position:absolute;top:136px;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:18px solid var(--sand);margin-left:-13px}
+#t7 .fg .bar{position:absolute;left:0;right:0;top:158px;height:52px;display:flex}
+#t7 .fg .bar span{display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:var(--mist);background:#1f2a5c;border-right:4px solid #101737;white-space:nowrap}
+html[lang=en] #t7 .fg .bar span{font-size:24px}
+#t7 .fg .bar span:first-child{border-radius:10px 0 0 10px} #t7 .fg .bar span:last-child{border-radius:0 10px 10px 0;border-right:0}
+#t7 .fg .bar span.on{background:var(--sand);color:#101737}
+#t7 .fg .tk{position:absolute;top:214px;font-size:26px;color:var(--mist);transform:translateX(-50%)}
+#t7 .g{position:absolute;left:72px;right:72px;top:1126px;display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+#t7 .m{background:rgba(255,255,255,.06);border-radius:18px;height:102px;padding:0 24px;display:flex;justify-content:space-between;align-items:center;white-space:nowrap}
+#t7 .m .n{font-size:32px;font-weight:700;color:var(--mist);line-height:1.3} #t7 .m .c{display:block;font-size:30px}
+#t7 .m .v{font-size:54px}
+/* 8 · 9 발표 결과 */
+.res{background:#F7FAFD} .res .h3{font-size:64px} .res .lead{top:540px;font-size:30px}
+.cal{position:absolute;left:72px;right:72px;top:590px}
+.cal .dh{display:inline-block;background:var(--ink);color:var(--white);border-radius:12px;padding:4px 18px;font-size:32px;font-weight:800;margin:12px 0 6px}
+.cal .cr{display:grid;grid-template-columns:1fr auto;align-items:center;border-bottom:2px solid rgba(14,26,43,.12);height:var(--rh,45px)}
+.cal .cr.hl{margin:0 -14px;padding:0 14px;border-radius:8px;background:linear-gradient(#FFE08A,#FFE08A) 0 0/100% 100% no-repeat}
+.cal .cr .n{font-size:35px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .cr .x{font-size:34px;color:var(--ink2);white-space:nowrap;padding-left:14px} .cal .cr .x b{font-size:40px;color:var(--ink)}
+.cal .cr .x em{font-style:normal;font-size:32px;font-weight:700;margin-right:22px} .cal .cr .x em i{font-style:normal;font-family:Pretendard,sans-serif;font-size:26px;font-weight:600;color:var(--ink2);margin-right:8px}
+.cal .cr .x .ar{font-size:30px}
+.cal.roomy .cr .n{font-size:38px} .cal.roomy .dh{margin-top:22px}
+/* 10 맺음 */
+#t10 .next{top:470px} #t10 .when{top:540px} #t10 .what{top:850px;font-size:56px} #t10 .logo{top:1400px} #t10 .id{top:1490px}
+#t10 .nw{position:absolute;left:72px;right:72px;top:1010px;border-top:2px solid rgba(168,183,207,.22);padding-top:26px;font-size:40px;font-weight:700;line-height:1.5}
+#t10 .nw small{display:block;font-size:34px;color:var(--mist);font-weight:700;margin-bottom:4px}
+</style></head><body>
+<script src="common.js"></script>
+<script>
+document.documentElement.lang = WK.lang;
+const D = WK.days, NQ = D.filter(d => d.chg != null);
+const head = (range, on = []) => topBar(range) + ribbon(D, on, WK.vals).replace('class="ribbon"', 'class="ribbon vals"');
+const money = (v, kr) => kr ? Math.round(v).toLocaleString('en-US') + (WK.lang === 'ko' ? '원' : ' KRW') : (WK.lang === 'ko' ? v.toFixed(2) + '달러' : '$' + v.toFixed(2));
+const legend = (dark, extra) => `<div class="legend"><span>${T.lg[0]}</span><span><i style="width:5px;height:30px;background:var(--${dark ? 'mist' : 'ink2'});border-radius:2px"></i>${T.lg[1]}</span><span>${M20}${T.lg[2]}</span><span><i style="width:26px;height:26px;border-radius:50%;background:var(--${dark ? 'sand' : 'ink'})"></i>${T.lg[3]}</span>${extra ? `<span>${extra}</span>` : ''}</div>`;
+
+// 1 표지 — 나스닥 주간 등락률과 한 주의 길(지난주 마지막 종가 = 100 에서 거래일마다)
+const C = WK.cover;
+const path1 = (() => { let v = [100]; NQ.forEach(d => v.push(v[v.length - 1] * (1 + d.chg / 100))); const n = NQ.length, W = 936, mn = Math.min(...v), mx = Math.max(...v), x = i => 40 + i * (W - 80) / n, y = q => 300 - (q - mn) / ((mx - mn) || 1) * 250;
+  let h = ''; for (let i = 1; i <= n; i++) h += `<line x1="${x(i)}" y1="20" x2="${x(i)}" y2="318" stroke="#1D3050" stroke-width="2"/><text x="${x(i)}" y="358" text-anchor="middle" font-size="36" font-weight="800" fill="#A8B7CF" font-family="Pretendard">${NQ[i - 1].w}</text>`;
+  h += `<line x1="${x(0)}" y1="${y(100)}" x2="${x(n)}" y2="${y(100)}" stroke="#A8B7CF" stroke-width="2" stroke-dasharray="6 10" opacity=".6"/>` + (NQ[0].chg > 0 ? `<text x="${x(0) - 12}" y="356" font-size="26" font-weight="700" fill="#A8B7CF" font-family="Pretendard">${T.baseShort}</text>` : `<text x="${x(0)}" y="${y(100) - 14}" font-size="28" font-weight="600" fill="#A8B7CF" font-family="Pretendard">${T.base}</text>`);   // 첫날 오른 주는 선이 글을 지나가므로 글을 요일 줄(첫 점 아래)로 내린다
+  for (let i = 1; i <= n; i++) h += `<line x1="${x(i - 1)}" y1="${y(v[i - 1])}" x2="${x(i)}" y2="${y(v[i])}" stroke="${NQ[i - 1].chg > 0 ? '#FF6166' : '#62A6FF'}" stroke-width="10" stroke-linecap="round"/>`;
+  for (let i = 0; i <= n; i++) h += `<circle cx="${x(i)}" cy="${y(v[i])}" r="${i === n ? 16 : 9}" fill="${i === 0 ? '#A8B7CF' : NQ[i - 1].chg > 0 ? '#FF6166' : '#62A6FF'}" stroke="#0B1524" stroke-width="4"/>`;
+  return `<svg width="936" height="370" data-n="${n}">${h}</svg>`; })();
+let html = `<section class="scene night" id="t1">${head(WK.range)}<div class="eyebrow">${C.eyebrow}</div><div class="h1">${C.headline}</div><div class="lab">${T.lab}</div><div class="big num ${cls(C.big)}">${fmt(C.big)}<small>%</small></div>${path1}<div class="tail">${C.tail}</div></section>`;
+
+// 2 요일로 되짚기 — 막대는 0선에서 좌우로, 가장 크게 움직인 날에 판이 켜진다
+// 막대 눈금은 1%에 78px(시안). 그 주에 크게 움직인 날이 있으면 오른쪽 330px · 왼쪽(요일 글자 옆) 130px(영어 95px) 안에 들어오게 모든 막대를 같은 비율로 줄인다
+const PX = Math.min(78, 330 / Math.max(.01, ...NQ.map(d => d.chg)), (WK.lang === 'en' ? 95 : 130) / Math.max(.01, ...NQ.map(d => -d.chg)));
+html += `<section class="scene paper" id="t2">${head(WK.range, [WK.t2.hot])}<div class="eyebrow">${T.e2}</div><div class="h2">${WK.t2.title}<br><span class="num ${cls(WK.t2.val)}">${fmt(WK.t2.val)}%</span></div><div class="rows">`
+  + D.map(d => { if (d.chg == null) return `<div class="row off"><div class="day">${d.w}</div><div class="date num">${d.date}</div><div class="note">${T.closedBoth}</div></div>`;
+      const w = Math.abs(d.chg) * PX, l = d.chg > 0 ? 333 : 330 - w;
+      return `<div class="row ${d.i === WK.t2.hot ? 'hot' : ''}"><div class="day">${d.w}</div><div class="date num">${d.date}</div><div class="zero"></div><div class="bar" data-dir="${d.chg > 0 ? 'left' : 'right'}" style="left:${l}px;width:${w}px;background:var(--${d.chg > 0 ? 'up' : 'dn'})"></div><div class="val num">${tri(d.chg)}${Math.abs(d.chg).toFixed(2)}%</div><div class="note">${d.note}</div></div>`; }).join('') + '</div></section>';
+
+// 3 지수 성적표 — 첫 칸(나스닥)은 크게, 한 주의 길을 작게 곁들인다
+const spark = (() => { let v = [100]; NQ.forEach(d => v.push(v[v.length - 1] * (1 + d.chg / 100))); const mn = Math.min(...v), mx = Math.max(...v), n = NQ.length, x = i => 10 + i * 310 / n, y = q => 135 - (q - mn) / ((mx - mn) || 1) * 120, c = C.big >= 0 ? '#D92B32' : '#1F5FE0';
+  return `<svg width="330" height="150"><polyline points="${v.map((q, i) => x(i) + ',' + y(q)).join(' ')}" fill="none" stroke="${c}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(n)}" cy="${y(v[n])}" r="11" fill="${c}" stroke="#F7FAFD" stroke-width="4"/></svg>`; })();
+html += `<section class="scene paper" id="t3">${head(WK.range)}<div class="eyebrow">${T.e3}</div><div class="h2">${WK.t3.title}</div><div class="capn">${WK.t3.cap}</div><div class="grid">`
+  + WK.idx.map((r, i) => `<div class="tile ${i === 0 ? 'ld' : ''}"><div class="nm">${r.name.replace('&', '&amp;')}</div><div class="wk num ${cls(r.wk)}">${fmt(r.wk)}<span style="font-size:.5em">%</span></div>${i === 0 ? spark : ''}<div class="ytd"><span>${T.ytd}</span><b class="num">${tri(r.ytd)}${Math.abs(r.ytd).toFixed(2)}%</b></div></div>`).join('') + '</div></section>';
+
+// 4 지금 어디쯤 · 지수와 ETF
+html += `<section class="scene night" id="t4">${head(WK.closeLabel)}<div class="eyebrow">${T.e4}</div><div class="h3">${WK.t4.title}</div><div class="lead">${WK.t4.lead}</div>${legend(1)}<div class="list">`
+  + [[T.gIdx, WK.pos.idx], [T.gEtf, WK.pos.etf]].map(([t, g]) => `<div class="gh">${t}</div>` + g.map(p => `<div class="pr" data-row><div class="n">${p.name.replace('&', '&amp;')}</div><div style="padding:0 26px 0 6px">${track(p)}</div><div class="v num">${fmt(p.fromHi)}%</div></div>`).join('')).join('') + '</div></section>';
+
+// 5 업종 12칸 — 많이 오른 순서로 큰 칸부터, 색이 진할수록 폭이 크다
+const mix = (a, b, t) => '#' + [0, 1, 2].map(k => Math.round(a[k] + (b[k] - a[k]) * t).toString(16).padStart(2, '0')).join('');
+const col = v => mix([52, 62, 82], v > 0 ? [229, 58, 64] : [52, 108, 240], Math.min(1, Math.pow(Math.abs(v) / 10, .55)));
+const LAY = [[0, 0, 520, 400, 'xl'], [532, 0, 404, 400, 'xl'], [0, 412, 225, 200, ''], [237, 412, 225, 200, ''], [474, 412, 225, 200, ''], [711, 412, 225, 200, ''], [0, 624, 304, 116, 's'], [316, 624, 304, 116, 's'], [632, 624, 304, 116, 's'], [0, 752, 304, 98, 's'], [316, 752, 304, 98, 's'], [632, 752, 304, 98, 's']];
+html += `<section class="scene night" id="t5">${head(WK.range)}<div class="eyebrow">${WK.t5.eyebrow}</div><div class="h2">${WK.t5.title}</div><div class="sub">${WK.t5.sub}</div><div class="map">`
+  + WK.sec.map((s, i) => { const L = LAY[i];
+      return `<div class="cell ${L[4]}" style="left:${L[0]}px;top:${L[1]}px;width:${L[2]}px;height:${L[3]}px;background:${col(s.v)}">${L[4] === 's' ? `<div class="n"><span>${s.n}</span><span class="num">${fmt(s.v)}%</span></div>` : `<div class="n">${s.n}<small class="num">${s.t}</small></div><div class="v num">${fmt(s.v)}%</div>`}</div>`; }).join('') + '</div></section>';
+
+// 6 지금 어디쯤 · 주요 기업
+html += `<section class="scene paper" id="t6">${head(WK.closeLabel)}<div class="eyebrow">${T.e6}</div><div class="h3">${WK.t6.title}</div><div class="lead">${WK.t6.lead}</div>${legend(0, T.lgNum)}<div class="list">`
+  + WK.pos.co.map(p => `<div class="pr"><span class="n">${p.name}</span><span class="w num">${T.wk} ${tri(p.wk)}${Math.abs(p.wk).toFixed(2)}%</span><div class="v num">${fmt(p.fromHi)}%</div><div class="vl">${T.now} <span class="num">${money(p.close, p.kr)}</span></div>${track(p)}<div class="ends"><span class="num">${money(p.lo, p.kr)}</span><span class="num">${money(p.hi, p.kr)}</span></div></div>`).join('') + '</div></section>';
+
+// 7 지수 밖 지표 — 미 10년물 숫자판 · 공포 · 탐욕 구간(CNN 기준: 0~24 극단적 공포 · 25~44 공포 · 45~55 중립 · 56~75 탐욕 · 76~100 극단적 탐욕) · 나머지 지표
+const MT = WK.met, chg = m => `<span class="num ${cls(m.d)}">${m.c.replace('▲', '▲ ').replace('▼', '▼ ')}</span>`;
+const tv = MT.ten.v.match(/^([\d.,]+)(.*)$/) || [0, MT.ten.v, ''], Z = [[0, 25], [25, 45], [45, 56], [56, 76], [76, 100]];
+html += `<section class="scene night" id="t7">${head(WK.closeLabel)}<div class="eyebrow">${WK.t7.eyebrow}</div><div class="h2">${WK.t7.title}</div><div class="sub">${WK.t7.sub}</div>
+  <div class="first"><div class="k">${T.ten}<small>${T.week} ${chg(MT.ten)}</small></div><div style="display:flex;align-items:flex-end;gap:10px"><div class="flap num">${[...tv[1]].map(c => /\d/.test(c) ? `<i>${c}</i>` : `<i class="p">${c}</i>`).join('')}</div><span class="u">${tv[2]}</span></div></div>
+  <div class="fg" data-from="${MT.fg.from}" data-to="${MT.fg.to}"><div class="k">${T.fg}<small>${T.fgSrc} ${chg(MT.fg)}</small></div><div class="v num">${MT.fg.to}<b>${T.zones[MT.fg.zi]}</b></div><div class="pin" style="left:${MT.fg.to}%"></div><div class="bar">${Z.map((z, i) => `<span class="${i === MT.fg.zi ? 'on' : ''}" style="flex:${z[1] - z[0]}">${T.zones[i]}</span>`).join('')}</div>${[0, 25, 45, 56, 76, 100].map(t => `<div class="tk num" style="left:${t}%;${t === 0 ? 'transform:none' : t === 100 ? 'transform:translateX(-100%)' : ''}">${t}</div>`).join('')}</div>
+  <div class="g">` + MT.rest.map(m => `<div class="m"><div class="n">${m.n}<span class="c">${chg(m)}</span></div><div class="v num">${m.v}</div></div>`).join('') + '</div></section>';
+
+// 8 · 9 이번 주 발표 결과 — 예상 → 실제. 노란 줄 = 금리 결정 · 별 3개 · 주요 기업 실적. 실적 줄은 예상 대비 %를 숫자 왼쪽에
+const CAL_H = 970;
+html += WK.pages.map((pg, k) => { const n = pg.days.reduce((m, d) => m + d.rows.length, 0), roomy = (CAL_H - pg.days.length * 74) / n >= 58, rh = roomy ? 60 : Math.min(57, Math.floor((CAL_H - pg.days.length * 64) / n));
+  return `<section class="scene paper res" id="t${8 + k}">${head(pg.range, pg.on)}<div class="eyebrow">${pg.eyebrow}</div><div class="h3">${pg.title}</div><div class="lead">${T.lead8}</div><div class="cal ${roomy ? 'roomy' : ''}" style="--rh:${rh}px">`
+    + pg.days.map(d => `<div class="dh">${d.head}</div>` + d.rows.map(r => `<div class="cr${r.hl ? ' hl' : ''}"><div class="n">${r.n}</div><div class="x num">${r.vs == null ? '' : `<em class="${cls(r.vs)}"><i>${T.vsEst}</i>${fmt(r.vs, 1)}%</em>`}${r.e} → <b>${r.a}</b> <span class="ar ${cls(r.d)}">${r.d > 0 ? '▲' : r.d < 0 ? '▼' : '–'}</span></div></div>`).join('')).join('') + '</div></section>'; }).join('');
+
+// 10 맺음 — 다음 주 요일 띠(휴장일만 흐리게 · 조기 폐장은 밝게 두고 아래에 적는다)
+const N = WK.next;
+html += `<section class="scene night outro" id="t10">${topBar(N.range)}${ribbon(N.days)}<div class="next">${T.next}</div><div class="when">${T.when}</div><div class="what">${T.what}</div>${N.note ? `<div class="nw"><small>${T.nwLabel}</small>${N.note}</div>` : ''}<div class="logo">${T.logo}</div><div class="id">${T.id}</div></section>`;
+document.body.insertAdjacentHTML('beforeend', html);
+
+document.fonts.ready.then(() => {
+  fitFont($('#t1 .h1'), 250, 60); fitFont($('#t1 .tail'), 60, 28); fitFont($('#t2 .h2'), 210, 56); $$('#t2 .note').forEach(e => { let f = 40; while (e.scrollWidth > e.clientWidth && f > 26) e.style.fontSize = (f -= 2) + 'px'; });
+  fitFont($('#t3 .h2'), 100, 50); fitFont($('#t3 .capn'), 44, 22);
+  ['#t4', '#t6'].forEach(s => { fitFont($(s + ' .h3'), 90, 44); fitFont($(s + ' .lead'), 52, 26); fitBox($(s + ' .list')); const lg = $(s + ' .legend'); let f = 30; while (lg.scrollWidth > lg.clientWidth && f > 20) lg.style.fontSize = (f -= 1) + 'px'; });
+  fitFont($('#t5 .h2'), 100, 50); fitFont($('#t5 .sub'), 62, 28); fitFont($('#t7 .h2'), 100, 50); fitFont($('#t7 .sub'), 62, 28);
+  $$('#t5 .cell').forEach(c => { const n = $('.n', c); let f = parseFloat(getComputedStyle(n).fontSize); while ((n.scrollWidth > n.clientWidth || n.scrollWidth > c.clientWidth - 30 || c.scrollHeight > c.clientHeight) && f > 20) n.style.fontSize = (f -= 2) + 'px'; });
+  $$('.res').forEach(s => { fitFont($('.h3', s), 84, 36); const l = $('.lead', s); fitFont(l, 44, 20); });
+  fitFont($('#t10 .id'), 50, 24); fitFont($('#t10 .nw'), 330, 28);
+  window.WK_READY = true;
+});
+</script>
+</body></html>

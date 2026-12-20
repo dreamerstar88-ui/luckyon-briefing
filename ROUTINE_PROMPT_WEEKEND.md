@@ -86,6 +86,8 @@
 
 ### A0. 토요일(sat) 재료 지도 — **sat 이면 여기부터 읽는다**
 
+> **2026-12-26 토요일부터 이 회차는 60초 세로 릴스 한 편으로 올린다(캐러셀은 올리지 않는다 · 12-20 사용자 결정).** 영상은 스크립트가 이 회차 JSON 과 직접 받은 시세로 만든다. JSON 에 **영상용 칸**(`cover.reel_*` · `dayNotes[]` · `calendar` 줄의 `star` · `kind` · `next{}`)을 빠짐없이 적는다 — 표와 예시는 `FORMAT_BRIEFING.md` §2-A «주간 영상(릴스)에 쓰는 칸», 견본은 `content/example-sat.json`.
+
 토요일은 카드 10장이 각자 전용 필드를 읽는다. 필드 이름과 스키마는 `FORMAT_BRIEFING.md` §2-A 에 있고,
 여기서는 **각 칸을 무엇으로 채우는지**만 정한다. 표의 **§B2 기법 N** 은 «조회 방법»을 공용한다는 뜻이고, 실을 내용은 이 표가 정한다.
 
@@ -420,7 +422,7 @@ node scripts/fetch-sat-indexes.mjs <금요일 날짜> > /tmp/sat-idx.json
      (`FORMAT_BRIEFING.md` §4). 실제로 그렇게 새어 나간 적이 있다.
    - **sun 은 ③ 캘린더와 ⑤ 실적을 특히 본다.** 요일당 2건 이하면 ②가 비어 보이고,
      기업명이 길면 ④ 타일이 밀린다. `slot_ko`/`slot_en` 을 한쪽만 채우면 다른 언어가 빈칸이 된다.
-   - **`sun` 은 이어서 주간 영상(릴스)을 만든다**(2026-12-21 부터): `node scripts/weekly/build-reel.mjs <DATE> ko sun` · `... en sun` — 언어마다 따로, 셸 제한 시간 600000ms. 마지막 줄 「주간 릴스 reel.mp4 — 1800화면 · 60초 …」 가 두 언어 모두 나와야 한다. `❌` 가 나오면 그 줄이 시키는 대로 고치고 다시 돌린다(`FORMAT_BRIEFING.md` §6). **이 영상이 없으면 `sun` 은 발행되지 않는다.**
+   - **이어서 주간 영상(릴스)을 만든다**(`sun` 2026-12-21 부터 · `sat` 2026-12-26 부터): `node scripts/weekly/build-reel.mjs <DATE> ko <SESSION>` · `... en <SESSION>` — 언어마다 따로, 셸 제한 시간 600000ms. 마지막 줄 「주간 릴스 reel.mp4 — 1800화면 · 60초 …」 가 두 언어 모두 나와야 한다. `❌` 가 나오면 그 줄이 시키는 대로 고치고 다시 돌린다(`FORMAT_BRIEFING.md` §6). **이 영상이 없으면 주말 회차는 발행되지 않는다.**
    - **대체텍스트 개수가 카드 수와 같은지 확인한다.** 주말은 10개여야 한다:
      ```
      node -e "import('./scripts/lib/alt-text.mjs').then(async m=>{const fs=await import('node:fs');
@@ -430,5 +432,5 @@ node scripts/fetch-sat-indexes.mjs <금요일 날짜> > /tmp/sat-idx.json
      어긋나면 대체텍스트가 엉뚱한 슬라이드에 붙는다. 카드 편성을 바꿨다면
      `scripts/lib/alt-text.mjs` 의 `satAltTexts()`·`sunAltTexts()` 도 같이 고쳐야 한다.
 4. **`ROUTINE_COMMON.md` §4~§7** 대로 커밋·푸시 → 토큰 점검 → Instagram 발행 → 카카오톡 알림 → 마무리 보고.
-   - **`sun` 은 릴스 한 편만 올린다**(한국어 · 영어 각각 · `publish-instagram.mjs <DATE> <lang> sun` 이 `reel.mp4` 를 릴스로 올린다). 캐러셀로 넘기지 않는다 — 실패하면 같은 명령으로 릴스를 다시 올린다. 커밋에 `cards/<DATE>/sun/` 의 `reel.mp4`(두 언어) · `positions.json` 이 들어가야 한다.
+   - **주말 회차는 릴스 한 편만 올린다**(한국어 · 영어 각각 · `publish-instagram.mjs <DATE> <lang> <SESSION>` 이 `reel.mp4` 를 릴스로 올린다 — `sun` 2026-12-21 부터 · `sat` 2026-12-26 부터). 캐러셀로 넘기지 않는다 — 실패하면 같은 명령으로 릴스를 다시 올린다. 커밋에 `cards/<DATE>/<SESSION>/` 의 `reel.mp4`(두 언어) · `positions.json` 이 들어가야 한다.
    - **`sat` 은 카카오톡 알림 전에 오늘 아침판이 올라갔는지 확인한다**(2026-12-19 사용자 「토요일 아침판도 빠졌을 때 카톡 알림이 오게 → 네, 고쳐」): `node scripts/check-published.mjs` — 토요일(2026-12-26~)은 아침판 한국어 · 영어 두 개만 센다. `❌` 줄이 나오면 **그 줄을 카톡 메시지 맨 앞에 붙인다.** 평일은 스토리 루틴(월~금 22:58)이 같은 확인을 하는데, 토요일엔 그 루틴이 돌지 않는다. 이 확인은 결산 발행을 막지 않는다.

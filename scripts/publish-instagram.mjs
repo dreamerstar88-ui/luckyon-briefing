@@ -113,9 +113,9 @@ const DRY = process.argv.includes('--dry-run');
 // 무조건 릴스(12-13 사용자 「무조건 릴스로만 하는 걸로 해. 차라리 다시 시도하는걸로 해.」): reel.mp4 가 없으면 멈추고,
 // 실패하면 1분 쉬고 릴스로 다시 — 3번까지. 캐러셀 경로(아래 main 뒷부분)는 주말판(sat · sun)만 탄다.
 const reelLocal = path.join(localCardDir, 'reel.mp4');
-// 월요일 아침 「이번 주 일정」(sun)은 2026-12-21 부터 릴스 한 편만 올린다(12-20 사용자 「내일부터 한영 모두」 · 실패하면 「릴스로 다시 시도만」):
-// 주간 영상 reel.mp4 는 scripts/weekly/build-reel.mjs 가 만든다. 캐러셀 경로(아래 main 뒷부분)는 토요일 편(sat)만 탄다
-const REEL = ['am', 'pm', 'sun'].includes(session);   // 토요일 편(sat)은 그 영상 코드(scripts/weekly/sat.html)가 들어갈 때 더한다
+// 주말판도 릴스 한 편만 올린다 — 월요일 아침 「이번 주 일정」(sun)은 2026-12-21 부터, 토요일 「한 주 결산」(sat)은 2026-12-26 부터(12-20 사용자 「내일부터 한영 모두」 · 실패하면 「릴스로 다시 시도만」):
+// 주간 영상 reel.mp4 는 scripts/weekly/build-reel.mjs 가 만든다. 캐러셀 경로(아래 main 뒷부분)는 이제 어느 세션도 타지 않는다(세션 없이 부르는 옛 방식만)
+const REEL = ['am', 'pm', 'sat', 'sun'].includes(session);
 const reelUrl = `${PAGES}/${cardSubPath}/reel.mp4${bust}`;
 
 async function api(pathPart, params) {

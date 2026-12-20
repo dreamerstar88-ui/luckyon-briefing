@@ -38,7 +38,7 @@ const posFile = path.join(root, 'cards', date, session, 'positions.json');
 let positions;
 if (fs.existsSync(posFile) && JSON.parse(fs.readFileSync(posFile, 'utf8')).asOf === asOf) positions = JSON.parse(fs.readFileSync(posFile, 'utf8')).positions;
 else {
-  const r = spawnSync(process.execPath, [path.join(here, 'positions.mjs'), asOf, '--json'], { encoding: 'utf8', timeout: 240000, env: { ...process.env, NODE_USE_ENV_PROXY: '1' } });
+  const r = spawnSync(process.execPath, [path.join(here, 'positions.mjs'), asOf, '--json', ...(session === 'sat' ? ['--all'] : [])], { encoding: 'utf8', timeout: 240000, env: { ...process.env, NODE_USE_ENV_PROXY: '1' } });
   try { positions = JSON.parse(r.stdout); } catch { fail((r.stderr || '').trim().split('\n').pop() || '지수 일봉을 받지 못했다 — 잠시 뒤 다시 돌린다'); }
   fs.mkdirSync(path.dirname(posFile), { recursive: true });
   fs.writeFileSync(posFile, JSON.stringify({ asOf, source: 'Yahoo chart API · 일봉 2년 · 52주 = 252거래일 장중 고저', positions }, null, 1));
@@ -91,6 +91,7 @@ const ffDone = new Promise(r => ff.on('close', r));
 const write = b => new Promise(r => (ff.stdin.write(b) ? r() : ff.stdin.once('drain', r)));
 const shot = () => pg.screenshot({ type: 'png', clip: { x: 0, y: 0, width: 1080, height: 1920 } });
 await pg.addScriptTag({ path: path.join(here, 'motion.js') });
+if (!(await pg.evaluate(() => !!window.MOTION))) { ff.stdin.end(); await browser.close(); fail(`움직임 코드가 서지 못했다 — ${pageErr.join(' / ') || '까닭 모름'}`); }
 const END = await pg.evaluate(() => window.MOTION.END), diff = [];
 for (const id of ids) {
   await pg.evaluate(i => window.MOTION.show(i), id);

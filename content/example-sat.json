@@ -7,6 +7,8 @@
   "cover": {
     "headline_ko": "고용 쇼크에 S&amp;P 500 사상 최고<br>코스피는 7주 연속 하락",
     "headline_en": "Payrolls shock, S&amp;P 500 record close<br>KOSPI down a 7th straight week",
+    "reel_ko": "이틀 밀리고,<br>사흘 올랐다",
+    "reel_en": "Two days down,<br>three days up",
     "hero": {
       "label_ko": "미국 7월 신규 고용",
       "label_en": "US July payrolls",
@@ -2358,6 +2360,33 @@
   ],
   "metricsNote_ko": "※ 8/7 마감 기준 · 주간 변동 · 금리는 bp, 나머지는 %",
   "metricsNote_en": "※ As of the Aug 7 close · weekly change · yields in bp, others in %",
+  "dayNotes": [
+    {
+      "date": "8/3",
+      "note_ko": "그날 지수를 움직인 일 한 줄(22자 안쪽)",
+      "note_en": "One line on what moved the index that day"
+    },
+    {
+      "date": "8/4",
+      "note_ko": "그날 지수를 움직인 일 한 줄(22자 안쪽)",
+      "note_en": "One line on what moved the index that day"
+    },
+    {
+      "date": "8/5",
+      "note_ko": "그날 지수를 움직인 일 한 줄(22자 안쪽)",
+      "note_en": "One line on what moved the index that day"
+    },
+    {
+      "date": "8/6",
+      "note_ko": "그날 지수를 움직인 일 한 줄(22자 안쪽)",
+      "note_en": "One line on what moved the index that day"
+    },
+    {
+      "date": "8/7",
+      "note_ko": "그날 지수를 움직인 일 한 줄(22자 안쪽)",
+      "note_en": "One line on what moved the index that day"
+    }
+  ],
   "calendar": [
     {
       "day_ko": "8/3 월",
@@ -2368,7 +2397,8 @@
           "name_en": "Palantir",
           "est": "0.34",
           "act": "0.41",
-          "dir": 1
+          "dir": 1,
+          "star": false
         },
         {
           "name_ko": "PLTR 매출",
@@ -2377,14 +2407,16 @@
           "est_en": "$1.81B",
           "act_ko": "19.4억",
           "act_en": "$1.94B",
-          "dir": 1
+          "dir": 1,
+          "star": false
         },
         {
           "name_ko": "스냅",
           "name_en": "Snap",
           "est": "−0.12",
           "act": "−0.10",
-          "dir": 1
+          "dir": 1,
+          "star": false
         },
         {
           "name_ko": "스냅 매출",
@@ -2393,7 +2425,8 @@
           "est_en": "$1.54B",
           "act_ko": "16.0억",
           "act_en": "$1.60B",
-          "dir": 1
+          "dir": 1,
+          "star": false
         }
       ]
     },
@@ -2406,7 +2439,8 @@
           "name_en": "AMD",
           "est": "1.62",
           "act": "1.66",
-          "dir": 1
+          "dir": 1,
+          "star": false
         },
         {
           "name_ko": "AMD 매출",
@@ -2415,35 +2449,40 @@
           "est_en": "$11.31B",
           "act_ko": "115.4억",
           "act_en": "$11.54B",
-          "dir": 1
+          "dir": 1,
+          "star": false
         },
         {
           "name_ko": "화이자",
           "name_en": "Pfizer",
           "est": "0.68",
           "act": "0.77",
-          "dir": 1
+          "dir": 1,
+          "star": false
         },
         {
           "name_ko": "핀터레스트",
           "name_en": "Pinterest",
           "est": "0.36",
           "act": "0.43",
-          "dir": 1
+          "dir": 1,
+          "star": false
         },
         {
           "name_ko": "에너지트랜스퍼",
           "name_en": "Energy Tr.",
           "est": "0.38",
           "act": "0.59",
-          "dir": 1
+          "dir": 1,
+          "star": false
         },
         {
           "name_ko": "루시드",
           "name_en": "Lucid",
           "est": "−2.36",
           "act": "−3.30",
-          "dir": -1
+          "dir": -1,
+          "star": false
         }
       ]
     },
@@ -2458,49 +2497,56 @@
           "est_en": "+70K",
           "act_ko": "4.4만",
           "act_en": "+44K",
-          "dir": -1
+          "dir": -1,
+          "star": false
         },
         {
           "name_ko": "ISM 서비스",
           "name_en": "ISM services",
           "est": "54.5",
           "act": "54.1",
-          "dir": -1
+          "dir": -1,
+          "star": false
         },
         {
           "name_ko": "ISM 서비스 고용",
           "name_en": "ISM svc. jobs",
           "est": "51.2",
           "act": "47.4",
-          "dir": -1
+          "dir": -1,
+          "star": false
         },
         {
           "name_ko": "S&P 종합",
           "name_en": "S&P composite",
           "est": "53.6",
           "act": "54.5",
-          "dir": 1
+          "dir": 1,
+          "star": false
         },
         {
           "name_ko": "디즈니",
           "name_en": "Disney",
           "est": "1.86",
           "act": "2.06",
-          "dir": 1
+          "dir": 1,
+          "star": false
         },
         {
           "name_ko": "로쿠",
           "name_en": "Roku",
           "est": "0.61",
           "act": "1.11",
-          "dir": 1
+          "dir": 1,
+          "star": false
         },
         {
           "name_ko": "엣시",
           "name_en": "Etsy",
           "est": "0.75",
           "act": "1.34",
-          "dir": 1
+          "dir": 1,
+          "star": false
         }
       ]
     },
@@ -2515,7 +2561,8 @@
           "est_en": "202K",
           "act_ko": "19.9만",
           "act_en": "199K",
-          "dir": -1
+          "dir": -1,
+          "star": false
         },
         {
           "name_ko": "계속 실업수당",
@@ -2524,21 +2571,24 @@
           "est_en": "1.790M",
           "act_ko": "180.1만",
           "act_en": "1.801M",
-          "dir": 1
+          "dir": 1,
+          "star": false
         },
         {
           "name_ko": "비농업 생산성",
           "name_en": "Productivity",
           "est": "0.6%",
           "act": "1.4%",
-          "dir": 1
+          "dir": 1,
+          "star": false
         },
         {
           "name_ko": "단위노동비용",
           "name_en": "Unit labor cost",
           "est": "2.0%",
           "act": "1.3%",
-          "dir": -1
+          "dir": -1,
+          "star": false
         },
         {
           "name_ko": "감원 발표",
@@ -2547,14 +2597,16 @@
           "est_en": "46K",
           "act_ko": "3.3만",
           "act_en": "33K",
-          "dir": -1
+          "dir": -1,
+          "star": false
         },
         {
           "name_ko": "도매재고",
           "name_en": "Wholesale inv.",
           "est": "0.3%",
           "act": "0.2%",
-          "dir": -1
+          "dir": -1,
+          "star": false
         }
       ]
     },
@@ -2569,35 +2621,40 @@
           "est_en": "+80K",
           "act_ko": "−2.3만",
           "act_en": "−23K",
-          "dir": -1
+          "dir": -1,
+          "star": false
         },
         {
           "name_ko": "실업률",
           "name_en": "Unemployment",
           "est": "4.2%",
           "act": "4.1%",
-          "dir": -1
+          "dir": -1,
+          "star": false
         },
         {
           "name_ko": "시간당임금",
           "name_en": "Avg. hourly earn.",
           "est": "3.5%",
           "act": "3.2%",
-          "dir": -1
+          "dir": -1,
+          "star": false
         },
         {
           "name_ko": "주당 근로시간",
           "name_en": "Weekly hours",
           "est": "34.3",
           "act": "34.3",
-          "dir": 0
+          "dir": 0,
+          "star": false
         },
         {
           "name_ko": "참가율 (직전)",
           "name_en": "Participation",
           "est": "61.5%",
           "act": "—",
-          "dir": 0
+          "dir": 0,
+          "star": false
         }
       ]
     }
@@ -2876,6 +2933,11 @@
     "tagline_en": "Twice a day on weekdays,<br>the whole week on weekends",
     "next_ko": "🗓 다음 브리핑 — 월요일 아침 8시, 이번 주 일정",
     "next_en": "🗓 Next brief — 8 AM KST Monday, the week ahead"
+  },
+  "next": {
+    "note_ko": "다음 주 가장 큰 일정 한 줄<br>휴장 · 조기 폐장이 있으면 한 줄",
+    "note_en": "Next week's biggest event in one line<br>Closures or early closes, if any",
+    "days": []
   },
   "caption_ko": "📊 luckyon 브리핑 · 한 주 결산 (2026.8.3~8.7)\n\n미 7월 고용이 2만3천명 감소로 나오자(예상 +8만) 금리 인하 기대가 커져 S&P 500이 사상 최고로 마감했습니다. 반면 코스피는 샌디스크 쇼크로 6일 하루 4.58% 밀리며 7주 연속 하락했습니다.\n\n👉 매주 토요일 아침, 지난 한 주를 한 장씩 정리해 드립니다. 팔로우하고 놓치지 마세요!\n저장🔖·공유📤 환영합니다.\n\n#경제뉴스 #주식 #증시 #나스닥 #코스피 #코스닥 #고용보고서 #반도체 #엔비디아 #팔란티어 #한화솔루션 #SK하이닉스 #비트코인 #재테크 #경제공부 #투자 #뉴스브리핑 #luckyon\n\n🗓 다음 브리핑 — 내일 밤 9시, 다음 주 일정",
   "caption_en": "📊 luckyon Briefing · Week in review (Aug 3-7, 2026)\n\nUS July payrolls fell 23,000 against a +80,000 forecast. Rate-cut bets grew and the S&P 500 closed at a record. The KOSPI went the other way, down 4.58% on Aug 6 after the SanDisk shock for a 7th straight losing week.\n\n👉 Every Saturday morning, the week just past, one card at a time. Follow so you never miss it!\nSaves 🔖 and shares 📤 are welcome.\n\n#stockmarket #investing #economy #nasdaq #kospi #semiconductors #nvidia #palantir #jobsreport #bitcoin #financialnews #luckyon\n\n🗓 Next up — tomorrow 9pm KST, the week ahead",

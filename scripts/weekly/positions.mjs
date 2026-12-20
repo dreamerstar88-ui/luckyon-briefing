@@ -1,6 +1,6 @@
 // 주간 영상의 「지금 어디쯤」 눈금자에 쓰는 값: 기준일 종가 · 52주(252거래일) 장중 고저 · 20일선 · 200일선 · 주간 등락률.
 // 받는 곳은 Yahoo chart API(2년 일봉) — fetch-sat-indexes.mjs 와 같은 주소 · 같은 짧은 UA · 같은 재시도(첫 요청은 429 가 흔하다).
-// 사용: node scripts/weekly/positions.mjs <기준일 YYYY-MM-DD> [--json]
+// 사용: node scripts/weekly/positions.mjs <기준일 YYYY-MM-DD> [--all] [--json]   (--all = 지수 5 + ETF 4 + 기업 6 — 토요일 편)
 // build-reel.mjs 는 이 파일을 NODE_USE_ENV_PROXY=1 을 준 별도 프로세스로 돌린다 — 클라우드 루틴에서는 그 설정이 있어야 노드의 fetch 가 Yahoo 까지 나간다(ROUTINE_COMMON.md)
 const YF = 'https://query1.finance.yahoo.com/v8/finance/chart';
 const UA = process.env.YF_UA || 'Mozilla/5.0';
@@ -10,7 +10,17 @@ export const SYMBOLS = {
     { t: '^IXIC', name_ko: '나스닥', name_en: 'Nasdaq' }, { t: '^GSPC', name_ko: 'S&P 500', name_en: 'S&P 500' }, { t: '^DJI', name_ko: '다우', name_en: 'Dow' },
     { t: '^KS11', name_ko: '코스피', name_en: 'KOSPI' }, { t: '^KQ11', name_ko: '코스닥', name_en: 'KOSDAQ' },
   ],
+  // 토요일 편 「지금 어디쯤」에 더 싣는 ETF 4개 · 기업 6개(2026-12-19 사용자: TQQQ 는 빼고 마이크로소프트 대신 구글)
+  etf: [
+    { t: 'QQQ', name_ko: '나스닥100 (QQQ)', name_en: 'Nasdaq-100 (QQQ)' }, { t: 'SPY', name_ko: 'S&P 500 (SPY)', name_en: 'S&P 500 (SPY)' },
+    { t: 'SMH', name_ko: '반도체 (SMH)', name_en: 'Semis (SMH)' }, { t: 'IWM', name_ko: '미국 소형주 (IWM)', name_en: 'Small caps (IWM)' },
+  ],
+  co: [
+    { t: 'NVDA', name_ko: '엔비디아', name_en: 'Nvidia' }, { t: 'GOOGL', name_ko: '구글(알파벳)', name_en: 'Alphabet' }, { t: 'AAPL', name_ko: '애플', name_en: 'Apple' }, { t: 'TSLA', name_ko: '테슬라', name_en: 'Tesla' },
+    { t: '005930.KS', name_ko: '삼성전자', name_en: 'Samsung Electronics' }, { t: '000660.KS', name_ko: 'SK하이닉스', name_en: 'SK hynix' },
+  ],
 };
+for (const g of Object.keys(SYMBOLS)) for (const s of SYMBOLS[g]) s.g = g;
 
 async function get(url) {
   for (let k = 0; k < 5; k++) {
@@ -66,7 +76,7 @@ export async function fetchPositions(asOf, specs = SYMBOLS.idx) {
 }
 
 if (process.argv[1] && process.argv[1].replace(/\\/g, '/').endsWith('weekly/positions.mjs')) {
-  let p; try { p = await fetchPositions(process.argv[2] || new Date().toISOString().slice(0, 10)); } catch (e) { console.error(e.message); process.exit(1); }
+  let p; try { p = await fetchPositions(process.argv[2] || new Date().toISOString().slice(0, 10), process.argv.includes('--all') ? [...SYMBOLS.idx, ...SYMBOLS.etf, ...SYMBOLS.co] : SYMBOLS.idx); } catch (e) { console.error(e.message); process.exit(1); }
   if (process.argv.includes('--json')) console.log(JSON.stringify(p));
   else for (const x of p) console.log(`${x.name_ko} ${x.last} 종가 ${x.close} · 52주 ${x.lo}~${x.hi}(${x.n}일) · 고점 대비 ${x.fromHi}% · 20일선 ${x.ma20} · 200일선 ${x.ma200} · 주간 ${x.wk}% · 연초 대비 ${x.ytd}%`);
 }
