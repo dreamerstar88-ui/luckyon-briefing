@@ -69,7 +69,8 @@
             "name_en": "Korea July trade",
             "tag_ko": "관세청",
             "tag_en": "Customs",
-            "importance": "mid"
+            "importance": "mid",
+            "star": false
           },
           {
             "time": "23:00",
@@ -77,7 +78,8 @@
             "name_en": "US 1-yr inflation view",
             "tag_ko": "뉴욕 연은",
             "tag_en": "NY Fed",
-            "importance": "mid"
+            "importance": "mid",
+            "star": false
           },
           {
             "time": "22:30",
@@ -85,7 +87,8 @@
             "name_en": "US market opens",
             "tag_ko": "만기 주간 시작",
             "tag_en": "Expiry week",
-            "importance": "mid"
+            "importance": "mid",
+            "star": false
           },
           {
             "time": "16:00",
@@ -93,7 +96,19 @@
             "name_en": "Eurozone Aug sentiment",
             "tag_ko": "센틱스",
             "tag_en": "Sentix",
-            "importance": "mid"
+            "importance": "mid",
+            "star": false
+          }
+        ],
+        "more": [
+          {
+            "time": "이틀간",
+            "time_en": "2 days",
+            "name_ko": "공모주 청약 · ○○바이오",
+            "name_en": "IPO subscription: OO Bio",
+            "tag_ko": "10~11일",
+            "tag_en": "Aug 10–11",
+            "star": false
           }
         ]
       },
@@ -107,7 +122,8 @@
             "name_en": "US July PPI",
             "tag_ko": "직전 2.7%",
             "tag_en": "Prior 2.7%",
-            "importance": "mid"
+            "importance": "mid",
+            "star": false
           },
           {
             "time": "05:00",
@@ -115,7 +131,9 @@
             "name_en": "AMD earnings",
             "tag_ko": "장 마감 후",
             "tag_en": "After close",
-            "importance": "high"
+            "importance": "high",
+            "star": true,
+            "kind": "earnings"
           },
           {
             "time": "08:00",
@@ -123,7 +141,8 @@
             "name_en": "RBA rate decision",
             "tag_ko": "아시아 통화정책",
             "tag_en": "Asia policy",
-            "importance": "mid"
+            "importance": "mid",
+            "star": false
           },
           {
             "time": "10:30",
@@ -131,7 +150,8 @@
             "name_en": "China July CPI",
             "tag_ko": "디플레 압력",
             "tag_en": "Deflation watch",
-            "importance": "mid"
+            "importance": "mid",
+            "star": false
           }
         ]
       },
@@ -145,7 +165,8 @@
             "name_en": "US July CPI",
             "tag_ko": "직전 3.1%",
             "tag_en": "Prior 3.1%",
-            "importance": "high"
+            "importance": "high",
+            "star": true
           },
           {
             "time": "22:30",
@@ -153,7 +174,9 @@
             "name_en": "Home Depot earnings",
             "tag_ko": "장 시작 전",
             "tag_en": "Before open",
-            "importance": "mid"
+            "importance": "mid",
+            "star": false,
+            "kind": "earnings"
           },
           {
             "time": "03:00",
@@ -161,7 +184,8 @@
             "name_en": "Fed speakers",
             "tag_ko": "정책 신호",
             "tag_en": "Policy signal",
-            "importance": "mid"
+            "importance": "mid",
+            "star": false
           },
           {
             "time": "18:00",
@@ -169,7 +193,8 @@
             "name_en": "UK Q2 GDP",
             "tag_ko": "속보치",
             "tag_en": "Preliminary",
-            "importance": "mid"
+            "importance": "mid",
+            "star": false
           }
         ]
       },
@@ -183,7 +208,8 @@
             "name_en": "US jobless claims",
             "tag_ko": "주간",
             "tag_en": "Weekly",
-            "importance": "mid"
+            "importance": "mid",
+            "star": false
           },
           {
             "time": "05:00",
@@ -191,7 +217,9 @@
             "name_en": "Cisco earnings",
             "tag_ko": "장 마감 후",
             "tag_en": "After close",
-            "importance": "mid"
+            "importance": "mid",
+            "star": false,
+            "kind": "earnings"
           },
           {
             "time": "05:00",
@@ -199,7 +227,9 @@
             "name_en": "Applied Mat. earnings",
             "tag_ko": "장비 수주",
             "tag_en": "Equipment orders",
-            "importance": "high"
+            "importance": "high",
+            "star": true,
+            "kind": "earnings"
           },
           {
             "time": "15:00",
@@ -207,7 +237,9 @@
             "name_en": "Korea retail & biotech",
             "tag_ko": "주 후반 집중",
             "tag_en": "Back half of week",
-            "importance": "mid"
+            "importance": "mid",
+            "star": false,
+            "kind": "earnings"
           }
         ]
       },
@@ -221,7 +253,8 @@
             "name_en": "US July retail sales",
             "tag_ko": "소비 점검",
             "tag_en": "Consumer check",
-            "importance": "high"
+            "importance": "high",
+            "star": true
           },
           {
             "time": "22:30",
@@ -229,7 +262,9 @@
             "name_en": "Walmart earnings",
             "tag_ko": "장 시작 전",
             "tag_en": "Before open",
-            "importance": "mid"
+            "importance": "mid",
+            "star": false,
+            "kind": "earnings"
           },
           {
             "time": "05:00",
@@ -237,7 +272,8 @@
             "name_en": "August option expiry",
             "tag_ko": "변동성 주의",
             "tag_en": "Volatility risk",
-            "importance": "mid"
+            "importance": "mid",
+            "star": false
           },
           {
             "time": "09:00",
@@ -245,7 +281,8 @@
             "name_en": "Korea July jobs",
             "tag_ko": "국가데이터처",
             "tag_en": "Statistics Korea",
-            "importance": "mid"
+            "importance": "mid",
+            "star": false
           }
         ]
       }
@@ -443,7 +480,9 @@
         "headline_en": "Trade talks resume over the weekend",
         "body_ko": "월요일 아시아장 개장 반응이 첫 시험대입니다.",
         "body_en": "Monday's Asian open is the first read on how markets take it.",
-        "src": "8/9"
+        "src": "8/9",
+        "brief_ko": "영상에 싣는 한 줄 요약 · 숫자 하나 포함(28자 안쪽)",
+        "brief_en": "One-line summary for the reel, with one number"
       },
       {
         "emoji": "🛢",
@@ -451,7 +490,9 @@
         "headline_en": "Producers hold output increase steady",
         "body_ko": "주말 결정으로 월요일 유가 갭이 생길 수 있습니다.",
         "body_en": "The weekend decision could open a gap in crude on Monday.",
-        "src": "8/9"
+        "src": "8/9",
+        "brief_ko": "영상에 싣는 한 줄 요약 · 숫자 하나 포함(28자 안쪽)",
+        "brief_en": "One-line summary for the reel, with one number"
       },
       {
         "emoji": "₿",
@@ -459,6 +500,20 @@
         "headline_en": "Bitcoin drifts in a narrow weekend range",
         "body_ko": "24시간 거래 자산이라 금요일 마감 기준 타일과는 값이 다를 수 있습니다.",
         "body_en": "It trades 24/7, so it can differ from the Friday-close tile.",
+        "src": "8/9",
+        "brief_ko": "영상에 싣는 한 줄 요약 · 숫자 하나 포함(28자 안쪽)",
+        "brief_en": "One-line summary for the reel, with one number"
+      }
+    ],
+    "more": [
+      {
+        "emoji": "🛢",
+        "headline_ko": "영상에만 싣는 네 번째 주말 소식 제목",
+        "headline_en": "A fourth weekend headline, reel only",
+        "body_ko": "-",
+        "body_en": "-",
+        "brief_ko": "영상에 싣는 한 줄 요약(28자 안쪽)",
+        "brief_en": "One-line summary for the reel",
         "src": "8/9"
       }
     ]

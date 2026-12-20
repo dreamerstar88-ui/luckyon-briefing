@@ -113,7 +113,9 @@ const DRY = process.argv.includes('--dry-run');
 // 무조건 릴스(12-13 사용자 「무조건 릴스로만 하는 걸로 해. 차라리 다시 시도하는걸로 해.」): reel.mp4 가 없으면 멈추고,
 // 실패하면 1분 쉬고 릴스로 다시 — 3번까지. 캐러셀 경로(아래 main 뒷부분)는 주말판(sat · sun)만 탄다.
 const reelLocal = path.join(localCardDir, 'reel.mp4');
-const REEL = ['am', 'pm'].includes(session);
+// 월요일 아침 「이번 주 일정」(sun)은 2026-12-21 부터 릴스 한 편만 올린다(12-20 사용자 「내일부터 한영 모두」 · 실패하면 「릴스로 다시 시도만」):
+// 주간 영상 reel.mp4 는 scripts/weekly/build-reel.mjs 가 만든다. 캐러셀 경로(아래 main 뒷부분)는 토요일 편(sat)만 탄다
+const REEL = ['am', 'pm', 'sun'].includes(session);   // 토요일 편(sat)은 그 영상 코드(scripts/weekly/sat.html)가 들어갈 때 더한다
 const reelUrl = `${PAGES}/${cardSubPath}/reel.mp4${bust}`;
 
 async function api(pathPart, params) {
@@ -257,7 +259,7 @@ async function publishReel(t0) {
 
 async function main() {
   if (REEL) {
-    if (!fs.existsSync(reelLocal)) throw new Error(`${cardSubPath}/reel.mp4 가 없습니다 — node scripts/motion/animate-day.mjs ${date} ${lang} ${session} 로 릴스를 다시 만들고 커밋 · 푸시한 뒤 다시 발행한다(평일판은 릴스만 — 캐러셀로 올리지 않는다)`);
+    if (!fs.existsSync(reelLocal)) throw new Error(`${cardSubPath}/reel.mp4 가 없습니다 — node ${['sat', 'sun'].includes(session) ? 'scripts/weekly/build-reel.mjs' : 'scripts/motion/animate-day.mjs'} ${date} ${lang} ${session} 로 릴스를 다시 만들고 커밋 · 푸시한 뒤 다시 발행한다(평일판은 릴스만 — 캐러셀로 올리지 않는다)`);
     const t0 = Date.now();
     for (let k = 1; ; k++) {
       try {

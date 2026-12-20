@@ -1,0 +1,68 @@
+/* 주간 브리핑 영상 — 공통 틀. 장면 한 장 = 1080×1920 (시안: 주간 브리핑 영상_2026-12-19 · 2026-12-20 루틴으로 옮김) */
+@font-face{font-family:Pretendard;font-weight:400;src:url(../../assets/fonts/Pretendard-Regular.woff2)}
+@font-face{font-family:Pretendard;font-weight:500;src:url(../../assets/fonts/Pretendard-Medium.woff2)}
+@font-face{font-family:Pretendard;font-weight:700;src:url(../../assets/fonts/Pretendard-Bold.woff2)}
+@font-face{font-family:Pretendard;font-weight:800;src:url(../../assets/fonts/Pretendard-ExtraBold.woff2)}
+@font-face{font-family:Pretendard;font-weight:900;src:url(../../assets/fonts/Pretendard-Black.woff2)}
+/* 숫자 글꼴: 시안의 Bahnschrift 는 윈도우에만 있어 클라우드 루틴에 없다 → Barlow Semi Condensed(SIL OFL · 12-20 사용자 「받아서 바꾸기」) */
+@font-face{font-family:WkNum;font-weight:600;src:url(../../assets/fonts/BarlowSemiCondensed-SemiBold.ttf)}
+@font-face{font-family:WkNum;font-weight:700;src:url(../../assets/fonts/BarlowSemiCondensed-Bold.ttf)}
+:root{
+  --night:#0B1524; --night2:#14233A; --night3:#1D3050;
+  --paper:#DCE7F5; --sheet:#F7FAFD; --ink:#0E1A2B; --ink2:#4A5870;
+  --mist:#A8B7CF; --white:#F4F7FB; --sand:#F2C46D;
+  --up:#D92B32; --dn:#1F5FE0; --upD:#FF6166; --dnD:#62A6FF;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#555;font-family:Pretendard,sans-serif;word-break:keep-all}
+.scene{position:relative;width:1080px;height:1920px;overflow:hidden;margin:0 auto 40px}
+.night{background:var(--night);color:var(--white)}
+.paper{background:var(--paper);color:var(--ink)}
+.num{font-family:WkNum,Pretendard,sans-serif;font-weight:600;font-feature-settings:'tnum';letter-spacing:-.005em}
+.abs{position:absolute}
+/* 머리 줄 */
+.top{position:absolute;left:72px;right:72px;top:150px;display:flex;justify-content:space-between;align-items:baseline;font-size:34px;font-weight:700}
+.top .brand b{font-weight:900}
+.top .range{font-size:36px;opacity:.75}
+/* 요일 띠 — 휴장일만 흐리게(off), 조기 폐장 · 한쪽 휴장은 밝게 두고 칸 아래에 적는다(2026-12-19 사용자) */
+.ribbon{position:absolute;left:72px;right:72px;top:226px;display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.ribbon .c{height:92px;border-radius:18px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:38px;font-weight:800;white-space:nowrap}
+.ribbon .c small{font-size:30px;font-weight:700}
+.night .ribbon .c{background:var(--night2);color:var(--mist)}
+.paper .ribbon .c{background:rgba(255,255,255,.55);color:var(--ink2)}
+.night .ribbon .c.on{background:var(--sand);color:var(--night)}
+.paper .ribbon .c.on{background:var(--ink);color:var(--white)}
+.ribbon .c.off{opacity:.45}
+.ribbon .cap{text-align:center;font-size:26px;font-weight:700;white-space:nowrap;margin-top:-2px}
+.night .ribbon .cap{color:var(--mist)} .paper .ribbon .cap{color:var(--ink2)}
+.night .ribbon .cap.warn{color:var(--sand)} .paper .ribbon .cap.warn{color:var(--ink)}
+.eyebrow{position:absolute;left:72px;right:72px;top:384px;font-size:38px;font-weight:700;opacity:.8}
+.h1{position:absolute;left:72px;right:72px;top:444px;font-size:104px;line-height:1.14;font-weight:900;letter-spacing:-.035em}
+.h2{position:absolute;left:72px;right:72px;top:444px;font-size:84px;line-height:1.16;font-weight:900;letter-spacing:-.03em}
+.h3{position:absolute;left:72px;right:72px;top:444px;font-size:72px;line-height:1.16;font-weight:900;letter-spacing:-.03em}
+.lead{position:absolute;left:72px;right:72px;top:546px;font-size:40px;font-weight:700}
+.night .lead{color:var(--mist)} .paper .lead{color:var(--ink2)}
+.sub{font-size:42px;line-height:1.35;font-weight:500}
+.up{color:var(--up)} .dn{color:var(--dn)}
+.night .up{color:var(--upD)} .night .dn{color:var(--dnD)}
+.tri{font-size:.62em;vertical-align:.12em;margin-right:.12em}
+/* 노란 줄 = 금리 결정 · 중요도 별 3개 · 주요 기업 실적 */
+.yb{background:#FFE08A;color:var(--ink);padding:0 10px;border-radius:6px;font-weight:700}
+/* 위치 눈금자: 200일선 = 세로선 · 20일선 = 흰 삼각형(점 위에 얹어 그려 겹쳐도 보인다) · 지금 = 점 */
+.legend{position:absolute;left:72px;right:72px;font-size:30px;font-weight:600;display:flex;gap:26px;align-items:center;white-space:nowrap}
+.night .legend{color:var(--mist)} .paper .legend{color:var(--ink2)}
+.legend i{display:inline-block;vertical-align:middle;margin-right:8px}
+.track{position:relative;height:14px;border-radius:7px}
+.night .track{background:#22344f} .paper .track{background:#B9C8DE}
+.track .ma{position:absolute;top:-13px;width:5px;height:40px;border-radius:2px}
+.night .track .ma{background:var(--mist)} .paper .track .ma{background:var(--ink2)}
+.m20{fill:#fff;stroke-width:3;stroke-linejoin:round;overflow:visible} .night .m20{stroke:var(--night)} .paper .m20{stroke:var(--ink)}
+.track .m20{position:absolute;top:-20px} .legend svg.m20{vertical-align:middle;margin-right:8px}
+.track .now{position:absolute;top:-13px;width:40px;height:40px;border-radius:50%;margin-left:-20px}
+.night .track .now{background:var(--sand);border:5px solid var(--night)} .paper .track .now{background:var(--ink);border:5px solid var(--paper)}
+/* 맺음 */
+.outro .next{position:absolute;left:72px;font-size:44px;font-weight:700;color:var(--sand)}
+.outro .when{position:absolute;left:72px;right:72px;font-size:128px;line-height:1.1;font-weight:900;letter-spacing:-.035em}
+.outro .what{position:absolute;left:72px;right:72px;font-weight:800;color:var(--mist)}
+.outro .logo{position:absolute;left:72px;font-size:64px;font-weight:900} .outro .logo span{color:var(--sand)}
+.outro .id{position:absolute;left:72px;right:72px;font-size:36px;font-weight:600;color:var(--mist)}

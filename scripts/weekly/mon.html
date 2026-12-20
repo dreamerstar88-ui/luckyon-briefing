@@ -1,0 +1,139 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>월요일 아침 「이번 주 일정」 — 주간 영상 10장면</title>
+<!-- 사용자가 2026-12-20 확정한 시안(주간 브리핑 영상_2026-12-19/시안_장면/mon.html)을 회차 자료로 채우게 옮긴 것. 자료는 window.WK(derive.mjs 의 deriveMon) -->
+<link rel="stylesheet" href="base.css">
+<style>
+.yk{color:var(--night);background:var(--sand);padding:0 12px;border-radius:8px;font-weight:800;margin-right:10px;white-space:nowrap}
+.tk{color:var(--sand);border:2px solid var(--sand);padding:0 12px;border-radius:8px;font-weight:800;margin-right:10px;white-space:nowrap}
+.flap{display:flex;gap:5px}
+.flap i{font-style:normal;display:block;width:42px;height:68px;border-radius:8px;background:linear-gradient(#22344f 0 49%,#0b1524 49% 51%,#1a2a43 51%);font-size:50px;line-height:68px;text-align:center;color:var(--white)}
+.flap i.c{width:16px;background:none}
+/* 1 표지 — 이번 주 노란 줄을 종류별로 */
+#m1 .h1{font-size:96px} #m1 .h1 b{color:var(--sand)}
+#m1 .kinds{position:absolute;left:72px;right:72px;top:706px}
+#m1 .kh{display:flex;justify-content:space-between;align-items:flex-end;height:60px;padding-bottom:8px;font-size:34px;font-weight:800;color:var(--sand)}
+#m1 .kh b{font-family:WkNum,Pretendard,sans-serif;font-size:36px}
+#m1 .kr{display:grid;grid-template-columns:214px 1fr auto;align-items:center;min-height:98px;padding:6px 0;border-top:2px solid rgba(168,183,207,.22)}
+#m1 .kr .w{font-size:42px;font-weight:900;white-space:nowrap} #m1 .kr .w small{font-size:32px;color:var(--mist);margin-left:12px;font-weight:700}
+#m1 .kr .n{font-size:42px;font-weight:800;line-height:1.15} #m1 .kr .n small{font-size:30px;color:var(--mist);font-weight:600;margin-left:12px}
+#m1 .kr .v{font-size:52px;text-align:right;white-space:nowrap;padding-left:16px} #m1 .kr .v span{color:var(--sand)} #m1 .kr .v small{font-family:Pretendard,sans-serif;font-size:28px;color:var(--mist);font-weight:600;margin-right:12px}
+#m1 .st{border-top:2px solid rgba(168,183,207,.22);padding-top:12px;font-size:36px;line-height:1.5;font-weight:700;display:grid;grid-template-columns:max-content 1fr;column-gap:24px}
+#m1 .st i{font-style:normal;color:var(--mist);font-weight:900}
+/* 2 주말 사이 소식 */
+#m2 .nw{position:absolute;left:72px;right:72px;top:624px}
+#m2 .it{background:var(--sheet);border-radius:28px;padding:26px 34px 22px;margin-bottom:14px;box-shadow:0 10px 30px rgba(30,60,110,.12)}
+#m2 .it .h{font-size:46px;font-weight:900;line-height:1.24;letter-spacing:-.02em}
+#m2 .it .b{font-size:34px;line-height:1.45;font-weight:500;margin-top:10px}
+#m2 .it .s{font-size:28px;color:var(--ink2);font-weight:700;margin-top:10px}
+#m2 .note{font-size:28px;color:var(--ink2);font-weight:600;margin-top:4px}
+/* 3~7 하루씩 */
+.day .dname{position:absolute;left:72px;top:384px;font-size:124px;font-weight:900;letter-spacing:-.04em;line-height:1;white-space:nowrap}
+.day .dname small{font-size:56px;color:var(--mist);margin-left:18px;font-weight:700;letter-spacing:0}
+.day .key{position:absolute;left:72px;right:72px;top:544px;font-size:38px;font-weight:700;color:var(--white);line-height:1.45}
+.day .board{position:absolute;left:72px;right:72px;top:706px;height:854px;display:flex;flex-direction:column}
+.day .ev{position:relative;flex:1 1 0;min-height:var(--mh,124px);max-height:206px;display:grid;grid-template-columns:214px 1fr auto;align-items:center;border-top:2px solid rgba(168,183,207,.22)}
+.day .ev:last-child{border-bottom:2px solid rgba(168,183,207,.22)}
+.day .ev .nm{font-size:42px;font-weight:800;line-height:1.16} .day .ev .tg{font-size:32px;font-weight:600;color:var(--mist);margin-top:4px}
+.day .ev.hi{background:linear-gradient(90deg,rgba(242,196,109,.22),rgba(242,196,109,.05)) 0 0/100% 100% no-repeat}
+.day .ev.hi::before{content:'';position:absolute;left:-26px;top:14px;bottom:14px;width:10px;border-radius:5px;background:var(--sand)}
+.day .ev .fx{font-size:42px;color:var(--sand);text-align:right;white-space:nowrap;padding:0 12px 0 16px}
+.day .ev .fx small{display:block;font-size:26px;font-family:Pretendard,sans-serif;font-weight:600;color:var(--mist)}
+.day .ev .tx{font-size:36px;font-weight:800;color:var(--mist);padding-left:4px}
+.day .none{font-size:56px;font-weight:800;color:var(--mist);padding-top:40px;border-top:2px solid rgba(168,183,207,.22)}
+/* 8 실적 */
+#m8 .h3{font-size:64px} #m8 .lead{top:540px;font-size:30px}
+#m8 .wrap{position:absolute;left:72px;right:72px;top:604px}
+#m8 .fc{position:relative;background:#FFE9A8;border-radius:26px;padding:24px 30px;margin-bottom:14px}
+#m8 .fc .nm{font-size:50px;font-weight:900} #m8 .fc .nm small{font-size:32px;font-weight:700;color:var(--ink2);margin-left:14px;white-space:nowrap}
+#m8 .fc .pt{font-size:32px;font-weight:600;color:var(--ink);margin-top:8px}
+#m8 .fc .ex{font-size:44px;margin-top:10px} #m8 .fc .ex small{font-family:Pretendard,sans-serif;font-size:30px;font-weight:600;color:var(--ink2);margin-right:12px}
+#m8 .bars{margin-top:16px}
+#m8 .b{display:grid;grid-template-columns:170px 1fr;align-items:center;height:70px;font-size:32px;font-weight:700;color:var(--ink2)}
+#m8 .b .bw{padding-right:150px}
+#m8 .b .bar{height:48px;border-radius:7px;background:var(--ink);position:relative;min-width:6px}
+#m8 .b .bar.prev{background:#8E9BB3}
+#m8 .b .bar span{position:absolute;left:calc(100% + 14px);top:-5px;font-size:50px;color:var(--ink);white-space:nowrap}
+#m8 .b .bar.in span{left:auto;right:16px;color:var(--white)}
+#m8 .th{font-size:30px;font-weight:800;color:var(--ink2);padding:14px 0 8px}
+#m8 .er{display:grid;grid-template-columns:var(--tw,330px) 1fr auto;align-items:center;min-height:74px;border-top:2px solid rgba(14,26,43,.14)}
+#m8 .er .t{font-size:32px;font-weight:700;color:var(--ink2);white-space:nowrap;padding-right:22px} #m8 .er .n{font-size:40px;font-weight:800;padding-right:16px}
+#m8 .er .x{font-size:36px;color:var(--ink2);white-space:nowrap} #m8 .er .x b{font-size:42px;color:var(--ink)}
+#m8 .er .x em{font-style:normal;font-size:32px;font-weight:700;margin-right:22px} #m8 .er .x em i{font-style:normal;font-family:Pretendard,sans-serif;font-size:26px;font-weight:600;color:var(--ink2);margin-right:8px}
+/* 9 이번 주 시작 가격 */
+#m9 .legend{top:560px}
+#m9 .list{position:absolute;left:72px;right:72px;top:628px}
+#m9 .ir{height:188px;border-top:2px solid rgba(168,183,207,.2);padding-top:14px}
+#m9 .l1{display:flex;justify-content:space-between;align-items:baseline;line-height:1.12}
+#m9 .l1 .n{font-size:46px;font-weight:800} #m9 .l1 .vl{font-size:62px}
+#m9 .l2{display:flex;justify-content:space-between;align-items:baseline;font-size:30px;font-weight:600;color:var(--mist);margin-top:2px}
+#m9 .l2 b{font-size:36px;font-weight:700;margin-left:10px} #m9 .l2 .v{color:var(--sand)}
+#m9 .track{margin-top:28px}
+/* 10 맺음 */
+#m10 .next{top:560px} #m10 .when{top:640px} #m10 .what{top:960px;font-size:60px} #m10 .logo{top:1350px} #m10 .id{top:1440px}
+</style></head><body>
+<script src="common.js"></script>
+<script>
+const D = WK.days, all = D.flatMap(d => d.rows.map(r => ({ ...r, w: d.w })));
+const isT = t => /^\d\d:\d\d$/.test(t);
+const head = (on = []) => topBar(WK.range) + ribbon(D, on);
+
+// 1 표지 — 제목 = 노란 줄 세 종류의 건수(같은 무게 · 0건인 종류는 뺀다). 아래에 종류별로 줄을 깐다
+const kinds = ['r', 'e', 's'].filter(k => WK.count[k]), total = all.filter(r => r.kind).length;
+const parts = kinds.map(k => `${T.kindsShort[k]} <b>${WK.count[k]}</b>`);
+const title = parts.length === 3 ? `${parts[0]} · ${parts[1]}<br>${parts[2]}` : parts.length === 2 ? parts.join('<br>')
+  : parts.length === 1 ? `${T.weekOf} ${T.kindsShort[kinds[0]]}<br><b>${WK.countTxt[kinds[0]]}</b>` : WK.fallbackTitle;
+const val = r => r.kind === 'e' && r.eps ? `<small>${T.eps}</small>${r.eps.prev.toFixed(2)} → <span>${r.eps.est.toFixed(2)}</span>` : r.fx ? `${r.fxFrom} → <span>${r.fxTo}</span>` : '';
+const kr = r => `<div class="kr" data-row><div class="w">${r.w}${isT(r.time) ? `<small class="num">${r.time}</small>` : ''}</div><div class="n">${r.short}${!val(r) && r.tag ? `<small>${r.tag}</small>` : ''}</div><div class="v num">${val(r)}</div></div>`;
+// 노란 줄이 8건 이하면 모두 한 줄씩, 넘으면 별 3개 지표는 요일별로 묶어 적는다
+const starBlock = () => '<div class="st">' + D.filter(d => d.rows.some(r => r.kind === 's')).map(d => `<i>${d.w}</i><span>${d.rows.filter(r => r.kind === 's').map(r => r.short).join(' · ')}</span>`).join('') + '</div>';
+const kindsHtml = kinds.map(k => `<div class="kh"><span>${T.kinds[k]}</span><b>${WK.countTxt[k]}</b></div>` + (k === 's' && total > 8 ? starBlock() : all.filter(r => r.kind === k).map(kr).join(''))).join('');
+let html = `<section class="scene night" id="m1">${head()}<div class="eyebrow">${WK.eyebrow}</div><div class="h1">${title}</div><div class="kinds">${kindsHtml}</div></section>`;
+
+// 2 주말 사이 소식
+html += `<section class="scene paper" id="m2">${head()}<div class="eyebrow">${WK.newsSub}</div><div class="h2">${WK.newsTitle}</div><div class="nw">`
+  + WK.news.map(n => `<div class="it"><div class="h">${n.h}</div>${n.b ? `<div class="b">${n.b}</div>` : ''}<div class="s">${n.s}</div></div>`).join('')
+  + (WK.newsNote ? `<div class="note">${WK.newsNote}</div>` : '') + '</div></section>';
+
+// 3~7 하루씩 — 관건 줄에 그날 노란 줄을 전부 적는다
+const flap = t => isT(t) ? `<div class="flap num">${[...t].map(c => c === ':' ? '<i class="c">:</i>' : `<i>${c}</i>`).join('')}</div>` : `<div class="tx">${t}</div>`;
+html += D.map((d, i) => { const y = d.rows.filter(r => r.kind);
+  return `<section class="scene night day" id="m${i + 3}">${head([i])}
+  <div class="dname">${d.full}<small class="num">${d.date}</small></div>
+  <div class="key">${d.tag ? `<span class="tk">${d.tag}</span>` : ''}${y.length ? `<span class="yk">${WK.hlTxt[i]}</span>${y.map(r => r.key).join(' · ')}` : ''}</div>
+  <div class="board" style="${d.rows.length > 6 ? `--mh:${Math.floor(854 / d.rows.length) - 2}px` : ''}">${d.rows.length ? d.rows.map(e => `<div class="ev ${e.kind ? 'hi' : ''}" data-row>${flap(e.time)}<div><div class="nm">${e.name}</div><div class="tg">${e.tag || '&nbsp;'}</div></div>${e.fx ? `<div class="fx num">${e.fx}<small>${T.prevEst}</small></div>` : '<div></div>'}</div>`).join('') : `<div class="none">${d.tag || T.noRows}</div>`}</div>
+</section>`; }).join('');
+
+// 8 실적 — 노란 칸(주요 기업) + 그 밖의 실적. 변화율은 숫자 왼쪽, 숫자는 오른쪽 끝에 맞춘다
+const E = WK.earn;
+const bars = e => { if (!e) return ''; if (!(e.prev > 0 && e.est > 0)) return `<div class="ex num"><small>${T.eps}</small>${e.prev.toFixed(2)} → ${e.est.toFixed(2)}</div>`;
+  const mx = Math.max(e.prev, e.est), w = v => (v / mx * 100).toFixed(1), b = (lab, v, c) => `<div class="b"><span>${lab}</span><div class="bw"><div class="bar ${c} ${v / mx >= .6 ? 'in' : ''}" style="width:${w(v)}%"><span class="num" data-from="${e.prev}">${v.toFixed(2)}</span></div></div></div>`;
+  return `<div class="bars">${b(T.yearAgo, e.prev, 'prev')}${b(T.est, e.est, 'est')}</div>`; };
+html += `<section class="scene paper" id="m8">${head([...new Set(E.featured.map(f => f.di))])}<div class="eyebrow">${T.earnEyebrow}</div><div class="h3">${E.title}</div><div class="lead">${E.featured.length ? T.earnLead : T.earnLead0}</div><div class="wrap">`
+  + E.featured.map(f => `<div class="fc"><div class="nm">${f.name}<small>${f.when}</small></div>${f.watch ? `<div class="pt">${T.watch}${f.watch}</div>` : ''}${bars(f.eps)}</div>`).join('')
+  + (E.rest.length ? `<div class="th">${E.featured.length ? E.moreTxt : ''}</div>` + E.rest.map(e => { const v = e.prev > 0 ? (e.est / e.prev - 1) * 100 : null;
+      return `<div class="er" data-row><div class="t">${e.when}</div><div class="n">${e.name}</div><div class="x num">${v == null ? '' : `<em class="${cls(v)}"><i>${T.vsYear}</i>${fmt(v, 1)}%</em>`}${e.prev.toFixed(2)} → <b>${e.est.toFixed(2)}</b></div></div>`; }).join('') : '')
+  + '</div></section>';
+
+// 9 이번 주 시작 가격 — 기준일 종가 · 52주 범위 안 위치 · 20일선 · 200일선 · 지난주 등락률
+const arrow = v => (v > 0 ? '▲' : v < 0 ? '▼' : '') + Math.abs(v).toFixed(2) + '%';
+html += `<section class="scene night" id="m9">${head()}<div class="eyebrow">${WK.posEyebrow}</div><div class="h2">${T.posTitle}</div>
+  <div class="legend"><span>${T.lg[0]}</span><span><i style="width:5px;height:30px;background:var(--mist);border-radius:2px"></i>${T.lg[1]}</span><span>${M20}${T.lg[2]}</span><span><i style="width:26px;height:26px;border-radius:50%;background:var(--sand)"></i>${WK.lgClose}</span></div>
+  <div class="list">` + WK.pos.map(p => `<div class="ir">
+    <div class="l1"><span class="n">${p.name.replace('&', '&amp;')}</span><span class="vl num">${nf(p.close)}</span></div>
+    <div class="l2"><span class="wk">${T.lastWk}<b class="w num ${cls(p.wk)}">${arrow(p.wk)}</b></span><span class="fh">${T.fromHi}<b class="v num">${fmt(p.fromHi)}%</b></span></div>
+    ${track(p)}</div>`).join('') + '</div></section>';
+
+// 10 맺음
+html += `<section class="scene night outro" id="m10">${head([0])}<div class="next">${T.next}</div><div class="when">${T.when}</div><div class="what">${T.what}</div><div class="logo">${T.logo}</div><div class="id">${T.id}</div></section>`;
+document.body.insertAdjacentHTML('beforeend', html);
+
+document.fonts.ready.then(() => {
+  fitFont($('#m1 .h1'), 236, 56); fitBox($('#m1 .kinds')); fitFont($('#m2 .h2'), 110, 56); fitBox($('#m2 .nw'));
+  $$('.day').forEach(s => { fitFont($('.key', s), 150, 28); fitBox($('.board', s), 854); });
+  // 그 밖의 실적 표: 첫 칸 너비를 가장 긴 글에 맞춘다(영어 · 한국어 글 길이가 달라서)
+  { const w = $('#m8 .wrap'); w.style.setProperty('--tw', 'max-content'); w.style.setProperty('--tw', Math.max(0, ...$$('#m8 .er .t').map(e => e.offsetWidth)) + 'px'); }
+  fitFont($('#m8 .h3'), 84, 40); fitBox($('#m8 .wrap')); fitFont($('#m10 .id'), 50, 24); fitFont($('#m9 .h2'), 110, 56); fitBox($('#m9 .list'));
+  window.WK_READY = true;
+});
+</script>
+</body></html>
