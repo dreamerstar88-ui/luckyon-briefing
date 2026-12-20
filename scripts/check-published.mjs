@@ -9,6 +9,7 @@
 // 가르는 법(2026-12-06 지난 게시물 591개로 시험: 브리핑 394개 중 392개 맞음, 브리핑 아닌 것 섞임 0):
 // 캐러셀 · 평일 · 한국 시각 05~12시 = 아침, 18~23시 = 저녁 · 캡션에 luckyon/브리핑/brief · 주간 결산·다음 주 일정 제외.
 // shortcut: 캡션에 그 세 낱말이 하나도 없으면 «없음»으로 나온다(8/6 저녁 2개) — 그때는 캡션에 «luckyon» 을 넣는다.
+import { skipReason } from './skip-session.mjs';
 const VER = process.env.GRAPH_VERSION || 'v21.0';
 const TOKEN = process.env.IG_ACCESS_TOKEN, USER = process.env.IG_USER_ID;
 if (!TOKEN || !USER) { console.error('IG_ACCESS_TOKEN · IG_USER_ID 환경변수가 필요하다'); process.exit(2); }
@@ -21,6 +22,9 @@ const wd = new Date(day + 'T00:00:00Z').getUTCDay();
 const ses2 = wd >= 1 && wd <= 5 ? ['am', 'pm'] : [];
 if (wd === 1 && day >= '2026-12-21') ses2.splice(0, 1);
 if (wd === 6 && day >= '2026-12-26') ses2.push('am');
+// 휴장으로 건너뛴 회차(2026-12-20 사용자 「건너뛰게 바꿔」 · scripts/skip-session.mjs)는 빠짐으로 세지 않는다
+const skipped = ses2.filter(s => skipReason(day, s));
+for (const s of skipped) { console.log(`⏭️ ${day} ${s} — 휴장으로 건너뛴 회차(${skipReason(day, s)})`); ses2.splice(ses2.indexOf(s), 1); }
 if (!ses2.length) { console.log(`⏭️ ${day} — 평일 아침 · 저녁 브리핑 회차가 없는 날`); process.exit(0); }
 
 const res = await fetch(`https://graph.instagram.com/${VER}/${USER}/media?fields=timestamp,caption,media_type&limit=50&access_token=${TOKEN}`);

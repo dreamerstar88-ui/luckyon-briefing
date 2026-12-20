@@ -28,7 +28,10 @@ await pg.goto('file://' + path.resolve(html).replace(/\\/g, '/'), { waitUntil: '
 await pg.evaluate(() => document.fonts.ready);
 const still = await pg.screenshot({ type: 'png' });                 // 게시 카드와 같은 화면
 // 꺾은선 머리 이름표에 쓸 종가: MOTION_CONTENT=<회차 content json> 이면 chart_series_values 를 넘긴다(2026-12-07)
-if (process.env.MOTION_CONTENT) { const C = JSON.parse(fs.readFileSync(process.env.MOTION_CONTENT, 'utf8')); await pg.evaluate(v => { window.MOTION_SERIES = v; }, C.chart_series_values || null); }
+if (process.env.MOTION_CONTENT) { const C = JSON.parse(fs.readFileSync(process.env.MOTION_CONTENT, 'utf8')); await pg.evaluate(v => { window.MOTION_SERIES = v; }, C.chart_series_values || null);
+  // 다음 브리핑 자리(2026-12-20 — 휴장으로 다음 회차를 건너뛰는 날도 맞게): 10장 시계 · 9장 노란 점이 쓴다. 파일 이름 content/<DATE>-<SESSION>.json
+  const m = path.basename(process.env.MOTION_CONTENT).match(/^(\d{4}-\d{2}-\d{2})-(am|pm)\.json$/);
+  if (m) { const { nextBrief } = await import('../skip-session.mjs'); const n = nextBrief(m[1], m[2]); if (n) await pg.evaluate(v => { window.MOTION_NEXT = v; }, { fromHour: n.fromHour, minutes: n.minutes }); } }
 await pg.addScriptTag({ path: runtime });
 const end0 = await pg.evaluate(() => window.MOTION_END);
 // --end N: 움직임이 N초보다 일찍 끝나면 시간표 전체를 같은 비율로 늘려 N초에 끝나게 한다(--fit 이 없으면 늦게 끝나는 장은 그대로).

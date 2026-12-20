@@ -6,6 +6,8 @@
 //   별 3개    = 줄의 star:true(그 회차에 star 를 적은 줄이 하나도 없으면 importance:"high" 로 본다 — 12-20 이전 회차)
 //   주요 기업 = 실적 줄(kind:"earnings" 또는 이름이 「… 실적」) 가운데 그 회차 「AI · 반도체」 장 제목에 나온 회사
 
+import { nextBrief } from '../skip-session.mjs';
+
 const WD = { ko: ['일', '월', '화', '수', '목', '금', '토'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] };
 const FULL = { ko: ['월요일', '화요일', '수요일', '목요일', '금요일'], en: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'] };
 const HAN = { 美: '미국', 日: '일본', 中: '중국', 獨: '독일', 英: '영국', 韓: '한국', 佛: '프랑스', 伊: '이탈리아', 加: '캐나다', 濠: '호주', 印: '인도', 北: '북한', 臺: '대만', 露: '러시아' };
@@ -122,7 +124,12 @@ export function deriveMon(c, lang, fileDate, positions) {
 
   const p0 = positions[0], [py, pm, pd] = p0.last.split('-').map(Number), pw = WD[lang][new Date(Date.UTC(py, pm - 1, pd)).getUTCDay()];
   const label = String(c['weekLabel_' + lang] || c.weekLabel_ko || '').split('·').slice(1).join('·').trim();
-  return { kind: 'mon', lang, T: { ...T, cnt: undefined, hl: undefined, more: undefined, posEyebrow: undefined, lgClose: undefined }, warn,
+  // 맺음 「다음 브리핑」: 평소엔 오늘 저녁 8시. 휴장으로 그 회차를 건너뛰면 판정 스크립트가 정한 다음 회차(2026-12-20)
+  const nb = nextBrief(fileDate, 'sun'), T2 = { ...T };
+  if (nb && !(nb.session === 'pm' && nb.days === 0)) { const [d, p] = nb.phraseKo.split(' ').reduce((a, w, i, arr) => i === 0 ? [w, arr.slice(1).join(' ')] : a, []);
+    T2.when = lang === 'ko' ? `${d} ${p.split(' ')[0]}<br>${p.split(' ')[1]}` : nb.phraseEn.replace(' KST', ' KST<br>').replace(/<br>$/, '');
+    T2.what = (lang === 'ko' ? nb.ko : nb.en).split(', ').pop(); }
+  return { kind: 'mon', lang, T: { ...T2, cnt: undefined, hl: undefined, more: undefined, posEyebrow: undefined, lgClose: undefined }, warn,
     range: `${days[0].date} – ${days[4].date}`, eyebrow: T.monEyebrow + (label ? ' · ' + label : ''),
     days, count, countTxt: { r: T.cnt(count.r), e: T.cnt(count.e), s: T.cnt(count.s) }, hlTxt: days.map(d => T.hl(d.rows.filter(r => r.kind).length)),
     fallbackTitle: tx(c.cover, 'headline'),

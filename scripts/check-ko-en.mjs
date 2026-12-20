@@ -7,6 +7,7 @@
 // 걸린 것이 하나라도 있으면 종료 코드 1. 렌더 전에 0 이 될 때까지 고친다.
 import fs from 'node:fs';
 import path from 'node:path';
+import { skipReason, nextBrief } from './skip-session.mjs';
 
 const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 
@@ -107,10 +108,12 @@ function checkData(d, name) {
   // 2026-12-19 사용자 일정 변경(12-20~): 토요일 아침판(am)은 「오늘 오후 1시」(한 주 결산 13:00) · sat 은 「월요일 아침 8시」 ·
   // sun(월요일 07:00 「이번 주 일정」)은 평일 am 과 같은 「오늘 저녁 8시」. 금요일 pm 은 다른 평일 pm 과 같다
   const wkd = new Date(day + 'T00:00:00Z').getUTCDay(), nw = day >= '2026-12-20';
-  const NB = nw && ses === 'am' && wkd === 6 ? ['오늘 오후 1시', '1 PM KST']
+  let NB = nw && ses === 'am' && wkd === 6 ? ['오늘 오후 1시', '1 PM KST']
     : nw && ses === 'sat' ? ['월요일 아침 8시', '8 AM KST Monday']
     : nw && ses === 'sun' ? ['오늘 저녁 8시', '8 PM KST']
     : { am: ['오늘 저녁 8시', '8 PM KST'], pm: ['내일 아침 8시', '8 AM KST'] }[ses];
+  // 휴장으로 다음 회차를 건너뛰는 날(2026-12-20 사용자 「건너뛰게 바꿔」): 다음 브리핑은 scripts/skip-session.mjs 가 정한 다음 회차 — 평소엔 위 표와 글자까지 같다
+  if (nw && NB && !skipReason(day, ses)) { const n = nextBrief(day, ses); if (n) NB = [n.phraseKo, n.phraseEn]; }
   // 월요일 아침판(sun)은 «이번 주» — 칸 제목 · 라벨에 «다음 주»가 남으면 일요일판 견본을 베낀 것이다
   if (nw && ses === 'sun') for (const [p, s] of strings(d))
     if (/(weekLabel_ko|title_ko|sub_ko)$/.test(p) && /다음 주/.test(s)) found.push([p, '월요일 아침 「이번 주 일정」은 «다음 주»가 아니라 «이번 주»로 쓴다(2026-12-19)', s.slice(0, 60)]);

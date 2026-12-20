@@ -374,6 +374,7 @@ node scripts/check-ig-token.mjs          # 읽기 전용 — 발행 축이면 �
 - 전부 성공: `✅ [luckyon] <DATE> <회차> 발행 완료 — KO 카드N장·media <id> / EN 카드N장·media <id>`
 - 일부 성공: `⚠️ [luckyon] <DATE> <회차> 발행 일부 성공 — KO: <요약> · EN: <요약>. 수동 확인 필요`
 - 전부 실패: `❌ [luckyon] <DATE> <회차> 발행 실패 — <사유 한 줄>. 수동 확인 필요`
+- 휴장으로 건너뜀(평일판 · 2026-12-20~ · `ROUTINE_PROMPT.md` «0. 건너뛰는 회차인지»): `⏭️ [luckyon] <DATE> <회차> 건너뜀 — <skip-session.mjs 가 찍은 사유>`
 
 **폴백**: 카카오톡 도구를 못 쓰면(헤드리스 세션에서 미로드일 수 있음) 건너뛰지 말고 **PushNotification 으로 동일 내용**을 보낸다.
 

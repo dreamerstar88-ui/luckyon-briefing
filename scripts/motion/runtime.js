@@ -879,7 +879,7 @@
       }
       bot.forEach((e, i) => show(e, s0 + 0.2 + i * 0.15, 0.3));
       // 위 글: 다음 브리핑(노란 점) 먼저, 그다음 쉬는 날 묶음마다 「주말」 · 「휴장」 — 브리핑 글과 겹치면 그 오른쪽으로 민다
-      const sat = !pm && wd0 === 6, bm = pm ? 32 * 60 : sat ? 13 * 60 : (window.BRIEF_PM_HOUR || 20) * 60;
+      const sat = !pm && wd0 === 6, bm = window.MOTION_NEXT ? window.MOTION_NEXT.minutes : pm ? 32 * 60 : sat ? 13 * 60 : (window.BRIEF_PM_HOUR || 20) * 60;   // MOTION_NEXT = 휴장 건너뛰기를 반영한 다음 회차(animate-card.mjs · 2026-12-20)
       nb(bm, '#ffc400', s0 + 0.7);
       const BL = lab2(sat ? (EN ? '13:00 week in review' : '13:00 한 주 결산') : `${hhmm(bm)} ${W9.next}`, xb(bm) + 14, 'l', Y - 36, '#ffc400', '700'); show(BL, s0 + 0.8, 0.3);
       const runs = []; for (let k = 0; k < ahead; k++) { const d = (wd0 + k) % 7, kind = d === 0 || d === 6 ? 'wk' : 'hol', m0 = k ? k * 1440 : b0, m1 = (k + 1) * 1440; const r = runs.at(-1); if (r && r.kind === kind) r.m1 = m1; else runs.push({ kind, m0, m1 }); }
@@ -1029,8 +1029,10 @@
     }
     // 저녁 회차 출발 시각: 12-08 사용자 「저녁판을 19시 예약 … 12시간마다」 → 카드 표기는 지금 규칙(예약 + 1시간 · 아침 07:00 예약 = 「아침 8시」)대로 20시.
     // 옛 예약(20:00 예약 · 「밤 9시」)으로 볼 때는 window.BRIEF_PM_HOUR = 21
-    const now = pm ? (window.BRIEF_PM_HOUR || 20) : 8, U = h => (EN ? `${h}h` : `${h}시간`);
-    const next = hN + (pm ? 24 : 0), hrs = next - now; if (!(hrs > 0 && hrs < 24)) return null;
+    let now = pm ? (window.BRIEF_PM_HOUR || 20) : 8, next = hN + (pm ? 24 : 0);
+    // 휴장으로 다음 회차를 건너뛰는 날(2026-12-20): 문구에서 짐작하지 않고 animate-card.mjs 가 넘긴 값 — 24시간이 넘으면(금 아침 → 토 오후 1시) 시계를 그리지 않고 앞 판
+    if (window.MOTION_NEXT) { now = window.MOTION_NEXT.fromHour; next = window.MOTION_NEXT.minutes / 60; }
+    const U = h => (EN ? `${h}h` : `${h}시간`), hrs = next - now; if (!(hrs > 0 && hrs < 24)) return null;
     const FF = getComputedStyle(main).fontFamily, NS = 'http://www.w3.org/2000/svg';
     const mk = (css, inner, g) => { const e = document.createElement('div'); Object.assign(e.style, { position: 'absolute', zIndex: '20', fontFamily: FF, whiteSpace: 'nowrap', boxSizing: 'border-box' }, css); if (inner != null) e.textContent = inner; e.dataset.c10 = g || '1'; document.body.append(e); return e; };
     const CX = 540, CY = 205, RR = 105; window._ring = { CX, CY, RR };
