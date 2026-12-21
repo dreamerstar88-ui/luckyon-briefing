@@ -90,7 +90,7 @@ fs.rmSync(path.join(root, 'cards', tmp), { recursive: true, force: true });
 console.log(`움직이는 카드 ${ok}/${cards.length} [${lang} ${session}] · ${((Date.now() - t0) / 1000).toFixed(0)}초`);
 
 // 릴스 — 2026-12-14 아침부터 평일판은 캐러셀 대신 10장을 이은 세로 릴스 한 편만 올린다(12-13 사용자 결정, publish-instagram.mjs).
-// 12-13 시안(브리핑 모션그래픽 시안_2026-12-06/세로릴스_움직이는카드_12월11일아침)과 같은 설정: 1080×1920 · 카드 위 끝 y=134 ·
+// 12-13 시안(브리핑 모션그래픽 시안_2026-12-06/세로릴스_움직이는카드_12월11일아침)과 같은 설정: 1080×1920 · 카드 위 끝 y=134(2026-12-21 부터 카드를 110% 로 키움 — 아래 pad 줄) ·
 // 바깥 #08090c(카드 아래 가장자리 색) · 장마다 6초. mp4 가 없는 장은 그 장 PNG 를 6초 멈춘 화면으로 넣는다.
 // 소리 — 2026-12-15 아침부터 배경음악(12-14 사용자 〔내일 아침부터 배경음악이 들어가게〕): assets/audio/brief-reel-bgm.m4a 를 그대로 붙인다.
 // 이미 60초로 다 섞어 둔 파일이다(1분 120박 · 리듬 6.0초 진입 · 장이 바뀌는 9곳에 종이 넘김 소리 · -14 LUFS · 56~60초 서서히 줄임 ·
@@ -106,7 +106,10 @@ for (let n = 1; n <= 10; n++) {
 }
 if (!fs.existsSync(bgm)) console.log(`릴스 못 만듦 — 배경음악 파일이 없음(${path.relative(root, bgm)}) → 소리 없이 만들지 않는다. main 에 그 파일이 있는지 본다`);
 else if (chains.length === 10) {
-  const pad = 'pad=1080:1920:0:134:color=0x08090c,setsar=1';
+  // 2026-12-21 사용자 「110%로 적용」: 카드(4:5)를 110%(1188×1486)로 키워 좌우 54px 를 잘라 내고 위 끝 134 에 둔다 — 카드 아래 끝이
+  // 인스타 글 · 버튼이 덮는 선(1620, backtest-reels/docs/제작 틀.md)에 닿는다. 카드 안 글 · 칸은 좌우 70px 안쪽이라(20장 실측) 잘리지 않고 여백 22px.
+  // 크기를 정해 키우므로 2배 크기(2160×2700) PNG 로 대신 넣는 장도 같은 자리에 온다. 전에는 1350 그대로 붙여 아래 436px 이 비었다
+  const pad = 'scale=1188:1486:flags=lanczos,crop=1080:1486:54:0,pad=1080:1920:0:134:color=0x08090c,setsar=1';
   const fc = chains.map((c, i) => `[${i}:v]${c}${pad}[v${i}]`).join(';') + ';' + chains.map((_, i) => `[v${i}]`).join('') + 'concat=n=10:v=1:a=0[v]';
   const q = spawnSync(ffPath, ['-hide_banner', '-loglevel', 'error', '-y', ...ins, '-i', bgm,
     '-filter_complex', fc, '-map', '[v]', '-map', '10:a', '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p',
