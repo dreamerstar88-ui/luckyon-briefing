@@ -144,6 +144,28 @@ function checkData(d, name) {
       }
     }
   }
+  // 6장 채우는 규칙(2026-12-21 사용자 「적용해」 — FORMAT_BRIEFING 「6장 채우는 규칙」): 발표된 실적 · 지표가 먼저, 남는 칸만 정한 순서의 주요 지수(group "index").
+  // 12-04 · 12-11 · 12-21 저녁판이 그날 발표를 빼고(또는 8장으로 돌리고) 지수로 6장을 채웠다
+  if ((ses === 'am' || ses === 'pm') && day >= '2026-12-22') {
+    const sec6 = (d.sections || []).find(x => x.title_ko === '실적 · 지표 발표');
+    if (sec6) {
+      const st6 = sec6.stats || [], IDX = /닛케이|상하이종합|항셍|가권|ASX|니프티|다우|러셀|유로스톡스|DAX|FTSE|코스피|코스닥|나스닥|S&P|SOX|필라델피아 반도체/;
+      const OK = { pm: ['닛케이225', '상하이종합', '항셍지수', '대만 가권', '호주 ASX200', '인도 니프티50'], am: ['다우', '러셀2000', '유로스톡스50', 'DAX', 'FTSE100'] }[ses];
+      const mk = (d.markets || []).map(m => String(m.label || '').toLowerCase());
+      const MK = { kospi: '코스피', kosdaq: '코스닥', nasdaq: '나스닥', 's&p 500': 'S&P', sox: 'SOX' };
+      const rel = st6.filter(x => x.group !== 'index').length;
+      st6.forEach((x, i) => {
+        const lb = String(x.label_ko || ''), p = `.sections[6장].stats[${i}]`;
+        if (x.group !== 'index' && IDX.test(lb) && !/금리|국채|수익률|실적|매출|순이익|EPS/.test(lb)) found.push([p, '6장 지수 칸은 "group":"index" 를 붙인다(발표 칸 뒤 · 「주요 지수」 표시 — FORMAT_BRIEFING 「6장 채우는 규칙」)', lb]);
+        if (x.group === 'index') {
+          if (!OK.some(k => lb.includes(k))) found.push([p, `6장 주요 지수는 정한 목록만(${ses}: ${OK.join(' → ')})`, lb]);
+          for (const [en, ko2] of Object.entries(MK)) if (mk.some(m => m.startsWith(en)) && lb.includes(ko2)) found.push([p, '2장에 있는 지수를 6장에 다시 넣지 않는다', lb]);
+        }
+      });
+      if (rel >= 6 && st6.some(x => x.group === 'index')) found.push(['.sections[6장]', `발표가 ${rel}개로 6칸이 차는데 지수를 더했다 — 지수는 남는 칸만`, '']);
+      if (st6.filter(x => x.group === 'index').length > Math.max(0, 6 - rel)) found.push(['.sections[6장]', `지수가 남는 칸(${Math.max(0, 6 - rel)}칸)보다 많다`, '']);
+    }
+  }
   // 5장 · 6장 형식(2026-12-10~): 12-10 아침에 5장 비중 줄이 빠지고, 6장 8칸 중 6칸에 이전 값 · 8칸 모두 발표 시각이 없어
   // 비중 줄이 안 나오고 칸이 한꺼번에 켜졌다 — FORMAT_BRIEFING 「6장 칸 형식」 · ROUTINE_PROMPT 5 · 6장 줄
   if (day >= '2026-12-10' && Array.isArray(d.sections)) {

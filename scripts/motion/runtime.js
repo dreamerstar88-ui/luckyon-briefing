@@ -473,26 +473,32 @@
   // 판이 먼저 깔린다(새 값 자리엔 예상치가 흐리게 — 예상치가 없으면 직전 값) → 발표 · 마감 시각 순서대로 칸이 켜지며 숫자가 실제 값으로 바뀐다.
   // 같은 시각에 나온 것(고용보고서 4칸 · 미시간대 2칸)은 함께 켜진다. 머리 오른쪽 시각 알약이 지금 몇 시 발표분인지 보여 준다.
   // 시각: 아침은 칸 글의 「M/D HH:MM」, 저녁 지수는 「○○ 마감」 도시의 마감 순서(KST) — 시각은 순서에만 쓰고 화면엔 날짜 · 도시만.
-  const CLOSE = { 시드니: 1400, 타이베이: 1430, 도쿄: 1530, 상하이: 1600, 홍콩: 1700, 뭄바이: 1900 };   // 12-08 확인: 시드니 16:00 AEDT · 상하이 15:00 · 홍콩 16:00 · 뭄바이 15:30 IST(IG · CMC 거래 시간표), 도쿄 15:30 · 타이베이 13:30 은 제 지식(검색 결과는 15:00 · 13:25 — 어느 쪽이든 순서는 같다)
+  const CLOSE = { 시드니: 1400, 타이베이: 1430, 도쿄: 1530, 상하이: 1600, 홍콩: 1700, 뭄바이: 1900, 런던: 130, 프랑크푸르트: 130, 뉴욕: 600 };   // 런던 · 프랑크푸르트 · 뉴욕(아침판 지수 · 2026-12-21)은 한국시간 겨울 마감 — 순서에만 쓴다   // 12-08 확인: 시드니 16:00 AEDT · 상하이 15:00 · 홍콩 16:00 · 뭄바이 15:30 IST(IG · CMC 거래 시간표), 도쿄 15:30 · 타이베이 13:30 은 제 지식(검색 결과는 15:00 · 13:25 — 어느 쪽이든 순서는 같다)
   const ACC = '#ffc400';
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const CITY_EN = { sydney: '시드니', taipei: '타이베이', tokyo: '도쿄', shanghai: '상하이', 'hong kong': '홍콩', mumbai: '뭄바이' };
+  const CITY_EN = { sydney: '시드니', taipei: '타이베이', tokyo: '도쿄', shanghai: '상하이', 'hong kong': '홍콩', mumbai: '뭄바이', london: '런던', frankfurt: '프랑크푸르트', 'new york': '뉴욕' };
   const dataBoard = (grid, s0) => {
     const tiles = [...grid.children], n = tiles.length, EN6 = !/[가-힣]/.test(document.body.textContent);
-    const dm = (document.body.innerText || '').match(/\d{4}\.(\d{2})\.(\d{2})\(/), day = dm ? [+dm[1], +dm[2]] : [1, 1];
+    // 카드 위 날짜 — 한국어 「2026.12.04(금)」, 영어 「Fri, Dec 4, 2026」(2026-12-21: 영어를 못 읽어 1월 1일이 되어 지수 칸 알약이 「Jan 1 Hong Kong close」로 나왔다)
+    const dm = (document.body.innerText || '').match(/\d{4}\.(\d{2})\.(\d{2})\(/), de = !dm && (document.body.innerText || '').match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2}),\s*\d{4}/);
+    const day = dm ? [+dm[1], +dm[2]] : de ? [MON.indexOf(de[1]) + 1, +de[2]] : [1, 1];
     const SN = /^(\D*?)([+\-−]?)(\d[\d,]*(?:\.\d+)?)(.*)$/;
     const sval = s => { const m = String(s).match(/([+\-−]?)(\d[\d,]*(?:\.\d+)?)/); return m ? (m[1] === '-' || m[1] === '−' ? -1 : 1) * +m[2].replace(/,/g, '') : null; };
     const info = tiles.map(tl => {
-      const [lab, row, sub, ...more] = tl.children, val = row && row.children[0], dl = row && row.children[1], st = sub ? sub.textContent : '';
+      let [lab, row, sub, ...more] = tl.children, val = row && row.children[0], dl = row && row.children[1];
+      // 2026-12-21 새 칸(글자를 칸에 맞춰 키운 판): 값은 data-cur(실제) · data-pre(작게 쓴 이전 값), 꼬리표 data-dl, 보조 data-sub, 읽는 법 data-ref 로 찾는다 — 실제 값만 센다
+      const cu = tl.querySelector('[data-cur]'), pre = tl.querySelector('[data-pre]');
+      if (cu) { val = cu; dl = tl.querySelector('[data-dl]'); sub = tl.querySelector('[data-sub]'); more = [...tl.querySelectorAll('[data-ref]')]; }
+      const st = sub ? sub.textContent : '';
       let key = 0, chip = '';
       // 영어판 글은 「Dec 8 22:30」 · 「Tokyo close」라 한국어 꼴로 바꿔 읽는다 — 못 읽어 영어판 6장은 칸이 한꺼번에 켜졌다(12-09~10)
       let ds = [...st.matchAll(/(\d{1,2})\/(\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?/g)], city = (st.match(/(\S+)\s*마감/) || [])[1];
       if (!ds.length) ds = [...st.matchAll(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})(?:,?\s+(\d{1,2}):(\d{2}))?/g)].map(d => [d[0], String(MON.indexOf(d[1]) + 1), d[2], d[3], d[4]]);
-      if (!city) { const ce = st.match(/(Sydney|Taipei|Tokyo|Shanghai|Hong Kong|Mumbai)\s+close/i); if (ce) city = CITY_EN[ce[1].toLowerCase()]; }
+      if (!city) { const ce = st.match(/(Sydney|Taipei|Tokyo|Shanghai|Hong Kong|Mumbai|London|Frankfurt|New York)\s+close/i); if (ce) city = CITY_EN[ce[1].toLowerCase()]; }
       if (ds.length) { const d = ds[ds.length - 1], hm = d[3] != null ? +d[3] * 100 + +d[4] : 2359; let M = +d[1]; if (M - day[0] > 6) M -= 12; else if (day[0] - M > 6) M += 12; key = M * 1e6 + +d[2] * 1e4 + hm; /* 해 넘김은 렌더러 정렬과 같게 */ chip = EN6 ? `${MON[+d[1] - 1]} ${d[2]}${d[3] != null ? ` ${d[3]}:${d[4]} KST` : /Treasury/i.test(st) ? ' Treasury' : ''}` : d[3] != null ? `${d[1]}/${d[2]} ${d[3]}:${d[4]} 발표` : `${d[1]}/${d[2]} ${/고시/.test(st) ? '재무부 고시' : '발표'}`; }
       else if (city && CLOSE[city]) { key = day[0] * 1e6 + day[1] * 1e4 + CLOSE[city]; chip = EN6 ? `${MON[day[0] - 1]} ${day[1]} ${Object.keys(CITY_EN).find(k => CITY_EN[k] === city).replace(/\b\w/g, c => c.toUpperCase())} close` : `${day[0]}/${day[1]} ${city} 마감`; }
       const vt = val ? val.textContent : '', ar = vt.indexOf('→'), cur = (ar >= 0 ? vt.slice(ar + 1) : vt).trim();
-      const head = ar >= 0 ? vt.slice(0, ar + 1) + ' ' : '', prior = ar >= 0 ? sval(vt.slice(0, ar)) : sval((st.match(/(?:전일|prior)\s*([+\-−]?[\d,]+(?:\.\d+)?)/i) || [])[1] || '');
+      const head = ar >= 0 ? vt.slice(0, ar + 1) + ' ' : '', prior = ar >= 0 ? sval(vt.slice(0, ar)) : pre ? sval(pre.textContent) : sval((st.match(/(?:전일|prior)\s*([+\-−]?[\d,]+(?:\.\d+)?)/i) || [])[1] || '');
       // 예상치가 있으면 새 값 자리는 예상치로 기다렸다가 켜지며 실제 값으로 바뀐다 — 「이전 → 예상」 → 「이전 → 실제」(2026-12-10 사용자 「이전 -> 예상 으로 우선 넣고 불이 들어오면서 예상이 실제로 바뀌는거」)
       const em = st.match(/(?:예상|[Ee]st\.?)\s*([+\-−]?[$€£¥₩]?\d[\d,]*(?:\.\d+)?[A-Za-z%]*)/), est = em ? sval(em[1]) : null;
       return { tl, lab, row, sub, more, val, dl, key, chip, vt, cur, head, prior, est, estTxt: em ? em[1] : '', m: cur.match(SN) };

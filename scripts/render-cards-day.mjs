@@ -480,7 +480,7 @@ function card6() {
   // 12-08 사용자 「①로 바로 해」: 칸을 발표 · 마감 시각 순서(이른 것이 위)로 — 자리와 움직이는 카드에서 켜지는 순서가 같은 뜻(시간)이 되게.
   // 시각은 sub_ko 의 마지막 「M/D HH:MM」(시각이 없으면 그날 끝), 없으면 「○○ 마감」 도시의 마감 시각(한국시간). 둘 다 없으면 맨 뒤. 같은 시각은 원래 순서.
   // 마감 시각표는 scripts/motion/runtime.js 의 CLOSE 와 같다(출처도 거기).
-  const CLOSE_KST = { 시드니: 1400, 타이베이: 1430, 도쿄: 1530, 상하이: 1600, 홍콩: 1700, 뭄바이: 1900 };
+  const CLOSE_KST = { 시드니: 1400, 타이베이: 1430, 도쿄: 1530, 상하이: 1600, 홍콩: 1700, 뭄바이: 1900, 런던: 130, 프랑크푸르트: 130, 뉴욕: 600 };
   const [, cm, cd] = date.split('-').map(Number);
   const tkey = x => {
     const st = x.sub_ko || '', ds = [...st.matchAll(/(\d{1,2})\/(\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?/g)];
@@ -490,7 +490,8 @@ function card6() {
     if (M - cm > 6) M -= 12; else if (cm - M > 6) M += 12;   // 해 넘김(12월 발표를 1월 카드에)
     return M * 1e6 + D * 1e4 + hm;
   };
-  const all = (s.stats || []).map((x, i) => [x, tkey(x), i]).sort((a, b) => (a[1] - b[1]) || (a[2] - b[2])).map(a => a[0]);
+  // 2026-12-21 사용자: 발표된 실적 · 지표가 먼저(시각 순), 남는 칸의 주요 지수(group "index")는 그 뒤에 내용 파일 순서 그대로
+  const all = (s.stats || []).map((x, i) => [x, x.group === 'index' ? 1e12 + i : tkey(x), i]).sort((a, b) => (a[1] - b[1]) || (a[2] - b[2])).map(a => a[0]);
   // ref 는 회차마다 달라지지 않는 '읽는 법'이라 data/stat-refs.json 에 모아 두고 라벨로 찾아 채운다.
   // 콘텐츠가 직접 쓴 ref 가 있으면 그쪽이 이긴다.
   const autofilled = [];
@@ -503,37 +504,43 @@ function card6() {
   };
   const refs = all.map(refOf);
   if (autofilled.length && ko) console.log(`· 카드6 기준문구 자동 채움 ${autofilled.length}건: ${autofilled.join(' / ')}`);
-  const tile = (x, i, withRef) => {
+  // 2026-12-21 사용자 「카드 마다 빈공간이 많은데 … 수치 크기를 키우던가 해서 공간이 허전하지 않게」 → 「적용해」:
+  // 글자 단계(값 · 꼬리표 · 이름 · 보조 · 읽는 법 px)를 큰 것부터 넣어 보고 칸이 넘치면(세로 · 가로) 다음 단계. 마지막(38 …)이 12-07 사용자 「글씨크기 좀 줄이고」 크기
+  const Z = [[76, 40, 30, 26, 24], [68, 37, 29, 25, 23], [64, 35, 28, 24, 22], [60, 34, 28, 24, 22], [56, 32, 27, 23, 22], [52, 30, 26, 23, 22], [44, 28, 25, 22, 22], [38, 26, 24, 22, 22]];
+  // 「이전 → 실제」: 이전 값은 작고 흐리게(data-pre), 실제 값만 크게(data-cur) — 움직임(runtime.js dataBoard)이 이 표시로 찾아 실제 값만 센다
+  const bigVal = (v, z) => { const s0 = String(v ?? ''), ar = s0.indexOf('→');
+    return (ar < 0 ? '' : `<span data-pre="1" style="font-size:${Math.round(z * 0.42)}px; font-weight:700; color:${PAL.dim};">${esc(s0.slice(0, ar).trim())} →&nbsp;</span>`)
+      + `<span data-cur="1">${esc((ar < 0 ? s0 : s0.slice(ar + 1)).trim())}</span>`; };
+  const tile = (x, i, withRef, [zv, zd, zl, zs, zr]) => {
     const ref = withRef ? refs[i] : '';
     return `
-      <div data-box="타일 ${esc(t(x.label_ko, x.label_en))}" style="background:${PAL.tile}; border-radius:16px; padding:16px 22px; overflow:hidden; display:flex; flex-direction:column;">
-        <div style="font-size:24px; font-weight:700; color:${PAL.dim}; line-height:1.3;">${esc(t(x.label_ko, x.label_en))}</div>
-        <div style="display:flex; align-items:baseline; flex-wrap:wrap; row-gap:4px; column-gap:12px; margin-top:4px;">
-          <span style="font-size:38px; font-weight:900; color:${PAL.text}; line-height:1.15;">${esc(x.value)}</span>
-          ${tf(x.delta) ? `<span style="font-size:26px; font-weight:800; color:${dirColor(x.dir)}; line-height:1.15;">${esc(tf(x.delta))}</span>` : ''}
+      <div data-box="타일 ${esc(t(x.label_ko, x.label_en))}" style="background:${PAL.tile}; border-radius:16px; padding:12px 22px; overflow:hidden; display:flex; flex-direction:column;">
+        <div style="flex:none; font-size:${zl}px; font-weight:700; color:${PAL.dim}; line-height:1.3; display:flex; align-items:center; gap:10px; white-space:nowrap;">${esc(t(x.label_ko, x.label_en))}${x.group === 'index' ? `<span style="font-size:${Math.round(zl * 0.72)}px; font-weight:700; color:${PAL.bg}; background:${PAL.dim}; border-radius:6px; padding:2px 8px; line-height:1.3;">${ko ? '주요 지수' : 'Index'}</span>` : ''}</div>
+        <div style="flex:1 0 auto; display:flex; flex-direction:column; justify-content:center; padding:2px 0;">
+          <div data-val="1" style="font-size:${zv}px; font-weight:900; color:${PAL.text}; line-height:1.1; white-space:nowrap; letter-spacing:-0.01em;">${bigVal(x.value, zv)}</div>
+          <div style="display:flex; align-items:baseline; flex-wrap:wrap; column-gap:14px; row-gap:2px; margin-top:${Math.round(zv * 0.12)}px;">
+            ${tf(x.delta) ? `<span data-dl="1" style="font-size:${zd}px; font-weight:800; color:${dirColor(x.dir)}; line-height:1.2; white-space:nowrap;">${esc(tf(x.delta))}</span>` : ''}
+            ${t(x.sub_ko, x.sub_en) ? `<span data-sub="1" style="font-size:${zs}px; color:${PAL.faint}; line-height:1.35;">${esc(t(x.sub_ko, x.sub_en))}</span>` : ''}
+          </div>
         </div>
-        ${t(x.sub_ko, x.sub_en) ? `<div style="font-size:22px; color:${PAL.faint}; margin-top:6px; line-height:1.4;">${esc(t(x.sub_ko, x.sub_en))}</div>` : ''}
-        ${ref ? `<div style="margin-top:auto; padding-top:10px;"><div style="height:1px; background:${PAL.rule}; margin-bottom:8px;"></div>
-          <div style="font-size:22px; color:${PAL.dim}; line-height:1.35;">${esc(ref)}</div></div>` : ''}
+        ${ref ? `<div data-ref="1" style="flex:none; padding-top:10px;"><div style="height:1px; background:${PAL.rule}; margin-bottom:8px;"></div>
+          <div style="font-size:${zr}px; color:${PAL.dim}; line-height:1.35;">${esc(ref)}</div></div>` : ''}
       </div>`;
   };
-  // 2026-12-07 사용자 「6페이지는 글씨크기 좀 줄이고 총 8칸」 — 값 44→38 · 라벨 26→24 · 보조 24→22 · 읽는 법 28→22px.
   // 타일 줄은 본문 칸 남는 자리까지 늘어난다(같은 높이로) — 아래가 비지 않게.
-  const make = (n, withRef) => `
+  const make = (n, withRef, z) => `
   ${bg(6)}${header()}${main(`
     ${kicker(tf(C.econ_kicker) || 'EARNINGS · DATA')}
     ${title(tf(C.econ_title) || t('실적 · 지표 발표', 'Earnings & Data'), 50)}
     ${subline(tf(C.econ_sub))}
-    <div style="flex:1 0 auto; display:grid; grid-template-columns:1fr 1fr; grid-auto-rows:1fr; gap:14px; margin-top:26px;">${all.slice(0, n).map((x, i) => tile(x, i, withRef)).join('')}
+    <div style="flex:1 0 auto; display:grid; grid-template-columns:1fr 1fr; grid-auto-rows:1fr; gap:14px; margin-top:26px;">${all.slice(0, n).map((x, i) => tile(x, i, withRef, z)).join('')}
     </div>
     ${noteBlock(t(s.note_ko, s.note_en))}`)}
   ${footer(6)}`;
   // 6장 10칸(12-08 사용자 「실적.지표발표 10칸으로」)
   const N = Math.min(all.length, LIMITS.econ), N6 = Math.min(all.length, 6), N4 = Math.min(all.length, 4);
-  return uniq([N, N6, N4]).flatMap(n => [
-    V(make(n, true), n < N ? `${n}칸으로 줄임` : ''),
-    V(make(n, false), n < N ? `${n}칸 · 읽는 법 줄 뺌` : '타일 아래 읽는 법 줄 뺌'),
-  ]);
+  return uniq([N, N6, N4]).flatMap(n => [true, false].flatMap(r => Z.map(z =>
+    V(make(n, r, z), `값 ${z[0]}px${r ? '' : ' · 읽는 법 줄 뺌'}${n < N ? ` · ${n}칸으로 줄임` : ''}`))));
 }
 
 // ══════════════════════════════════════════════════════════
