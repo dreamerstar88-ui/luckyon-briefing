@@ -1035,9 +1035,14 @@
     const U = h => (EN ? `${h}h` : `${h}시간`), hrs = next - now; if (!(hrs > 0 && hrs < 24)) return null;
     const FF = getComputedStyle(main).fontFamily, NS = 'http://www.w3.org/2000/svg';
     const mk = (css, inner, g) => { const e = document.createElement('div'); Object.assign(e.style, { position: 'absolute', zIndex: '20', fontFamily: FF, whiteSpace: 'nowrap', boxSizing: 'border-box' }, css); if (inner != null) e.textContent = inner; e.dataset.c10 = g || '1'; document.body.append(e); return e; };
-    const CX = 540, CY = 205, RR = 105; window._ring = { CX, CY, RR };
+    // 2026-12-21 사용자 〔아래 공간을 너무 비웠다〕 → 「그려준 대로 고쳐」: 시계(위 끝 = CY − 111, 「지금 20:00」 글자)부터 마무리 칸 마지막 줄까지를
+    // 머리 아래(0) ~ 바닥 줄 위(1230) 가운데로 — 본문을 D 만큼 내리고(위 여백을 2D 늘림 · 칸이 가운데 정렬이라 D 만큼 내려감) 시계도 D 만큼 내린다
+    const lastB = Math.max(...ks.map(e => e.getBoundingClientRect().bottom));
+    const D = Math.max(0, Math.round((1230 - (205 - 111) - lastB) / 2));
+    if (D) main.style.paddingTop = `${parseFloat(getComputedStyle(main).paddingTop) + 2 * D}px`;
+    const CX = 540, CY = 205 + D, RR = 105; window._ring = { CX, CY, RR };
     const ang = h => (h % 24) / 24 * 2 * Math.PI, P = (h, r) => [CX + r * Math.sin(ang(h)), CY - r * Math.cos(ang(h))];
-    const sv = document.createElementNS(NS, 'svg'); sv.setAttribute('width', '1080'); sv.setAttribute('height', '420');
+    const sv = document.createElementNS(NS, 'svg'); sv.setAttribute('width', '1080'); sv.setAttribute('height', String(420 + D));
     Object.assign(sv.style, { position: 'absolute', left: '0', top: '0', overflow: 'visible', zIndex: '19' }); sv.dataset.c10 = 'svg';
     const el = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); sv.append(e); return e; };
     const ringG = [el('circle', { cx: CX, cy: CY, r: RR, fill: 'none', stroke: 'rgba(246,244,240,0.14)', 'stroke-width': 12 })];

@@ -208,10 +208,14 @@ function card2() {
               color:${PAL.text}; line-height:1.16; letter-spacing:-0.02em; z-index:2;">${esc(txt)}</div>`;
   const sublineAt = (y, txt) => txt ? `
   <div style="position:absolute; left:${M}px; right:${M}px; top:${y}px; font-size:17px; color:${PAL.dim}; z-index:2;">${esc(txt)}</div>` : '';
-  const noteAt = (txt, bottom = 132) => txt ? `
-  <div style="position:absolute; left:${M}px; right:${M}px; bottom:${bottom}px; z-index:2;">
+  // 각주는 칸 자리(gy ~ 칸 끝 + 24px)를 잡아 둔 틀의 바닥에 붙인다 — 칸을 키우다 각주와 겹치면 틀이 넘쳐(data-main) 다음 판으로 간다(2026-12-21)
+  const noteAt = (txt, gridH, bottom = 132) => txt ? `
+  <div data-main="2장 칸 · 각주" style="position:absolute; left:${M}px; right:${M}px; top:${gy}px; bottom:${bottom}px; display:flex; flex-direction:column; z-index:2; pointer-events:none;">
+    <div style="flex:none; height:${gridH + 24}px;"></div>
+    <div style="flex:none; margin-top:auto;">
     <div style="height:1px; background:${PAL.rule}; margin-bottom:22px;"></div>
     <div style="font-size:18px; line-height:1.55; color:${PAL.body};">※ ${esc(txt)}</div>
+    </div>
   </div>` : '';
 
   const Mk = Object.fromEntries((C.markets || []).map(m => [m.label, m]));
@@ -221,7 +225,9 @@ function card2() {
   const rest = (C.tile_rest || []).filter(k => Mk[k]);
 
   const gy = 292, gap = 16, total = W - M * 2;
-  const bw = Math.round(total * 0.585), sw = total - bw - gap, bh = 340;
+  const bw = Math.round(total * 0.585), sw = total - bw - gap;
+  // 2026-12-21 사용자 〔아래 공간을 너무 비웠다〕 → 「그려준 대로 고쳐」: 남는 자리만큼 칸을 키운다(큰 칸 380 · 작은 칸 211 부터)
+  const make2 = (bh, h2) => {
 
   const chart = C.chart_series_values
     ? proLine(C.chart_series_values, C.chart_series_labels, {
@@ -260,8 +266,8 @@ function card2() {
     </div>`;
   };
 
-  const h2 = 196, y2 = gy + bh + gap, y3 = y2 + h2 + gap;
-  return [V(`
+  const y2 = gy + bh + gap, y3 = y2 + h2 + gap;
+  return `
   ${bg(2)}${header()}
   ${kickerAt(132, 'MARKETS AT A GLANCE')}
   ${titleAt(168, t('시장 한눈에', 'Markets at a Glance'))}
@@ -277,8 +283,10 @@ function card2() {
   <div style="position:absolute; left:${M + bw + gap}px; top:${gy}px; width:${sw}px; height:${bh}px; z-index:2;">${sideTiles}</div>
   ${rest.slice(0, 4).map((k, i) => tile(k, i, 4, h2, y2)).join('')}
   ${rest.slice(4, 8).map((k, i, a) => tile(k, i, a.length >= 4 ? 4 : 3, h2, y3)).join('')}
-  ${noteAt(t(C.market_note_ko, C.market_note_en), 150)}
-  ${footer(2)}`)];
+  ${noteAt(t(C.market_note_ko, C.market_note_en), bh + 2 * (gap + h2), 150)}
+  ${footer(2)}`;
+  };
+  return [V(make2(380, 211), '칸 키움 380 · 211'), V(make2(360, 204), '칸 키움 360 · 204'), V(make2(340, 196))];
 }
 
 // ══════════════════════════════════════════════════════════
@@ -351,7 +359,9 @@ function card3() {
     ${flows ? `${label(flowLabel)}${barGrid(flows)}` : ''}
     ${noteBlock(t(s.note_ko, s.note_en), tightNote)}`)}
   ${footer(3)}`;
-  return [V(make()), V(make({ tightNote: true }), '각주 위 여백 줄임'), V(make({ chartH: 210 }), '차트 높이 줄임'), V(make({ chartH: 180 }), '차트 높이 줄임'),
+  // 2026-12-21: 남는 자리가 있으면 차트를 키운다(480 → 256) — 넘치지 않는 첫 판. 그래도 넘치면 아래 판(각주 여백 · 차트 줄임)
+  return [V(make({ chartH: 480 }), '차트 480'), V(make({ chartH: 440 }), '차트 440'), V(make({ chartH: 400 }), '차트 400'), V(make({ chartH: 360 }), '차트 360'), V(make({ chartH: 320 }), '차트 320'),
+          V(make()), V(make({ tightNote: true }), '각주 위 여백 줄임'), V(make({ chartH: 210 }), '차트 높이 줄임'), V(make({ chartH: 180 }), '차트 높이 줄임'),
           V(make({ withBreadth: false }), '등락 종목수 뺌'), V(make({ chartH: 210, withBreadth: false }), '등락 종목수 뺌 · 차트 높이 줄임')];
 }
 
@@ -559,7 +569,9 @@ function cardItems(n, sectionName, kick, ttl, style) {
   ${footer(n)}`;
   };
   const N = Math.min((s.items || []).length, LIMITS.items);
-  return [V(make(N, false, 30)), V(make(N, true, 30), '본문 첫 문장까지'), V(make(N, true, 22), '본문 첫 문장까지 · 간격 줄임'),
+  // 2026-12-21: 남는 자리가 있으면 항목 간격을 벌린다(48 → 30) — 넘치지 않는 첫 판
+  return [V(make(N, false, 48), '간격 48'), V(make(N, false, 44), '간격 44'), V(make(N, false, 40), '간격 40'), V(make(N, false, 36), '간격 36'),
+          V(make(N, false, 30)), V(make(N, true, 30), '본문 첫 문장까지'), V(make(N, true, 22), '본문 첫 문장까지 · 간격 줄임'),
           ...Array.from({ length: N }, (_, k) => N - 1 - k).map(b => V(make(N, true, 22, b), b ? `본문은 앞 ${b}건만` : '제목만')),
           V(make(Math.min(N, 4), true, 30), '4건으로 줄임')];
 }
