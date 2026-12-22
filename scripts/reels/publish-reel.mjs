@@ -13,6 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { igAccount } from '../lib/ig-account.mjs';
 
 const argv = process.argv.slice(2);
 const DRY = argv.includes('--dry-run');
@@ -39,8 +40,7 @@ function required(k) {
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const TOKEN = DRY ? 'dry' : required('IG_ACCESS_TOKEN');
-const IG_USER = DRY ? 'dry' : required('IG_USER_ID');
+const { token: TOKEN, user: IG_USER } = DRY ? { token: 'dry', user: 'dry' } : igAccount(lang);   // 영어판은 2027-01-01 부터 새 계정
 const PAGES = required('PAGES_BASE_URL').replace(/\/$/, '');
 const VER = process.env.GRAPH_VERSION || 'v21.0';
 const BASE = `https://graph.instagram.com/${VER}`;
