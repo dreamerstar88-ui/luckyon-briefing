@@ -42,7 +42,8 @@ window.wkOverflow = () => {
     $$('*', s).forEach(e => { if (!e.children.length && e.textContent.trim()) { const b = e.getBoundingClientRect();
       if (b.width && (b.right > sb.right - 40 || b.left < sb.left + 40 || b.bottom > sb.top + 1620))
         r.push(`${s.id}: 「${e.textContent.trim().slice(0, 24)}」 오른쪽 ${Math.round(b.right - sb.left)} · 아래 ${Math.round(b.bottom - sb.top)}`); } });
-    $$('[data-row]', s).forEach(row => { if (row.scrollWidth > row.clientWidth + 1) r.push(`${s.id}: 「${row.textContent.trim().slice(0, 24)}」 한 줄이 칸보다 ${row.scrollWidth - row.clientWidth}px 넓다`);
+    $$('[data-row]', s).forEach(row => { const tall = Math.max(0, ...[...row.children].map(c => c.offsetHeight)) - row.clientHeight; if (tall > 2) r.push(`${s.id}: 「${row.textContent.trim().slice(0, 24)}」 글이 줄 높이를 ${tall}px 넘어 아랫줄과 겹친다`);
+      if (row.scrollWidth > row.clientWidth + 1) r.push(`${s.id}: 「${row.textContent.trim().slice(0, 24)}」 한 줄이 칸보다 ${row.scrollWidth - row.clientWidth}px 넓다`);
       const k = [...row.children].filter(c => c.textContent.trim()).map(c => { const g = document.createRange(); g.selectNodeContents(c); return g.getBoundingClientRect(); });
       for (let i = 1; i < k.length; i++) if (k[i - 1].width && k[i].width && k[i].left < k[i - 1].right - 2 && k[i].top < k[i - 1].bottom - 4 && k[i - 1].top < k[i].bottom - 4)
         r.push(`${s.id}: 「${row.textContent.trim().slice(0, 24)}」 칸끼리 겹침`); }); });

@@ -12,11 +12,15 @@
 // Graph API 의 alt_text 상한(1,000자) 대비 여유를 둔다.
 const MAX = 900;
 
-export function buildAltTexts(content, lang) {
+import { isNy, nyContent } from './ny-time.mjs';
+
+export function buildAltTexts(content, lang, date = '', session = content.session) {
   // 주말(sat·sun)은 sections 배열이 없는 고정 10장 편성이라 완전히 다른 필드를 읽는다.
   // sat 은 indexes[] 가, sun 은 week{} 가 있는 것으로 구분한다(둘 다 cover{} 는 공유).
   if (content.cover && Array.isArray(content.indexes)) return satAltTexts(content, lang);
   if (content.cover && content.week) return sunAltTexts(content, lang);
+  // 영어판은 카드와 같은 뉴욕 시각(2026-12-23 회차부터)
+  if (isNy(lang, date) && (session === 'am' || session === 'pm')) content = nyContent(content, date, session);
   return weekdayAltTexts(content, lang);
 }
 

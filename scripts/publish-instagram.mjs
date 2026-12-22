@@ -84,7 +84,7 @@ if (caption) {
 }
 
 // 슬라이드별 대체 텍스트 (생성 로직·이유는 scripts/lib/alt-text.mjs 참고)
-const altTexts = buildAltTexts(content, lang);
+const altTexts = buildAltTexts(content, lang, date, session);
 
 // 로컬에 렌더된 카드 수를 세어 슬라이드 수를 정한다 (구버전 7장 / 신버전 8장 모두 대응)
 const cardSubPath = session ? `cards/${date}/${session}/${lang}` : `cards/${date}/${lang}`;

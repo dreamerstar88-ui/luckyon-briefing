@@ -53,7 +53,7 @@ if (!fs.existsSync(contentPath)) {
   process.exit(1);
 }
 const content = JSON.parse(fs.readFileSync(contentPath, 'utf8'));
-const expected = buildAltTexts(content, lang);
+const expected = buildAltTexts(content, lang, date, session);
 const caption = lang === 'ko' ? content.caption_ko : content.caption_en;
 
 async function get(pathPart, params = {}) {

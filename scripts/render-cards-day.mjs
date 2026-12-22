@@ -29,6 +29,8 @@ import {
 import { layoutProbe } from './lib/card-check.mjs';
 import { lookupRef } from './lib/stat-refs.mjs';
 import { igHandle } from './lib/ig-account.mjs';
+import { isNy, nyContent, nyOffset } from './lib/ny-time.mjs';
+import { nextBrief } from './skip-session.mjs';
 // 릴스용 늘린 판(2026-12-22 사용자 「10장 모두 바꿔」): CARD_H=1388 이면 카드를 세로로 38px 늘리고 바닥 줄을 28px 내린다 — 본문 칸이 66px 커진다.
 // 휴대폰 실측(12-22 아침 릴스 · 사용자 캡처)에서 바닥 줄과 인스타 아이디 사이가 132px 비어 있었다. 사진 카드(4:5 · 1350)는 그대로 — animate-day 만 이 값을 넘긴다
 const H = +(process.env.CARD_H || H0), TALL = H > H0, MB = TALL ? 102 : 130;
@@ -38,7 +40,9 @@ const lang = process.argv[3] || 'ko';
 const session = process.argv[4];
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-const C = JSON.parse(fs.readFileSync(path.join(root, 'content', `${date}-${session}.json`), 'utf8'));
+const C0 = JSON.parse(fs.readFileSync(path.join(root, 'content', `${date}-${session}.json`), 'utf8'));
+const NY = isNy(lang, date);   // 영어판은 2026-12-23 회차부터 뉴욕 시각 · 영어 로고(lib/ny-time.mjs)
+const C = NY ? nyContent(C0, date, session, nextBrief(date, session)?.en) : C0;
 const outDir = path.join(root, 'cards', date, session, lang);
 fs.mkdirSync(outDir, { recursive: true });
 
@@ -98,8 +102,9 @@ function coverSrc() {
 }
 
 // ── 공통 조각 ───────────────────────────────────────────────────────
-const BRAND_MAIN = `<img src="../../assets/brand/wordmark-briefing.png" style="height:23px; display:block;" alt="luckyon 브리핑">`;
-const BRAND_FOOT = `<img src="../../assets/brand/wordmark-briefing.png" style="height:17px; display:block; opacity:0.62;" alt="luckyon 브리핑">`;
+const LOGO = NY ? ['../../assets/brand/wordmark-briefing-en.png', 'luckyon briefing'] : ['../../assets/brand/wordmark-briefing.png', 'luckyon 브리핑'];
+const BRAND_MAIN = `<img src="${LOGO[0]}" style="height:23px; display:block;" alt="${LOGO[1]}">`;
+const BRAND_FOOT = `<img src="${LOGO[0]}" style="height:17px; display:block; opacity:0.62;" alt="${LOGO[1]}">`;
 
 const header = () => `
   <div style="position:absolute; left:${M}px; right:${M}px; top:52px; display:flex; justify-content:space-between; align-items:center; z-index:2;">
@@ -147,7 +152,7 @@ const noteBlock = (txt, tight = false) => txt ? `
 // 줄 끝에 「대비」·「기준」 한 낱말만 떨어지지 않게 붙인다.
 const glue = s => esc(s).replace(/ (대비|기준|종가)$/, '&nbsp;$1');
 
-const page = inner => `<!doctype html><html><head><meta charset="utf-8"><style>
+const page = inner => `<!doctype html><html${NY ? ` data-ny="${nyOffset(date, session)}" data-day="${date}"` : ''}><head><meta charset="utf-8"><style>
   *{box-sizing:border-box;margin:0;padding:0}
   ${FONT_CSS}
   html,body{width:${W}px;height:${H}px}
@@ -532,7 +537,7 @@ function card6() {
           <div data-val="1" style="font-size:${zv}px; font-weight:900; color:${PAL.text}; line-height:1.1; white-space:nowrap; letter-spacing:-0.01em;">${bigVal(x.value, zv)}</div>
           <div style="display:flex; align-items:baseline; flex-wrap:wrap; column-gap:14px; row-gap:2px; margin-top:${Math.round(zv * 0.12)}px;">
             ${tf(x.delta) ? `<span data-dl="1" style="font-size:${zd}px; font-weight:800; color:${dirColor(x.dir)}; line-height:1.2; white-space:nowrap;">${esc(tf(x.delta))}</span>` : ''}
-            ${t(x.sub_ko, x.sub_en) ? `<span data-sub="1" style="font-size:${zs}px; color:${PAL.faint}; line-height:1.35;">${esc(t(x.sub_ko, x.sub_en))}</span>` : ''}
+            ${t(x.sub_ko, x.sub_en) ? `<span data-sub="1"${x.kst ? ` data-kst="${x.kst}"` : ''} style="font-size:${zs}px; color:${PAL.faint}; line-height:1.35;">${esc(t(x.sub_ko, x.sub_en))}</span>` : ''}
           </div>
         </div>
         ${ref ? `<div data-ref="1" style="flex:none; padding-top:10px;"><div style="height:1px; background:${PAL.rule}; margin-bottom:8px;"></div>
@@ -615,7 +620,7 @@ function card9() {
       const hot = r.importance === 'high', last = i === rows.length - 1, detail = t(r.detail_ko, r.detail_en);
       return `
       <div style="display:flex; gap:24px; position:relative; padding-bottom:${last ? 0 : 30}px;">
-        <div style="flex:none; width:104px; text-align:right; font-size:28px; font-weight:900; line-height:1.25; color:${hot ? PAL.accent : PAL.dim}; font-variant-numeric:tabular-nums; padding-top:2px;">${esc(r.time)}</div>
+        <div${r.kst ? ` data-kst="${r.kst}"` : ''} style="flex:none; width:${NY ? 124 : 104}px; text-align:right; font-size:28px; font-weight:900; line-height:1.25; color:${hot ? PAL.accent : PAL.dim}; font-variant-numeric:tabular-nums; padding-top:2px;">${NY ? esc(r.time).replace(/(\d{1,2}:\d{2}) ([AP]M)$/, '<span style="white-space:nowrap">$1<span style="font-size:21px"> $2</span></span>') : esc(r.time)}</div>
         <div style="position:relative; width:2px; background:${PAL.rule}; flex:none;">
           <div style="position:absolute; left:-7px; top:10px; width:16px; height:16px; border-radius:50%; background:${hot ? PAL.accent : PAL.bg}; border:3px solid ${hot ? PAL.accent : PAL.dim};"></div>
           ${last ? `<div style="position:absolute; left:-1px; top:28px; bottom:0; width:2px; background:${PAL.bg};"></div>` : ''}
@@ -632,7 +637,7 @@ function card9() {
       ${ICONS.clock(28, PAL.accent)}
       <div style="flex:1; min-width:0; display:flex; flex-wrap:wrap; align-items:baseline; column-gap:12px;">
         <div style="font-size:24px; font-weight:700; color:${PAL.text}; line-height:1.4;">${esc(t(mh.title_ko, mh.title_en))}</div>
-        <div style="font-size:24px; color:${PAL.body}; line-height:1.4;">${(t(mh.lines_ko, mh.lines_en) || []).map(nb).join('<br>')}</div>
+        <div${mh.kst ? ` data-kst="${esc(mh.kst)}"` : ''} style="font-size:24px; color:${PAL.body}; line-height:1.4;">${(t(mh.lines_ko, mh.lines_en) || []).map(nb).join('<br>')}</div>
       </div>
     </div>` : ''}`)}
   ${footer(9)}`;
@@ -649,7 +654,7 @@ function card10() {
   return [V(`
   <div data-main="마무리" style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
               text-align:center; padding:80px ${M}px; z-index:2;">
-    <img src="../../assets/brand/wordmark-briefing.png" style="height:44px; margin-bottom:40px;" alt="luckyon 브리핑">
+    <img src="${LOGO[0]}" style="height:44px; margin-bottom:40px;" alt="${LOGO[1]}">
     <div style="font-size:56px; font-weight:900; line-height:1.3; color:${PAL.text};">${esc(t(C.outro_tagline_ko, C.outro_tagline_en) || t('매일 아침·저녁, 경제와 AI를 한눈에 정리합니다', 'Economy & AI at a glance, every morning & night'))}</div>
     ${nb ? `<div style="font-size:34px; font-weight:700; color:${PAL.accent}; margin-top:44px;">${esc(nb)}</div>` : ''}
     <div style="font-size:36px; color:${PAL.body}; margin-top:56px; line-height:1.5;">

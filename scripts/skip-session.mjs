@@ -12,6 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isNy, toNy, dayDiff, h12, nyDateLabel } from './lib/ny-time.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const H = JSON.parse(fs.readFileSync(path.join(root, 'data', 'market-holidays.json'), 'utf8'));
@@ -42,12 +43,15 @@ export function nextBrief(date, session) {
     const days = Math.round((new Date(d + 'T00:00:00Z') - new Date(date + 'T00:00:00Z')) / 864e5), h = HOUR[s];
     const dayKo = days === 0 ? '오늘' : days === 1 ? '내일' : `${WD[wday(d)]}요일`;
     const partKo = { 8: '아침 8시', 13: '오후 1시', 20: '저녁 8시' }[h];
-    const timeEn = `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'} KST` + (days === 0 ? '' : days === 1 ? (s === 'am' ? '' : ' tomorrow') : ` ${WDE[wday(d)]}`);
-    const em = { am: '☀️', pm: '🌙', sat: '📊', sun: '🗓' }[s];
+    // 영어판은 뉴욕 시각(2026-12-23 회차부터 · lib/ny-time.mjs): 같은 날이거나 저녁 회차의 바로 다음 날 아침이면 시각만, 그 밖은 요일을 붙인다
+    const ny = isNy('en', date), a = toNy(date, HOUR[session]), b = toNy(d, h), gap = dayDiff(a.date, b.date);
+    const timeEn = ny ? `${h12(b.hh, b.mm, true)} ET` + (gap === 0 || (gap === 1 && b.hh < 12 && a.hh >= 12) ? '' : ` ${WDE[b.wd]}`)
+      : `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'} KST` + (days === 0 ? '' : days === 1 ? (s === 'am' ? '' : ' tomorrow') : ` ${WDE[wday(d)]}`);
+    const em = { am: '☀️', pm: '🌙', sat: '📊', sun: '🗓' }[s], emEn = ny ? { am: '🌙', pm: '☀️' }[s] || em : em;
     const subKo = { am: '미국장 마감 정리', pm: '미국장 개장 전', sat: '한 주 결산', sun: '이번 주 일정' }[s];
     const subEn = { am: 'US close wrap-up', pm: 'before the US open', sat: 'the week in review', sun: 'the week ahead' }[s];
     return { date: d, session: s, days, hour: h, fromHour: HOUR[session], minutes: days * 1440 + h * 60, phraseKo: `${dayKo} ${partKo}`, phraseEn: timeEn,
-      ko: `${em} 다음 브리핑 — ${dayKo} ${partKo}, ${subKo}`, en: `${em} Next brief — ${timeEn}, ${subEn}` };
+      ko: `${em} 다음 브리핑 — ${dayKo} ${partKo}, ${subKo}`, en: `${emEn} Next brief — ${timeEn}, ${subEn}`, ny: ny ? { day: WDE[b.wd], time: `${h12(b.hh, b.mm, true)} ET` } : null };
   }
   return null;
 }
@@ -67,20 +71,27 @@ function selfTest() {
   eq('2027-11-27 토 아침(금 조기 폐장 — 열림)', !!skipReason('2027-11-27', 'am'), false);
   // 다음 브리핑 문구: 평소 다섯 가지는 지금 문구(FORMAT_BRIEFING 「next_brief」 표)와 같아야 한다
   eq('평소 아침', nextBrief('2026-12-22', 'am').ko, '🌙 다음 브리핑 — 오늘 저녁 8시, 미국장 개장 전');
-  eq('평소 아침 영어', nextBrief('2026-12-22', 'am').en, '🌙 Next brief — 8 PM KST, before the US open');
+  eq('평소 아침 영어(12-22 까지)', nextBrief('2026-12-22', 'am').en, '🌙 Next brief — 8 PM KST, before the US open');
+  eq('평소 아침 영어(뉴욕 시각)', nextBrief('2026-12-23', 'am').en, '☀️ Next brief — 6 AM ET, before the US open');
+  eq('평소 저녁 영어(뉴욕 시각)', nextBrief('2026-12-23', 'pm').en, '🌙 Next brief — 6 PM ET, US close wrap-up');
+  eq('여름 저녁 영어(뉴욕 시각)', nextBrief('2027-07-07', 'pm').en, '🌙 Next brief — 7 PM ET, US close wrap-up');
+  eq('월 아침 → 저녁 영어(뉴욕 시각)', nextBrief('2027-01-11', 'sun').en, '☀️ Next brief — 6 AM ET, before the US open');
+  eq('날짜 줄 아침판', nyDateLabel('2026-12-23', 'am'), 'Tue, Dec 22, 2026 · Evening');
+  eq('날짜 줄 저녁판', nyDateLabel('2026-12-23', 'pm'), 'Wed, Dec 23, 2026 · Morning');
+  eq('날짜 줄 월요일판', nyDateLabel('2027-01-04', 'sun'), 'Jan 3, 2027 (Sun)');
   eq('평소 저녁', nextBrief('2026-12-22', 'pm').ko, '☀️ 다음 브리핑 — 내일 아침 8시, 미국장 마감 정리');
   eq('평소 저녁 영어', nextBrief('2026-12-22', 'pm').en, '☀️ Next brief — 8 AM KST, US close wrap-up');
   eq('금 저녁 → 토 아침', nextBrief('2026-12-18', 'pm').ko, '☀️ 다음 브리핑 — 내일 아침 8시, 미국장 마감 정리');
-  eq('토 아침 → 결산', nextBrief('2027-01-09', 'am').en, '📊 Next brief — 1 PM KST, the week in review');
-  eq('결산 → 월요일', nextBrief('2027-01-09', 'sat').en, '🗓 Next brief — 8 AM KST Monday, the week ahead');
+  eq('토 아침 → 결산', nextBrief('2027-01-09', 'am').en, '📊 Next brief — 11 PM ET, the week in review');
+  eq('결산 → 월요일', nextBrief('2027-01-09', 'sat').en, '🗓 Next brief — 6 PM ET Sunday, the week ahead');
   eq('결산 → 월요일 한국어', nextBrief('2027-01-09', 'sat').ko, '🗓 다음 브리핑 — 월요일 아침 8시, 이번 주 일정');
   eq('월 아침 → 저녁', nextBrief('2027-01-11', 'sun').ko, '🌙 다음 브리핑 — 오늘 저녁 8시, 미국장 개장 전');
   // 건너뛰는 회차를 지나치는 경우
   eq('12/25 금 아침 → 토 결산', nextBrief('2026-12-25', 'am').ko, '📊 다음 브리핑 — 내일 오후 1시, 한 주 결산');
-  eq('12/25 금 아침 → 토 결산 영어', nextBrief('2026-12-25', 'am').en, '📊 Next brief — 1 PM KST tomorrow, the week in review');
+  eq('12/25 금 아침 → 토 결산 영어', nextBrief('2026-12-25', 'am').en, '📊 Next brief — 11 PM ET Friday, the week in review');
   eq('12/24 목 저녁 → 금 아침', nextBrief('2026-12-24', 'pm').ko, '☀️ 다음 브리핑 — 내일 아침 8시, 미국장 마감 정리');
   eq('2027-01-18 월 저녁 → 화 저녁', nextBrief('2027-01-18', 'pm').ko, '🌙 다음 브리핑 — 내일 저녁 8시, 미국장 개장 전');
-  eq('2027-01-18 월 저녁 → 화 저녁 영어', nextBrief('2027-01-18', 'pm').en, '🌙 Next brief — 8 PM KST tomorrow, before the US open');
+  eq('2027-01-18 월 저녁 → 화 저녁 영어', nextBrief('2027-01-18', 'pm').en, '☀️ Next brief — 6 AM ET Tuesday, before the US open');
   eq('2027-03-26 금 저녁 → 토 결산', nextBrief('2027-03-26', 'pm').ko, '📊 다음 브리핑 — 내일 오후 1시, 한 주 결산');
   eq('시계 시간: 12/25 금 아침 → 29시간', nextBrief('2026-12-25', 'am').minutes / 60 - 8, 29);
   console.log(ok.length + '개 맞음' + (bad.length ? ` · ${bad.length}개 틀림\n  ` + bad.join('\n  ') : ''));
@@ -95,6 +106,6 @@ if (process.argv[1] && process.argv[1].replace(/\\/g, '/').endsWith('scripts/ski
     if (outOfRange(date)) console.log(`⚠ ${date} 는 휴장일 목록(data/market-holidays.json ${H.from} ~ ${H.to}) 밖이다 — 판정하지 않고 진행한다. 목록에 그 해를 채운다`);
     const why = skipReason(date, ses);
     if (why) { console.log(`⏭️ 건너뜀 — ${date} ${ses}: ${why}`); process.exitCode = 3; }
-    else { const n = nextBrief(date, ses); console.log(`진행 — ${date} ${ses}\nnext_brief_ko: ${n.ko}\nnext_brief_en: ${n.en}`); }
+    else { const n = nextBrief(date, ses); console.log(`진행 — ${date} ${ses}\nnext_brief_ko: ${n.ko}\nnext_brief_en: ${n.en}` + (isNy('en', date) ? `\ndateLabel_en: ${nyDateLabel(date, ses)}   ← 영어판 날짜 줄(뉴욕 날짜) — dateLabel_en 과 영어 캡션 첫 줄에 그대로 쓴다` : '')); }
   }
 }

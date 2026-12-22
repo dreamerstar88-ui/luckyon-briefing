@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { skipReason, nextBrief } from './skip-session.mjs';
+import { isNy, nyDateLabel, NY_BAD, nySkip } from './lib/ny-time.mjs';
 
 const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 
@@ -80,6 +81,24 @@ const EN_RULES = [
   ['원화 금액 표기 통일 — «₩1.2T»·«₩345B»', /₩[\d.,]+\s?(tn|bn)\b|\b(trillion|billion) won\b|\bKRW [\d.,]+ (trillion|billion)\b/],
 ];
 
+// 영어판 뉴욕 시각(2026-12-22 사용자 결정 · 12-23 회차부터 — lib/ny-time.mjs)
+function checkNy(d, ses, day, found) {
+  if (!isNy('en', day) || !['am', 'pm', 'sat', 'sun'].includes(ses)) return;
+  for (const [p, s] of strings(d)) {
+    if (!isEn(p) || nySkip(p)) continue;
+    const body = noTags(s).split('\n').filter(l => !/next brief/i.test(l)).join('\n');
+    for (const [msg, re] of NY_BAD) { const m = re.exec(body); if (m) found.push([p, msg, cut(body, m)]); }
+  }
+  const box = (d.market_hours?.lines_en || []).join(' ');
+  if (/\bET\b|\d\s*[AP]M/.test(box)) found.push(['.market_hours.lines_en', '운영시간 상자의 영어 줄은 FORMAT_BRIEFING 의 한국 시각 문구를 그대로 쓴다 — 화면을 그릴 때 코드가 뉴욕 시각으로 바꾼다(손으로 바꾸면 두 번 바뀐다)', box.slice(0, 80)]);
+  if (ses === 'am' || ses === 'pm') {
+    const want = nyDateLabel(day, ses);
+    if (d.dateLabel_en !== want) found.push(['.dateLabel_en', `영어판 날짜 줄은 뉴욕 날짜 · 회차 «${want}» (skip-session.mjs 가 찍는 줄)`, String(d.dateLabel_en)]);
+    const first = String(d.caption_en || '').split('\n')[0];
+    if (first && !first.includes(want)) found.push(['.caption_en', `영어 캡션 첫 줄의 날짜도 «${want}»`, first.slice(0, 90)]);
+  }
+}
+
 function check(file) {
   return checkData(JSON.parse(fs.readFileSync(file, 'utf8')), path.basename(file, '.json'));
 }
@@ -114,6 +133,7 @@ function checkData(d, name) {
     : { am: ['오늘 저녁 8시', '8 PM KST'], pm: ['내일 아침 8시', '8 AM KST'] }[ses];
   // 휴장으로 다음 회차를 건너뛰는 날(2026-12-20 사용자 「건너뛰게 바꿔」): 다음 브리핑은 scripts/skip-session.mjs 가 정한 다음 회차 — 평소엔 위 표와 글자까지 같다
   if (nw && NB && !skipReason(day, ses)) { const n = nextBrief(day, ses); if (n) NB = [n.phraseKo, n.phraseEn]; }
+  checkNy(d, ses, day, found);
   // 월요일 아침판(sun)은 «이번 주» — 칸 제목 · 라벨에 «다음 주»가 남으면 일요일판 견본을 베낀 것이다
   if (nw && ses === 'sun') for (const [p, s] of strings(d))
     if (/(weekLabel_ko|title_ko|sub_ko)$/.test(p) && /다음 주/.test(s)) found.push([p, '월요일 아침 「이번 주 일정」은 «다음 주»가 아니라 «이번 주»로 쓴다(2026-12-19)', s.slice(0, 60)]);
@@ -249,35 +269,46 @@ if (args[0] === '--self-test') {
   // 하루 전(목) 저녁판은 표지에 있어도 0 · 2027-03-11(둘째 목) 아침판에 일정이 없으면 1곳 · 같은 날 휴장 안내가 있으면 0
   const wSch = imp => [{ time: '3/20 05:00', title_ko: '美 선물·옵션 동시만기일', title_en: 'US Quadruple Witching', detail_ko: '3월 셋째 금요일 · 정규장 마감 시각', detail_en: 'Third Friday of March · at the regular-session close', importance: imp }];
   const wNo = [['chip', { ko: '코스피 +0.5%', en: 'KOSPI +0.5%' }, '2,600']];
-  const wYes = [['clock', { ko: '오늘 밤 美 선물·옵션 동시만기일', en: 'US quadruple witching tonight' }, { ko: '마감 내일 새벽 5시', en: 'Close 5 AM KST' }]];
+  const wYes = [['clock', { ko: '오늘 밤 美 선물·옵션 동시만기일', en: 'US quadruple witching Friday' }, { ko: '마감 내일 새벽 5시', en: 'Close 4 PM ET' }]];
+  // 12-23 회차부터 영어판은 뉴욕 시각 — 날짜 줄은 맞는 값을 채워 이 시험이 보려는 것만 세게 한다
+  const S = (d, n) => checkData({ dateLabel_en: isNy('en', d.date) && /^(am|pm)$/.test(d.session) ? nyDateLabel(d.date, d.session) : '', ...d }, n);
   const w = [
-    checkData({ session: 'pm', date: '2027-03-19', schedule: wSch('mid'), cover_facts: wNo }, 'w1'),
-    checkData({ session: 'pm', date: '2027-03-19', schedule: wSch('high'), cover_facts: wNo }, 'w2'),
-    checkData({ session: 'pm', date: '2027-03-19', schedule: wSch('high'), cover_facts: wYes }, 'w3'),
-    checkData({ session: 'pm', date: '2027-03-18', schedule: wSch('mid'), cover_facts: wYes }, 'w4'),
-    checkData({ session: 'am', date: '2027-03-11', schedule: [], cover_facts: wNo }, 'w5'),
-    checkData({ session: 'am', date: '2027-03-11', market_hours: { lines_ko: ['임시 휴장 · 다음 정규장 금요일 09:00'] }, schedule: [], cover_facts: wNo }, 'w6'),   // 휴장일 상자는 한 줄 꼴(2026-12-19)
+    S({ session: 'pm', date: '2027-03-19', schedule: wSch('mid'), cover_facts: wNo }, 'w1'),
+    S({ session: 'pm', date: '2027-03-19', schedule: wSch('high'), cover_facts: wNo }, 'w2'),
+    S({ session: 'pm', date: '2027-03-19', schedule: wSch('high'), cover_facts: wYes }, 'w3'),
+    S({ session: 'pm', date: '2027-03-18', schedule: wSch('mid'), cover_facts: wYes }, 'w4'),
+    S({ session: 'am', date: '2027-03-11', schedule: [], cover_facts: wNo }, 'w5'),
+    S({ session: 'am', date: '2027-03-11', market_hours: { lines_ko: ['임시 휴장 · 다음 정규장 금요일 09:00'] }, schedule: [], cover_facts: wNo }, 'w6'),   // 휴장일 상자는 한 줄 꼴(2026-12-19)
   ].map(r => r[1].length);
   console.log(`자체 시험(동시만기일): 美 보통 ${w[0]}곳(1) · 주목 ${w[1]}(0) · 주목+표지 예고 ${w[2]}곳(1) · 하루 전 ${w[3]}(0) · 한국 일정 없음 ${w[4]}곳(1) · 휴장 ${w[5]}(0)`);
   const wOk = w.join() === '1,0,1,0,1,0';
   // 일정 변경(2026-12-19): 토요일 아침판 옛 문구 2곳 · 새 문구 0 · 화요일 아침 0 · sat 옛 문구 2곳 · 새 0 · sun(월요일) 옛 문구 + 「다음 주」 제목 3곳 · 새 0 · 금요일 저녁 0
   const AM = (ko, en) => ({ next_brief_ko: ko, next_brief_en: en });
   const s = [
-    checkData({ session: 'am', date: '2026-12-26', ...AM('🌙 다음 브리핑 — 오늘 저녁 8시, 미국장 개장 전', '🌙 Next brief — 8 PM KST, before the US open') }, 's1'),
-    checkData({ session: 'am', date: '2026-12-26', ...AM('📊 다음 브리핑 — 오늘 오후 1시, 한 주 결산', '📊 Next brief — 1 PM KST, the week in review') }, 's2'),
-    checkData({ session: 'am', date: '2026-12-22', ...AM('🌙 다음 브리핑 — 오늘 저녁 8시, 미국장 개장 전', '🌙 Next brief — 8 PM KST, before the US open') }, 's3'),
-    checkData({ session: 'sat', date: '2026-12-26', outro: { next_ko: '🗓 다음 브리핑 — 내일 밤 9시, 다음 주 일정', next_en: '🗓 Next brief — 9 PM KST tomorrow, the week ahead' } }, 's4'),
-    checkData({ session: 'sat', date: '2026-12-26', outro: { next_ko: '🗓 다음 브리핑 — 월요일 아침 8시, 이번 주 일정', next_en: '🗓 Next brief — 8 AM KST Monday, the week ahead' } }, 's5'),
-    checkData({ session: 'sun', date: '2026-12-28', earnings: { title_ko: '다음 주 실적', title_en: 'Earnings ahead' }, outro: { next_ko: '☀️ 다음 브리핑 — 내일 아침 8시, 미국장 마감 정리', next_en: '☀️ Next brief — 8 AM KST, US close wrap-up' } }, 's6'),
-    checkData({ session: 'sun', date: '2026-12-28', earnings: { title_ko: '이번 주 실적', title_en: 'Earnings ahead' }, outro: { next_ko: '🌙 다음 브리핑 — 오늘 저녁 8시, 미국장 개장 전', next_en: '🌙 Next brief — 8 PM KST, before the US open' } }, 's7'),
-    checkData({ session: 'pm', date: '2026-12-25', next_brief_ko: '☀️ 다음 브리핑 — 내일 아침 8시, 미국장 마감 정리', next_brief_en: '☀️ Next brief — 8 AM KST, US close wrap-up' }, 's8'),
-    checkData({ session: 'am', date: '2026-12-26', ...AM('📊 다음 브리핑 — 오늘 오후 1시, 한 주 결산', '📊 Next brief — 1 PM KST, the week in review'), market_hours: { lines_ko: ['토요일 · 일요일 휴장 · 다음 정규장 월요일 09:00'], lines_en: ['Closed Sat & Sun · Next regular session Mon 09:00'] } }, 's9'),
-    checkData({ session: 'am', date: '2026-12-26', ...AM('📊 다음 브리핑 — 오늘 오후 1시, 한 주 결산', '📊 Next brief — 1 PM KST, the week in review'), market_hours: { lines_ko: ['주말 · 다음 정규장 월요일 09:00'], lines_en: ['Weekend · Next regular session Mon 09:00'] } }, 's10'),
-    checkData({ session: 'pm', date: '2026-12-25', next_brief_ko: '☀️ 다음 브리핑 — 내일 아침 8시, 미국장 마감 정리', next_brief_en: '☀️ Next brief — 8 AM KST, US close wrap-up', market_hours: { lines_ko: ['정규장 23:30 ~ 익일 06:00', '※ 오늘(12/25)은 성탄절로 하루 휴장'], lines_en: ['Regular 23:30-06:00 · Closed today (Christmas)'] } }, 's11'),
-    checkData({ session: 'pm', date: '2026-12-25', next_brief_ko: '☀️ 다음 브리핑 — 내일 아침 8시, 미국장 마감 정리', next_brief_en: '☀️ Next brief — 8 AM KST, US close wrap-up', market_hours: { lines_ko: ['성탄절 휴장 · 다음 정규장 월요일 23:30'], lines_en: ['Closed (Christmas) · Next regular session Mon 23:30'] } }, 's12'),
+    S({ session: 'am', date: '2027-01-09', ...AM('🌙 다음 브리핑 — 오늘 저녁 8시, 미국장 개장 전', '🌙 Next brief — 8 PM KST, before the US open') }, 's1'),
+    S({ session: 'am', date: '2027-01-09', ...AM('📊 다음 브리핑 — 오늘 오후 1시, 한 주 결산', '📊 Next brief — 11 PM ET, the week in review') }, 's2'),
+    S({ session: 'am', date: '2026-12-22', ...AM('🌙 다음 브리핑 — 오늘 저녁 8시, 미국장 개장 전', '🌙 Next brief — 8 PM KST, before the US open') }, 's3'),
+    S({ session: 'sat', date: '2026-12-26', outro: { next_ko: '🗓 다음 브리핑 — 내일 밤 9시, 다음 주 일정', next_en: '🗓 Next brief — 9 PM KST tomorrow, the week ahead' } }, 's4'),
+    S({ session: 'sat', date: '2026-12-26', outro: { next_ko: '🗓 다음 브리핑 — 월요일 아침 8시, 이번 주 일정', next_en: '🗓 Next brief — 6 PM ET Sunday, the week ahead' } }, 's5'),
+    S({ session: 'sun', date: '2026-12-28', earnings: { title_ko: '다음 주 실적', title_en: 'Earnings ahead' }, outro: { next_ko: '☀️ 다음 브리핑 — 내일 아침 8시, 미국장 마감 정리', next_en: '☀️ Next brief — 8 AM KST, US close wrap-up' } }, 's6'),
+    S({ session: 'sun', date: '2026-12-28', earnings: { title_ko: '이번 주 실적', title_en: 'Earnings ahead' }, outro: { next_ko: '🌙 다음 브리핑 — 오늘 저녁 8시, 미국장 개장 전', next_en: '☀️ Next brief — 6 AM ET, before the US open' } }, 's7'),
+    S({ session: 'pm', date: '2026-12-25', next_brief_ko: '☀️ 다음 브리핑 — 내일 아침 8시, 미국장 마감 정리', next_brief_en: '☀️ Next brief — 8 AM KST, US close wrap-up' }, 's8'),
+    S({ session: 'am', date: '2027-01-09', ...AM('📊 다음 브리핑 — 오늘 오후 1시, 한 주 결산', '📊 Next brief — 11 PM ET, the week in review'), market_hours: { lines_ko: ['토요일 · 일요일 휴장 · 다음 정규장 월요일 09:00'], lines_en: ['Closed Sat & Sun · Next regular session Mon 09:00'] } }, 's9'),
+    S({ session: 'am', date: '2027-01-09', ...AM('📊 다음 브리핑 — 오늘 오후 1시, 한 주 결산', '📊 Next brief — 11 PM ET, the week in review'), market_hours: { lines_ko: ['주말 · 다음 정규장 월요일 09:00'], lines_en: ['Weekend · Next regular session Mon 09:00'] } }, 's10'),
+    S({ session: 'pm', date: '2026-12-25', next_brief_ko: '☀️ 다음 브리핑 — 내일 아침 8시, 미국장 마감 정리', next_brief_en: '☀️ Next brief — 8 AM KST, US close wrap-up', market_hours: { lines_ko: ['정규장 23:30 ~ 익일 06:00', '※ 오늘(12/25)은 성탄절로 하루 휴장'], lines_en: ['Regular 23:30-06:00 · Closed today (Christmas)'] } }, 's11'),
+    S({ session: 'pm', date: '2026-12-25', next_brief_ko: '☀️ 다음 브리핑 — 내일 아침 8시, 미국장 마감 정리', next_brief_en: '☀️ Next brief — 8 AM KST, US close wrap-up', market_hours: { lines_ko: ['성탄절 휴장 · 다음 정규장 월요일 23:30'], lines_en: ['Closed (Christmas) · Next regular session Mon 23:30'] } }, 's12'),
   ].map(r => r[1].length);
   console.log(`자체 시험(일정 변경): ${s.join(' · ')} (기대 2 · 0 · 0 · 2 · 0 · 3 · 0 · 0 · 2 · 0 · 2 · 0)`);
   const sOk = s.join() === '2,0,0,2,0,3,0,0,2,0,2,0';
+  // 영어판 뉴욕 시각(2026-12-23 회차부터): 걸려야 할 것 6 · 걸리면 안 될 것 0 · 12-22 까지는 보지 않음
+  const Q = (date, x) => S({ session: 'am', date, ...x }, 'n')[1].filter(f => /영어판|영어 캡션|운영시간 상자/.test(f[1])).length;
+  const n = [
+    Q('2026-12-24', { headline_en: 'The Fed decides at 04:00 KST Thursday' }) > 0, Q('2026-12-24', { headline_en: 'US stocks rose overnight' }) > 0, Q('2026-12-24', { headline_en: 'GDP is due tonight' }) > 0,
+    Q('2026-12-24', { headline_en: 'Sidecar triggered at 14:13' }) > 0, Q('2026-12-24', { dateLabel_en: 'Thu, Dec 24, 2026 · Morning' }) > 0, Q('2026-12-24', { market_hours: { lines_en: ['Regular 7 PM-1:30 AM ET'] } }) > 0,
+    Q('2026-12-24', { headline_en: 'The Fed decides at 2 PM ET Wednesday; sidecar at 2:13 PM Seoul time; overnight index swaps', caption_en: '📊 luckyon Briefing · Wed, Dec 23, 2026 · Evening\n\n🌙 Next brief — 6 AM ET', market_hours: { lines_en: ['Regular 09:00-15:30 · Auction 08:30-09:00, 15:20-15:30'] } }) === 0,
+    Q('2026-12-22', { headline_en: 'Due tonight at 22:30 KST' }) === 0];
+  console.log(`자체 시험(영어판 뉴욕 시각): ${n.filter(Boolean).length}/${n.length} 맞음`);
+  if (n.includes(false)) process.exit(1);
   process.exit(nb === 5 && ng === 0 && t1 === 3 && t2 === 0 && t3 === 0 && t4 === 0 && wOk && sOk ? 0 : 1);
 }
 const files = args.length === 2 && /^\d{4}-\d{2}-\d{2}$/.test(args[0]) ? [`content/${args[0]}-${args[1]}.json`] : args;

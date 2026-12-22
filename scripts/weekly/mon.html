@@ -8,12 +8,13 @@
 .flap{display:flex;gap:5px}
 .flap i{font-style:normal;display:block;width:42px;height:68px;border-radius:8px;background:linear-gradient(#22344f 0 49%,#0b1524 49% 51%,#1a2a43 51%);font-size:50px;line-height:68px;text-align:center;color:var(--white)}
 .flap i.c{width:16px;background:none}
+.flap:has(.ap){gap:2px} .flap:has(.ap) i{width:33px;font-size:44px} .flap:has(.ap) i.c{width:10px} .flap .ap{align-self:flex-end;font-size:23px;font-weight:700;color:var(--mist);margin:0 0 6px 3px}
 /* 1 표지 — 이번 주 노란 줄을 종류별로 */
 #m1 .h1{font-size:96px} #m1 .h1 b{color:var(--sand)}
 #m1 .kinds{position:absolute;left:72px;right:72px;top:706px}
 #m1 .kh{display:flex;justify-content:space-between;align-items:flex-end;height:60px;padding-bottom:8px;font-size:34px;font-weight:800;color:var(--sand)}
 #m1 .kh b{font-family:WkNum,Pretendard,sans-serif;font-size:36px}
-#m1 .kr{display:grid;grid-template-columns:214px 1fr auto;align-items:center;min-height:98px;padding:6px 0;border-top:2px solid rgba(168,183,207,.22)}
+#m1 .kr{display:grid;grid-template-columns:var(--kw,214px) 1fr auto;align-items:center;min-height:98px;padding:6px 0;border-top:2px solid rgba(168,183,207,.22)}
 #m1 .kr .w{font-size:42px;font-weight:900;white-space:nowrap} #m1 .kr .w small{font-size:32px;color:var(--mist);margin-left:12px;font-weight:700}
 #m1 .kr .n{font-size:42px;font-weight:800;line-height:1.15} #m1 .kr .n small{font-size:30px;color:var(--mist);font-weight:600;margin-left:12px}
 #m1 .kr .v{font-size:52px;text-align:right;white-space:nowrap;padding-left:16px} #m1 .kr .v span{color:var(--sand)} #m1 .kr .v small{font-family:Pretendard,sans-serif;font-size:28px;color:var(--mist);font-weight:600;margin-right:12px}
@@ -73,8 +74,8 @@
 </style></head><body>
 <script src="common.js"></script>
 <script>
-const D = WK.days, all = D.flatMap(d => d.rows.map(r => ({ ...r, w: d.w })));
-const isT = t => /^\d\d:\d\d$/.test(t);
+const D = WK.days, all = D.flatMap(d => d.rows.map(r => ({ ...r, w: r.w || d.w })));   // r.w = 'Sun': 뉴욕 일요일 저녁 줄(월요일 칸에 싣는다)
+const isT = t => /^\d\d?:\d\d( [AP]M)?$/.test(t);   // 영어판은 「8:30 AM」(뉴욕 시각 · 2026-12-23~)
 const head = (on = []) => topBar(WK.range) + ribbon(D, on);
 
 // 1 표지 — 제목 = 노란 줄 세 종류의 건수(같은 무게 · 0건인 종류는 뺀다). 아래에 종류별로 줄을 깐다
@@ -83,11 +84,11 @@ const parts = kinds.map(k => `${T.kindsShort[k]} <b>${WK.count[k]}</b>`);
 const title = parts.length === 3 ? `${parts[0]} · ${parts[1]}<br>${parts[2]}` : parts.length === 2 ? parts.join('<br>')
   : parts.length === 1 ? `${T.weekOf} ${T.kindsShort[kinds[0]]}<br><b>${WK.countTxt[kinds[0]]}</b>` : WK.fallbackTitle;
 const val = r => r.kind === 'e' && r.eps ? `<small>${T.eps}</small>${r.eps.prev.toFixed(2)} → <span>${r.eps.est.toFixed(2)}</span>` : r.fx ? `${r.fxFrom} → <span>${r.fxTo}</span>` : '';
-const kr = r => `<div class="kr" data-row><div class="w">${r.w}${isT(r.time) ? `<small class="num">${r.time}</small>` : ''}</div><div class="n">${r.short}${!val(r) && r.tag ? `<small>${r.tag}</small>` : ''}</div><div class="v num">${val(r)}</div></div>`;
+const kr = r => `<div class="kr" data-row><div class="w">${r.w}${isT(r.time) ? `<small class="num">${r.time}</small>` : ''}</div><div class="n">${r.short}${!val(r) && r.tag ? `<small>${r.tag.replace(/^Sunday evening( · )?/, '')}</small>` : ''}</div><div class="v num">${val(r)}</div></div>`;
 // 노란 줄이 8건 이하면 모두 한 줄씩, 넘으면 별 3개 지표는 요일별로 묶어 적는다
 const starBlock = () => '<div class="st">' + D.filter(d => d.rows.some(r => r.kind === 's')).map(d => `<i>${d.w}</i><span>${d.rows.filter(r => r.kind === 's').map(r => r.short).join(' · ')}</span>`).join('') + '</div>';
 const kindsHtml = kinds.map(k => `<div class="kh"><span>${T.kinds[k]}</span><b>${WK.countTxt[k]}</b></div>` + (k === 's' && total > 8 ? starBlock() : all.filter(r => r.kind === k).map(kr).join(''))).join('');
-let html = `<section class="scene night" id="m1">${head()}<div class="eyebrow">${WK.eyebrow}</div><div class="h1">${title}</div><div class="kinds">${kindsHtml}</div></section>`;
+let html = `<section class="scene night" id="m1">${head()}<div class="eyebrow">${WK.eyebrow}</div><div class="h1">${title}</div><div class="kinds"${all.some(r => /M$/.test(r.time)) ? ' style="--kw:262px"' : ''}>${kindsHtml}</div></section>`;
 
 // 2 주말 사이 소식
 html += `<section class="scene paper" id="m2">${head()}<div class="eyebrow">${WK.newsSub}</div><div class="h2">${WK.newsTitle}</div><div class="nw">`
@@ -95,7 +96,7 @@ html += `<section class="scene paper" id="m2">${head()}<div class="eyebrow">${WK
   + (WK.newsNote ? `<div class="note">${WK.newsNote}</div>` : '') + '</div></section>';
 
 // 3~7 하루씩 — 관건 줄에 그날 노란 줄을 전부 적는다
-const flap = t => isT(t) ? `<div class="flap num">${[...t].map(c => c === ':' ? '<i class="c">:</i>' : `<i>${c}</i>`).join('')}</div>` : `<div class="tx">${t}</div>`;
+const flap = t => isT(t) ? `<div class="flap num">${[...t.replace(/ [AP]M$/, '')].map(c => c === ':' ? '<i class="c">:</i>' : `<i>${c}</i>`).join('')}${/M$/.test(t) ? `<span class="ap">${t.slice(-2)}</span>` : ''}</div>` : `<div class="tx">${t}</div>`;
 html += D.map((d, i) => { const y = d.rows.filter(r => r.kind);
   return `<section class="scene night day" id="m${i + 3}">${head([i])}
   <div class="dname">${d.full}<small class="num">${d.date}</small></div>
@@ -129,7 +130,10 @@ document.body.insertAdjacentHTML('beforeend', html);
 
 document.fonts.ready.then(() => {
   fitFont($('#m1 .h1'), 236, 56); fitBox($('#m1 .kinds')); fitFont($('#m2 .h2'), 110, 56); fitBox($('#m2 .nw'));
-  $$('.day').forEach(s => { fitFont($('.key', s), 150, 28); fitBox($('.board', s), 854); });
+  // 줄이 많은 날은 이름이 두 줄이 되면 아랫줄과 겹친다 — 그 줄 이름만 줄여 한 줄로(2026-12-23 · 뉴욕 시각이면 미국 지표가 하루에 더 몰린다)
+  $$('.day').forEach(s => { fitFont($('.key', s), 150, 28);
+    $$('.ev', s).forEach(e => { const nm = $('.nm', e), bx = nm.parentElement; for (let z = 42; z > 30 && bx.offsetHeight > e.clientHeight - 4;) nm.style.fontSize = (z -= 2) + 'px'; });
+    fitBox($('.board', s), 854); });
   // 그 밖의 실적 표: 첫 칸 너비를 가장 긴 글에 맞춘다(영어 · 한국어 글 길이가 달라서)
   { const w = $('#m8 .wrap'); w.style.setProperty('--tw', 'max-content'); w.style.setProperty('--tw', Math.max(0, ...$$('#m8 .er .t').map(e => e.offsetWidth)) + 'px'); }
   fitFont($('#m8 .h3'), 84, 40); fitBox($('#m8 .wrap')); fitFont($('#m10 .id'), 50, 24); fitFont($('#m9 .h2'), 110, 56); fitBox($('#m9 .list'));

@@ -8,6 +8,7 @@
 
 import { nextBrief } from '../skip-session.mjs';
 import { igHandle } from '../lib/ig-account.mjs';
+import { isNy, toNy, addDay, dayDiff, h12 } from '../lib/ny-time.mjs';
 
 const WD = { ko: ['일', '월', '화', '수', '목', '금', '토'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] };
 const FULL = { ko: ['월요일', '화요일', '수요일', '목요일', '금요일'], en: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'] };
@@ -83,9 +84,25 @@ export function deriveMon(c, lang, fileDate, positions) {
     r.co =lang === 'ko' ? company(r.raw) : String(r.raw.name_en || '').replace(/\s*(earnings|results)(\s+report)?\s*$/i, '').trim() || company(r.raw);
     if (it && it.epsPrev != null && it.eps != null) r.eps = { prev: +it.epsPrev, est: +it.eps };
   }
+  // 영어판(2026-12-23 회차부터)은 뉴욕 시각: 줄을 뉴욕 날짜의 칸으로 옮긴다. 미국 실적은 이미 미국 날짜 칸이라 시각만 바꾸고, 뉴욕 일요일 저녁(한국 월요일 오전) 줄은 월요일 칸에 「Sunday evening」을 붙인다
+  const NY = isNy(lang, fileDate);
+  if (NY) {
+    const moved = days.map(() => []);
+    for (const d of days) for (const r of d.rows) {
+      const m = r.time.match(/^(\d\d):(\d\d)$/); if (!m) { moved[d.i].push({ r, k: /close|마감/i.test(r.time) ? d.i * 1440 + 1439 : d.i * 1440 }); continue; }
+      const usDay = isEarn(r.raw) && (/before|after/i.test(r.tag) || +m[1] < 8);   // 미국 날짜 칸에 적은 실적: 아침 8시 전이면 한국 날짜로는 하루 뒤
+      const n = toNy(addDay(fileDate, d.i + (usDay && +m[1] < 12 ? 1 : 0)), +m[1], +m[2]), di = dayDiff(fileDate, n.date);
+      r.time = h12(n.hh, n.mm); if (di < 0) { r.w = 'Sun'; r.tag = 'Sunday evening' + (r.tag ? ' · ' + r.tag : ''); }
+      moved[Math.min(4, Math.max(0, di))].push({ r, k: di * 1440 + n.hh * 60 + n.mm });
+    }
+    // 한 칸에 9줄까지(넘치면 글이 겹친다) — 노란 줄이 아닌 것 가운데 영상에만 싣는 줄(more) · 뒤엣것부터 뺀다
+    const extra = new Set(src.flatMap(d => d.more || []));
+    for (const L of moved) while (L.length > 9) { let k = L.findLastIndex(x => !x.r.kind && extra.has(x.r.raw)); if (k < 0) k = L.findLastIndex(x => !x.r.kind); if (k < 0) break; L.splice(k, 1); }
+    days.forEach((d, i) => { d.rows = moved[i].map((x, j) => ({ ...x, j })).sort((a, b) => a.k - b.k || a.j - b.j).map(x => x.r); });
+  }
   for (const d of days) for (const r of d.rows) { r.short = r.kind === 'r' ? r.name.replace(/\s*금리 결정\s*$/, '').replace(/\s*rate decision\s*$/i, '') : r.kind === 'e' ? r.co : shortName(r.name, lang); r.key = shortName(r.name, lang); delete r.raw; }
 
-  const all = days.flatMap(d => d.rows.map(r => ({ ...r, w: d.w, di: d.i })));
+  const all = days.flatMap(d => d.rows.map(r => ({ ...r, w: r.w || d.w, di: d.i })));
   const count = { r: 0, e: 0, s: 0 }; all.forEach(r => { if (r.kind) count[r.kind]++; });
 
   // 주말 사이 소식 — 4건까지. 본문은 한 줄 요약(brief)만 싣는다
@@ -98,7 +115,7 @@ export function deriveMon(c, lang, fileDate, positions) {
   // 볼 것: 「AI · 반도체」 장 제목의 「회사 — ○○」 뒷부분
   const featured = all.filter(r => r.kind === 'e').map(r => {
     const it = (c.ai?.items || []).find(i => (i.headline_ko || '').includes(r.coKo));
-    return { name: r.co, when: `${r.w} ${r.time}${lang === 'en' && /^\d\d:\d\d$/.test(r.time) ? ' KST' : ''}${r.tag ? ' · ' + r.tag : ''}`, eps: r.eps, di: r.di,
+    return { name: r.co, when: `${r.w} ${r.time}${NY && /[AP]M$/.test(r.time) ? ' ET' : lang === 'en' && /^\d\d:\d\d$/.test(r.time) ? ' KST' : ''}${r.tag ? ' · ' + r.tag : ''}`, eps: r.eps, di: r.di,
       watch: it ? tx(it, 'headline').split(/\s[—–-]\s|:\s/).slice(1).join(' — ') : '' };
   });
   const fy = +fileDate.slice(0, 4), fm = +fileDate.slice(5, 7);
@@ -130,6 +147,7 @@ export function deriveMon(c, lang, fileDate, positions) {
   if (nb && !(nb.session === 'pm' && nb.days === 0)) { const [d, p] = nb.phraseKo.split(' ').reduce((a, w, i, arr) => i === 0 ? [w, arr.slice(1).join(' ')] : a, []);
     T2.when = lang === 'ko' ? `${d} ${p.split(' ')[0]}<br>${p.split(' ')[1]}` : nb.phraseEn.replace(' KST', ' KST<br>').replace(/<br>$/, '');
     T2.what = (lang === 'ko' ? nb.ko : nb.en).split(', ').pop(); }
+  if (NY && nb) { T2.when = `${nb.ny.day}<br>${nb.ny.time}`; T2.what = nb.en.split(', ').pop().replace(/^./, c => c.toUpperCase()); }
   return { kind: 'mon', lang, T: { ...T2, cnt: undefined, hl: undefined, more: undefined, posEyebrow: undefined, lgClose: undefined }, warn,
     range: `${days[0].date} – ${days[4].date}`, eyebrow: T.monEyebrow + (label ? ' · ' + label : ''),
     days, count, countTxt: { r: T.cnt(count.r), e: T.cnt(count.e), s: T.cnt(count.s) }, hlTxt: days.map(d => T.hl(d.rows.filter(r => r.kind).length)),

@@ -541,7 +541,7 @@ korea/weekend/ai/watch .items[].src
   // ── 1 표지 ────────────────────────────────────────────────
   "headline_ko","headline_en",                 // 한 줄. 40자 넘으면 두 줄로 접힌다
   "headline_sub_ko","headline_sub_en",
-  "cover_kicker":{"ko":"간밤 미국장 · 8/21 마감","en":"US Overnight · Aug 21 Close"},  // 사진 위 작은 글씨. 문자열이면 invariant, {ko,en} 이면 번역(§4)
+  "cover_kicker":{"ko":"간밤 미국장 · 8/21 마감","en":"US Close · Aug 21"},  // 사진 위 작은 글씨. 문자열이면 invariant, {ko,en} 이면 번역(§4)
   "cover_facts":[                              // 3줄 고정. 아이콘 이름은 아래 목록에서
     ["shield", {"ko":"다우 +0.98% · S&P 500 +0.43%","en":"Dow +0.98% · S&P 500 +0.43%"},
                {"ko":"53,277.01 / 7,674.37 · 3대 지수 모두 상승","en":"53,277.01 / 7,674.37 · all three indexes rose"}]
@@ -627,6 +627,20 @@ korea/weekend/ai/watch .items[].src
 | `schedule` | **6건**(넘치면 `importance:"high"` 를 먼저 남긴다). **선물·옵션 동시만기일**(美 3 · 6 · 9 · 12월 셋째 금요일 → 그날 pm · 한국 둘째 목요일 → 그날 am)은 늘 `"high"` — `ROUTINE_PROMPT.md` C절 표(2026-12-18 사용자 「비중 있게」) |
 | **채우는 순서**| 리서치 단계에서 이 상한보다 **여유 있게** 후보를 모아 두고(예: 실적·지표는 10~12개, 일정은 7~9개 조사), 검증을 통과한 것부터 상한까지 채운다. 상한에 못 미치게 조사해 놓고 빈 줄로 발행하지 않는다 — 아래 여백보다 촘촘한 카드가 낫다는 것이 2026-08-23 결정이다. |
 
+### 영어판은 뉴욕 시각으로 쓴다 (2026-12-22 사용자 결정 · 2026-12-23 회차부터)
+
+영어판은 2027-01-01 부터 새 계정 `@luckyon_invest_en` 에 올라간다. 읽는 사람이 뉴욕에 있다고 보고 쓴다. **한국어판은 지금 그대로다.**
+
+- **회차 이름이 뒤집힌다.** 한국 아침판(`am`)은 뉴욕에서 **전날 저녁**, 한국 저녁판(`pm`)은 **그날 아침**이다. `dateLabel_en` 과 영어 캡션 첫 줄은 `node scripts/skip-session.mjs <DATE> <SESSION>` 이 찍는 `dateLabel_en` 줄을 그대로 쓴다(예: 12/23 `am` → "Tue, Dec 22, 2026 · Evening").
+- **코드가 바꾸는 칸 — 지금처럼 한국 시각으로 쓴다(손으로 ET 로 바꾸면 두 번 바뀐다):** `schedule[].time` · 6장 발표 시각(`sub_ko` 「M/D HH:MM 발표」 · `sub_en` 「Dec 10 06:15 KST」) · `market_hours.lines_en`(아래 고정 문구 그대로) · 월요일판 `week.days[].rows[].time` · `econ.rows[].when`. 화면을 그릴 때 `scripts/lib/ny-time.mjs` 가 ET 로 바꾸고, 월요일판은 줄을 뉴욕 날짜의 요일 칸으로 옮긴다(뉴욕 일요일 저녁 줄은 월요일 칸에 「Sunday evening」).
+- **사람이 쓰는 영어 글 — 처음부터 ET 로 쓴다:** 제목 · 부제 · 본문 · 요약 · 각주(`note_en` · `market_note_en`) · 표지 사실 줄 · 일정 설명(`detail_en` · `tag_en`) · 캡션.
+  - 12시간제로 "8:30 AM ET" · "2 PM ET Wednesday" · "~5 AM ET". 「KST」 · 24시간 표기(13:00)를 남기지 않는다. 날짜가 하루 당겨지는 것을 꼭 센다(한국 12/24 04:00 = 12/23 2 PM ET). 겨울 14시간 · 여름 13시간 차.
+  - 한국 장중에 일어난 일은 그곳 시각으로: "at 2:13 PM Seoul time".
+  - **tonight · overnight · today · tomorrow · yesterday 를 쓰지 않고 요일 · 날짜로 쓴다** — 한국어의 「간밤 · 오늘 밤 · 내일 새벽」을 그대로 옮기면 뉴욕에서는 틀린 때가 된다. "US stocks rose overnight" → "US stocks rose Tuesday". (금융 용어 "overnight index swap · repo · rate" 는 쓴다)
+  - 아침판 표지 작은 글씨: "US Close · Dec 22"(예전 "US Overnight · Dec 22 Close"). 저녁판은 그대로 "Seoul Close · Dec 23".
+  - 캡션 유도 문구의 시각도 다음 회차 ET 로: "catch the 6 AM ET brief" · "at 6 PM ET for the US close wrap-up". 월요일판은 뉴욕 일요일 저녁에 나가므로 "Every Sunday evening", 토요일판은 금요일 밤에 나간다.
+- `check-ko-en.mjs` 가 영어 글에 남은 KST · tonight · 24시간 표기, 틀린 날짜 줄, 손으로 ET 로 바꾼 운영시간 상자를 잡아 멈춘다. 로고도 영어판은 「luckyon briefing」이 자동으로 들어간다.
+
 ### 고정 문구
 
 **`schedule_title`** — `"주요 일정"` / `"Key Schedule"`. **세션별로 바꾸지 않는다** (예전 "오늘 낮 주요 일정"은 am 에만 맞아 재사용이 안 됐다).
@@ -645,12 +659,13 @@ korea/weekend/ai/watch .items[].src
 - **휴장일 처리(평일)**: 해당 세션의 시장이 공휴일로 휴장이어도 브리핑을 건너뛰지 않는다. **아침판(`am`, 한국 증시 휴장)은 상자를 한 줄로 바꾼다**(2026-12-19 사용자 「주말로 하고 그 외 휴일 등으로 휴장을 하면 그 때 휴장으로」): `lines_ko` ["○○ 휴장 · 다음 정규장 ○요일 09:00"] / `lines_en` ["Closed (○○) · Next regular session Thu 09:00"]. 정규장 시각을 그대로 두면 9장 막대가 장이 열리는 것처럼 그려진다 — 이 꼴이면 9장이 지금부터 다음 개장까지 막대를 그리고 쉬는 평일은 «휴장», 사이에 낀 토 · 일은 «주말» 로 적는다. 다음 정규장 요일은 연휴 · 주말을 건너뛴 실제 개장일. **저녁판(`pm`, 미국 증시 휴장)도 한 줄로 바꾼다**(2026-12-19 사용자 「네, 고쳐」): `lines_ko` ["○○ 휴장 · 다음 정규장 ○요일 23:30"] / `lines_en` ["Closed (○○) · Next regular session Mon 23:30"] — 시각은 한국 시각 개장(서머타임이면 22:30). 9장이 지금(20:00)부터 그 개장까지 막대를 그린다. 미국 휴장일은 `ROUTINE_PROMPT.md` 「휴장일 확인」의 NYSE 조회로 안다. 두 판 모두 `schedule` 첫 항목에 휴장 안내를 `importance: "high"` 로 넣고, 헤드라인·`market_note` 에도 반영한다.
 
 **`next_brief`** — 평일은 최상위 `next_brief_*`, **주말은 `outro.next_*`** 에 넣는다. **평일(`am` · `pm`)은 `node scripts/skip-session.mjs <DATE> <SESSION>` 이 찍는 두 줄을 그대로 쓴다**(2026-12-20 — 휴장으로 다음 회차를 건너뛰는 날은 그다음 회차를 가리킨다. 평소엔 아래 표와 같다). **앞 회차 파일에서 복사하지 않고 아래 문구를 쓴다**(캡션의 「다음 브리핑」 줄도 같다) — 2026-12-09 부터 시각이 바뀌어 앞 회차 문구는 틀리다. 렌더 전 `check-ko-en.mjs` 가 평일 회차에서 다르면 걸어 멈춘다.
-- `am`: "🌙 다음 브리핑 — 오늘 저녁 8시, 미국장 개장 전" / "🌙 Next brief — 8 PM KST, before the US open" (2026-12-09 — 저녁 루틴 19:00 · 아침 · 저녁 12시간 간격. 10장 움직이는 카드가 이 문구의 시각을 읽어 시계를 그린다)
-- `pm`: "☀️ 다음 브리핑 — 내일 아침 8시, 미국장 마감 정리" / "☀️ Next brief — 8 AM KST, US close wrap-up"
+- **영어 문구는 뉴욕 시각이다(2026-12-23~ · 아래는 겨울 — 여름은 한 시간 늦은 7 AM · 7 PM). 손으로 고르지 말고 `skip-session.mjs` 가 찍는 줄을 그대로 쓴다**
+- `am`: "🌙 다음 브리핑 — 오늘 저녁 8시, 미국장 개장 전" / "☀️ Next brief — 6 AM ET, before the US open" (2026-12-09 — 저녁 루틴 19:00 · 아침 · 저녁 12시간 간격. 10장 움직이는 카드가 이 문구의 시각을 읽어 시계를 그린다)
+- `pm`: "☀️ 다음 브리핑 — 내일 아침 8시, 미국장 마감 정리" / "🌙 Next brief — 6 PM ET, US close wrap-up"
 - **금요일 `pm`**: 다른 평일 `pm` 과 같다(2026-12-19 사용자 — 금요일 미국장 마감은 토요일 아침판이 다룬다. 예전 「📊 … 한 주 결산」은 쓰지 않는다)
-- **토요일 `am`**: "📊 다음 브리핑 — 오늘 오후 1시, 한 주 결산" / "📊 Next brief — 1 PM KST, the week in review" (10장 시계가 08:00 → 13:00, 5시간으로 그린다)
-- `sat`: "🗓 다음 브리핑 — 월요일 아침 8시, 이번 주 일정" / "🗓 Next brief — 8 AM KST Monday, the week ahead"
-- `sun`(월요일 아침): "🌙 다음 브리핑 — 오늘 저녁 8시, 미국장 개장 전" / "🌙 Next brief — 8 PM KST, before the US open" (평일 `am` 과 같다)
+- **토요일 `am`**: "📊 다음 브리핑 — 오늘 오후 1시, 한 주 결산" / "📊 Next brief — 11 PM ET, the week in review" (10장 시계가 08:00 → 13:00, 5시간으로 그린다)
+- `sat`: "🗓 다음 브리핑 — 월요일 아침 8시, 이번 주 일정" / "🗓 Next brief — 6 PM ET Sunday, the week ahead"
+- `sun`(월요일 아침): "🌙 다음 브리핑 — 오늘 저녁 8시, 미국장 개장 전" / "☀️ Next brief — 6 AM ET, before the US open" (평일 `am` 과 같다)
 
 **아웃트로 큰 문구** — 평일은 `outro_tagline_*` 를 비워 두면 렌더러 기본 문구가 나온다.
 **주말은 `outro.tagline_*`** 에 아래를 넣는다:
@@ -704,7 +719,7 @@ korea/weekend/ai/watch .items[].src
 
 ### 그 밖의 표기 규칙
 
-- `time` 은 모두 **한국시간(KST)** 기준.
+- `time` 은 모두 **한국시간(KST)** 기준. 영어판 화면은 코드가 뉴욕 시각으로 바꾼다(위 「영어판은 뉴욕 시각으로 쓴다」).
 - **`schedule` 에 통상적인 "정규장 개장" 항목을 넣지 않는다.** 개장 시각은 이미 `market_hours` 박스에 있어 중복이다. **평소와 다른 경우(휴장·조기폐장·임시 개장시간)에만** 알리고, 그때는 위 `휴장일 처리`대로 `market_hours.lines` 에 줄을 추가한다. ("오늘 코스피가 반등할지" 같은 시황 코멘트는 개장 사실이 아니라 **관전 포인트**이므로 헤드라인·`summary` 에 담는다.)
   - 렌더러의 `ROUTINE_OPEN` 필터는 **정확히 일치할 때만** 걸러내며, 목록의 정본은 `render-cards.mjs` 의 `ROUTINE_OPEN` 정규식이다 (현재: "미국 증시 정규장 개장"·"미국 증시 개장"·"한국 증시 개장"·"코스피 개장"·"US Regular Session Opens"·"US Market Opens"·"Korea Market Opens"·"Kospi Opens"). 한 글자만 달라도 그대로 나가니 애초에 넣지 않는 것이 안전하다.
 - **수치는 정확하게 (근사치 금지)**: `markets` 의 value 는 일의 자리까지. 비트코인 "$62K대"(X) → "$64,940"(O), WTI "$79대"(X) → "$79.75"(O). delta 도 "▲ 7%대" 대신 확인된 정확한 %("▲ 1.1%")를 쓰고, 정확한 값을 못 구했을 때만 방향+정성 표현을 쓴다.
