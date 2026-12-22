@@ -353,7 +353,7 @@ function cardOutro() {
   <div style="font-size:30px;color:#4a453c;margin-top:46px;line-height:1.5">
     ${t('팔로우하고 놓치지 마세요', 'Follow so you never miss it')}<br>
     🔖 ${t('저장', 'Save')} · 📤 ${t('공유', 'Share')} · 💬 ${t('댓글', 'Comment')}</div>
-  <div style="font-size:26px;color:${P.mute};margin-top:52px">@luckyon_77</div>
+  <div style="font-size:26px;color:${P.mute};margin-top:52px">@luckyon_invest</div>
   <div style="font-size:20px;color:#8d8677;margin-top:18px">${t('정보 제공 목적 · 투자 조언 아님', 'For information only · not investment advice')}</div></div>`;
 }
 

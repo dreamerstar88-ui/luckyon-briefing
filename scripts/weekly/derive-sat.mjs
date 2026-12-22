@@ -30,7 +30,7 @@ const STR = {
     zones: ['극단적 공포', '공포', '중립', '탐욕', '극단적 탐욕'], kn: { 'Fear & Greed': '공포 · 탐욕 지수', VIX: '변동성 지수 VIX', '미 2년물': '미 2년물 금리', '원/달러': '원/달러 환율', WTI: 'WTI 유가' },
     e8: (k, w) => `이번 주 발표 결과 ${'①②'[k]} ${w.join(' · ')}`, lead8: '예상 → 실제 · <span class="up">▲</span><span class="dn">▼</span> 예상 대비 · <span class="yb">노란 줄</span> 금리 결정 · 중요도 ★★★ · 주요 실적',
     dayHead: (w, d) => `${w}요일 <span class="num">${d}</span>`, vsEst: '예상 대비', inline: n => `${n}, 예상대로`, gapPp: (n, a, g, up) => `${n} ${a}, 예상 ${g}%p ${up ? '웃돌아' : '밑돌아'}`, gapPct: (n, g, up) => `${n}, 예상 ${g}% ${up ? '웃돌아' : '밑돌아'}`, calFallback: '이번 주 발표 결과',
-    next: '다음 브리핑', when: '월요일<br>아침 8시', what: '다음 주 일정을 요일별로', nwLabel: '다음 주 미리 한 줄', logo: 'lucky<span>on</span> 브리핑', id: '@luckyon_77 · 정보 제공 목적 · 투자 조언 아님',
+    next: '다음 브리핑', when: '월요일<br>아침 8시', what: '다음 주 일정을 요일별로', nwLabel: '다음 주 미리 한 줄', logo: 'lucky<span>on</span> 브리핑', id: '@luckyon_invest · 정보 제공 목적 · 투자 조언 아님',
     closedBoth: '휴장', closedUs: '미국 휴장', closedKr: '한국 휴장', earlyUs: '미국 조기 폐장',
   },
   en: {
@@ -47,7 +47,7 @@ const STR = {
     zones: ['Extreme fear', 'Fear', 'Neutral', 'Greed', 'Extreme greed'], kn: {},
     e8: (k, w) => `This week's results ${'①②'[k]} ${w.join(' · ')}`, lead8: 'Est. → actual · <span class="up">▲</span><span class="dn">▼</span> vs est. · <span class="yb">yellow</span> rate decisions · ★★★ · major earnings',
     dayHead: (w, d) => `${w} <span class="num">${d}</span>`, vsEst: 'vs est.', inline: n => `${n}: in line`, gapPp: (n, a, g, up) => `${n} ${a}, ${g}pp ${up ? 'above' : 'below'} est.`, gapPct: (n, g, up) => `${n}: ${g}% ${up ? 'above' : 'below'} est.`, calFallback: "This week's results",
-    next: 'Next briefing', when: 'Monday<br>8 AM KST', what: 'Next week, day by day', nwLabel: 'Next week at a glance', logo: 'lucky<span>on</span> briefing', id: '@luckyon_77 · For information only · Not investment advice',
+    next: 'Next briefing', when: 'Monday<br>8 AM KST', what: 'Next week, day by day', nwLabel: 'Next week at a glance', logo: 'lucky<span>on</span> briefing', id: '@luckyon_invest · For information only · Not investment advice',
     closedBoth: 'Closed', closedUs: 'US closed', closedKr: 'Korea closed', earlyUs: 'US early close',
   },
 };

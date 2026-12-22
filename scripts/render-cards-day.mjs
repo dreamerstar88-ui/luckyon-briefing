@@ -654,7 +654,7 @@ function card10() {
     <div style="font-size:36px; color:${PAL.body}; margin-top:56px; line-height:1.5;">
       ${t('팔로우하고 놓치지 마세요', 'Follow so you never miss it')}<br>🔖 ${t('저장', 'Save')} · 📤 ${t('공유', 'Share')} · 💬 ${t('댓글', 'Comment')}
     </div>
-    <div style="font-size:32px; font-weight:700; color:${PAL.dim}; margin-top:56px;">@luckyon_77</div>
+    <div style="font-size:32px; font-weight:700; color:${PAL.dim}; margin-top:56px;">@luckyon_invest</div>
     <div style="font-size:26px; color:${PAL.faint}; margin-top:20px;">${t('정보 제공 목적 · 투자 조언 아님', 'For information only · not investment advice')}</div>
   </div>
   ${footer(10)}`)];

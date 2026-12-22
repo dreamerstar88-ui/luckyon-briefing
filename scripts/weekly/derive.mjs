@@ -29,7 +29,7 @@ const STR = {
     watch: '볼 것 — ', yearAgo: '1년 전', est: '이번 예상', more: n => `그 밖의 실적 ${n}곳`, vsYear: '1년 전 대비', eps: 'EPS',
     posTitle: '이번 주 시작 가격', posEyebrow: (m, d, w) => `지수 · ${m}/${d} ${w}요일 종가 기준`, lg: ['52주 저점 ↔ 고점', '200일선', '20일선'], lgClose: w => `${w}요일 종가`,
     lastWk: '지난주', fromHi: '52주 고점 대비',
-    next: '다음 브리핑', when: '오늘 저녁<br>8시', what: '미국장 개장 전', logo: 'lucky<span>on</span> 브리핑', id: '@luckyon_77 · 정보 제공 목적 · 투자 조언 아님',
+    next: '다음 브리핑', when: '오늘 저녁<br>8시', what: '미국장 개장 전', logo: 'lucky<span>on</span> 브리핑', id: '@luckyon_invest · 정보 제공 목적 · 투자 조언 아님',
   },
   en: {
     brand: '<b>luckyon</b> Weekly', monEyebrow: 'The week ahead', kinds: { r: 'Rate decisions', e: 'Major earnings', s: '★★★ data releases' },
@@ -39,7 +39,7 @@ const STR = {
     watch: 'Watch — ', yearAgo: 'Year ago', est: 'Estimate', more: n => `${n} more reports`, vsYear: 'YoY', eps: 'EPS',
     posTitle: 'Where the week starts', posEyebrow: (m, d, w) => `Indexes · as of ${w} ${m}/${d} close`, lg: ['52-wk low ↔ high', '200-day', '20-day'], lgClose: w => `${w} close`,
     lastWk: 'Last week', fromHi: 'vs 52-wk high',
-    next: 'Next briefing', when: 'Tonight<br>8 PM KST', what: 'Before the US open', logo: 'lucky<span>on</span> briefing', id: '@luckyon_77 · For information only · Not investment advice',
+    next: 'Next briefing', when: 'Tonight<br>8 PM KST', what: 'Before the US open', logo: 'lucky<span>on</span> briefing', id: '@luckyon_invest · For information only · Not investment advice',
   },
 };
 
