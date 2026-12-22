@@ -1,9 +1,9 @@
 {
-  "fetchedAt": "2026-12-22T10:14:17Z",
+  "fetchedAt": "2026-12-22T22:07:25Z",
   "source": "fxstreet",
   "range": {
-    "from": "2026-12-20T10:14:17Z",
-    "to": "2027-01-05T10:14:17Z"
+    "from": "2026-12-20T22:07:25Z",
+    "to": "2027-01-05T22:07:25Z"
   },
   "events": [
     {
@@ -87,23 +87,13 @@
       "unit": "%"
     },
     {
-      "at": "2026-12-22T09:00:00Z",
-      "country": "CN",
-      "name": "FDI - Foreign Direct Investment (YTD) (YoY)",
-      "impact": "LOW",
-      "consensus": null,
-      "previous": -2.4,
-      "actual": null,
-      "unit": "%"
-    },
-    {
       "at": "2026-12-22T13:15:00Z",
       "country": "US",
       "name": "ADP Employment Change 4-week average",
       "impact": "MEDIUM",
       "consensus": null,
       "previous": 1.25,
-      "actual": null,
+      "actual": 4.75,
       "unit": null
     },
     {
@@ -113,7 +103,7 @@
       "impact": "LOW",
       "consensus": null,
       "previous": 9.8,
-      "actual": null,
+      "actual": 11.6,
       "unit": "%"
     },
     {
@@ -123,27 +113,17 @@
       "impact": "LOW",
       "consensus": 4,
       "previous": 3,
-      "actual": null,
+      "actual": 4,
       "unit": null
     },
     {
-      "at": "2026-12-22T15:30:00Z",
+      "at": "2026-12-22T16:30:00Z",
       "country": "US",
       "name": "52-Week Bill Auction",
       "impact": "LOW",
       "consensus": null,
       "previous": 4.365,
-      "actual": null,
-      "unit": "%"
-    },
-    {
-      "at": "2026-12-22T18:00:00Z",
-      "country": "US",
-      "name": "5-year TIPS Auction",
-      "impact": "LOW",
-      "consensus": null,
-      "previous": 2.367,
-      "actual": null,
+      "actual": 4.515,
       "unit": "%"
     },
     {
@@ -165,6 +145,16 @@
       "previous": null,
       "actual": null,
       "unit": null
+    },
+    {
+      "at": "2026-12-23T09:00:00Z",
+      "country": "CN",
+      "name": "FDI - Foreign Direct Investment (YTD) (YoY)",
+      "impact": "LOW",
+      "consensus": null,
+      "previous": -2.4,
+      "actual": null,
+      "unit": "%"
     },
     {
       "at": "2026-12-23T12:00:00Z",
@@ -413,6 +403,16 @@
       "impact": "LOW",
       "consensus": null,
       "previous": 5.459,
+      "actual": null,
+      "unit": "%"
+    },
+    {
+      "at": "2026-12-23T18:00:00Z",
+      "country": "US",
+      "name": "5-year TIPS Auction",
+      "impact": "LOW",
+      "consensus": null,
+      "previous": 2.367,
       "actual": null,
       "unit": "%"
     },
@@ -842,7 +842,7 @@
       "name": "Redbook Index (YoY)",
       "impact": "LOW",
       "consensus": null,
-      "previous": null,
+      "previous": 11.6,
       "actual": null,
       "unit": "%"
     },
@@ -1525,6 +1525,136 @@
       "previous": 2.7,
       "actual": null,
       "unit": "%"
+    },
+    {
+      "at": "2027-01-05T13:00:00Z",
+      "country": "DE",
+      "name": "Consumer Price Index (MoM)",
+      "impact": "HIGH",
+      "consensus": null,
+      "previous": -0.5,
+      "actual": null,
+      "unit": "%"
+    },
+    {
+      "at": "2027-01-05T13:00:00Z",
+      "country": "DE",
+      "name": "Consumer Price Index (YoY)",
+      "impact": "HIGH",
+      "consensus": null,
+      "previous": 2.6,
+      "actual": null,
+      "unit": "%"
+    },
+    {
+      "at": "2027-01-05T13:00:00Z",
+      "country": "DE",
+      "name": "Harmonized Index of Consumer Prices (MoM)",
+      "impact": "MEDIUM",
+      "consensus": null,
+      "previous": -0.6,
+      "actual": null,
+      "unit": "%"
+    },
+    {
+      "at": "2027-01-05T13:00:00Z",
+      "country": "DE",
+      "name": "Harmonized Index of Consumer Prices (YoY)",
+      "impact": "HIGH",
+      "consensus": null,
+      "previous": 2.7,
+      "actual": null,
+      "unit": "%"
+    },
+    {
+      "at": "2027-01-05T13:55:00Z",
+      "country": "US",
+      "name": "Redbook Index (YoY)",
+      "impact": "LOW",
+      "consensus": null,
+      "previous": null,
+      "actual": null,
+      "unit": "%"
+    },
+    {
+      "at": "2027-01-05T15:00:00Z",
+      "country": "US",
+      "name": "ISM Manufacturing Employment Index",
+      "impact": "MEDIUM",
+      "consensus": null,
+      "previous": 54.2,
+      "actual": null,
+      "unit": null
+    },
+    {
+      "at": "2027-01-05T15:00:00Z",
+      "country": "US",
+      "name": "ISM Manufacturing New Orders Index",
+      "impact": "MEDIUM",
+      "consensus": null,
+      "previous": 56.9,
+      "actual": null,
+      "unit": null
+    },
+    {
+      "at": "2027-01-05T15:00:00Z",
+      "country": "US",
+      "name": "ISM Manufacturing PMI",
+      "impact": "HIGH",
+      "consensus": null,
+      "previous": 55.4,
+      "actual": null,
+      "unit": null
+    },
+    {
+      "at": "2027-01-05T15:00:00Z",
+      "country": "US",
+      "name": "ISM Manufacturing Prices Paid",
+      "impact": "MEDIUM",
+      "consensus": null,
+      "previous": 70.2,
+      "actual": null,
+      "unit": null
+    },
+    {
+      "at": "2027-01-05T15:00:00Z",
+      "country": "US",
+      "name": "JOLTS Job Openings",
+      "impact": "MEDIUM",
+      "consensus": null,
+      "previous": 7.739,
+      "actual": null,
+      "unit": null
+    },
+    {
+      "at": "2027-01-05T20:30:00Z",
+      "country": "US",
+      "name": "Total Vehicle Sales",
+      "impact": "LOW",
+      "consensus": null,
+      "previous": 15.7,
+      "actual": null,
+      "unit": null
+    },
+    {
+      "at": "2027-01-05T21:00:00Z",
+      "country": "KR",
+      "name": "FX Reserves",
+      "impact": "LOW",
+      "consensus": null,
+      "previous": 449.26,
+      "actual": null,
+      "unit": null
+    },
+    {
+      "at": "2027-01-05T21:30:00Z",
+      "country": "US",
+      "name": "API Weekly Crude Oil Stock",
+      "impact": "LOW",
+      "consensus": null,
+      "previous": null,
+      "actual": null,
+      "unit": null
     }
   ]
 }
