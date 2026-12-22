@@ -23,7 +23,7 @@ if (!ffmpeg || !fs.existsSync(ffmpeg)) ffmpeg = process.env.FFMPEG_PATH || 'ffmp
 const runtime = path.join(path.dirname(fileURLToPath(import.meta.url)), 'runtime.js');
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
-const pg = await browser.newPage({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: 1 });
+const pg = await browser.newPage({ viewport: { width: 1080, height: +(process.env.CARD_H || 1350) }, deviceScaleFactor: 1 });
 await pg.goto('file://' + path.resolve(html).replace(/\\/g, '/'), { waitUntil: 'networkidle' });
 await pg.evaluate(() => document.fonts.ready);
 const still = await pg.screenshot({ type: 'png' });                 // 게시 카드와 같은 화면

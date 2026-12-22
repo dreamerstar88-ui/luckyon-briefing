@@ -6,7 +6,7 @@
 //   issues   : 글자끼리 겹침 · 글자와 막대(data-mark) 겹침 · 잘림 · 카드 밖 · 좌우 여백(70px) 밖
 // 브라우저 안에서 도는 함수라 바깥 변수를 쓰면 안 된다(통째로 문자열이 되어 넘어간다).
 export function layoutProbe() {
-  const W = 1080, H = 1350, M = 70;
+  const W = 1080, H = window.innerHeight || 1350, M = 70;   // 릴스용 늘린 판(1388)도 — 창 높이 = 카드 높이
   const overflow = [];
   for (const e of document.querySelectorAll('[data-main]')) {
     const over = e.scrollHeight - e.clientHeight;

@@ -23,11 +23,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  W, H, M, PAL, FONT_CSS, LIMITS, esc, dirColor, pctColor, fmtPct,
+  W, H as H0, M, PAL, FONT_CSS, LIMITS, esc, dirColor, pctColor, fmtPct,
   photoLayer, lineChart, proLine, firstSentence, pickSchedule, ICONS,
 } from './lib/cardkit.mjs';
 import { layoutProbe } from './lib/card-check.mjs';
 import { lookupRef } from './lib/stat-refs.mjs';
+// 릴스용 늘린 판(2026-12-22 사용자 「10장 모두 바꿔」): CARD_H=1388 이면 카드를 세로로 38px 늘리고 바닥 줄을 28px 내린다 — 본문 칸이 66px 커진다.
+// 휴대폰 실측(12-22 아침 릴스 · 사용자 캡처)에서 바닥 줄과 인스타 아이디 사이가 132px 비어 있었다. 사진 카드(4:5 · 1350)는 그대로 — animate-day 만 이 값을 넘긴다
+const H = +(process.env.CARD_H || H0), TALL = H > H0, MB = TALL ? 102 : 130;
 
 const date = process.argv[2];
 const lang = process.argv[3] || 'ko';
@@ -103,7 +106,15 @@ const header = () => `
     <div style="font-size:24px; font-weight:500; color:${PAL.dim};">${esc(DATE_LABEL)}</div>
   </div>`;
 
-const footer = (n, left) => `
+// 늘린 판: 쪽 번호를 로고 옆(왼쪽)으로 — 인스타 공유 단추가 오른쪽 아래를 덮는다(12-22 캡처의 「1/10」)
+const footer = (n, left) => TALL ? `
+  <div style="position:absolute; left:${M}px; right:${M}px; bottom:30px; z-index:2;">
+    <div style="height:1px; background:${PAL.rule}; margin-bottom:20px;"></div>
+    <div style="display:flex; align-items:center; gap:18px;">
+      ${left ? `<div style="font-size:24px; color:${PAL.dim};">${esc(left)}</div>` : BRAND_FOOT}
+      <div style="font-size:24px; font-weight:700; color:${PAL.text}; font-variant-numeric:tabular-nums;">${n} / ${TOTAL}</div>
+    </div>
+  </div>` : `
   <div style="position:absolute; left:${M}px; right:${M}px; bottom:58px; z-index:2;">
     <div style="height:1px; background:${PAL.rule}; margin-bottom:22px;"></div>
     <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -112,9 +123,9 @@ const footer = (n, left) => `
     </div>
   </div>`;
 
-// 본문 칸: 머리 아래(124px)부터 바닥 줄 위(1350-130)까지. 안의 것은 위에서 아래로 흐른다.
+// 본문 칸: 머리 아래(124px)부터 바닥 줄 위(H-MB — 1350-130 · 늘린 판 1388-102)까지. 안의 것은 위에서 아래로 흐른다.
 const main = inner => `
-  <div data-main="본문 칸" style="position:absolute; left:${M}px; right:${M}px; top:124px; bottom:130px; display:flex; flex-direction:column; z-index:2;">${inner}
+  <div data-main="본문 칸" style="position:absolute; left:${M}px; right:${M}px; top:124px; bottom:${MB}px; display:flex; flex-direction:column; z-index:2;">${inner}
   </div>`;
 const kicker = label => `
     <div style="flex:none; display:flex; align-items:center; gap:14px;">
@@ -157,11 +168,11 @@ function card1() {
   const subTxt = t(C.headline_sub_ko, C.headline_sub_en);
   const all = C.cover_facts || [];
   const fact = ([icon, a, b], last) => `
-      <div style="display:flex; align-items:flex-start; gap:24px; ${last ? '' : 'margin-bottom:26px;'}">
-        <div style="flex:none; padding-top:2px;">${(ICONS[icon] || ICONS.chip)(44, PAL.accent)}</div>
+      <div style="display:flex; align-items:flex-start; gap:24px; ${last ? '' : `margin-bottom:${TALL ? 36 : 26}px;`}">
+        <div style="flex:none; padding-top:2px;">${(ICONS[icon] || ICONS.chip)(TALL ? 48 : 44, PAL.accent)}</div>
         <div style="flex:1; min-width:0;">
-          <div style="font-size:34px; font-weight:700; color:${PAL.text}; line-height:1.3;">${esc(tf(a))}</div>
-          ${tf(b) ? `<div style="font-size:26px; color:${PAL.dim}; margin-top:6px; line-height:1.4;">${esc(tf(b))}</div>` : ''}
+          <div style="font-size:${TALL ? 38 : 34}px; font-weight:700; color:${PAL.text}; line-height:1.3;">${esc(tf(a))}</div>
+          ${tf(b) ? `<div style="font-size:${TALL ? 29 : 26}px; color:${PAL.dim}; margin-top:6px; line-height:1.4;">${esc(tf(b))}</div>` : ''}
         </div>
       </div>`;
   const make = n => {
@@ -172,7 +183,7 @@ function card1() {
     <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(9,10,12,0.29) 0%, rgba(9,10,12,0.62) 55%, ${PAL.bg} 100%);"></div>
   </div>
   ${header()}
-  <div data-main="표지 글 칸" data-toplimit="124" style="position:absolute; left:${M}px; right:${M}px; bottom:130px; z-index:2;">
+  <div data-main="표지 글 칸" data-toplimit="124" style="position:absolute; left:${M}px; right:${M}px; bottom:${MB}px; z-index:2;">
     ${kickerTxt ? `<div style="font-size:24px; font-weight:700; color:${PAL.accent}; letter-spacing:0.18em;">${esc(kickerTxt)}</div>` : ''}
     <div style="font-size:50px; font-weight:900; line-height:1.24; letter-spacing:-0.025em; color:${PAL.text}; margin-top:${kickerTxt ? 56 : 0}px;">${esc(t(C.headline_ko, C.headline_en))}</div>
     ${subTxt ? `<div style="font-size:28px; color:${PAL.dim}; line-height:1.45; margin-top:18px;">${esc(subTxt)}</div>` : ''}
@@ -283,10 +294,10 @@ function card2() {
   <div style="position:absolute; left:${M + bw + gap}px; top:${gy}px; width:${sw}px; height:${bh}px; z-index:2;">${sideTiles}</div>
   ${rest.slice(0, 4).map((k, i) => tile(k, i, 4, h2, y2)).join('')}
   ${rest.slice(4, 8).map((k, i, a) => tile(k, i, a.length >= 4 ? 4 : 3, h2, y3)).join('')}
-  ${noteAt(t(C.market_note_ko, C.market_note_en), bh + 2 * (gap + h2), 150)}
+  ${noteAt(t(C.market_note_ko, C.market_note_en), bh + 2 * (gap + h2), 150 - (130 - MB))}
   ${footer(2)}`;
   };
-  return [V(make2(380, 211), '칸 키움 380 · 211'), V(make2(360, 204), '칸 키움 360 · 204'), V(make2(340, 196))];
+  return [...(TALL ? [V(make2(420, 228), '칸 키움 420 · 228'), V(make2(400, 220), '칸 키움 400 · 220')] : []), V(make2(380, 211), '칸 키움 380 · 211'), V(make2(360, 204), '칸 키움 360 · 204'), V(make2(340, 196))];
 }
 
 // ══════════════════════════════════════════════════════════
@@ -360,7 +371,7 @@ function card3() {
     ${noteBlock(t(s.note_ko, s.note_en), tightNote)}`)}
   ${footer(3)}`;
   // 2026-12-21: 남는 자리가 있으면 차트를 키운다(480 → 256) — 넘치지 않는 첫 판. 그래도 넘치면 아래 판(각주 여백 · 차트 줄임)
-  return [V(make({ chartH: 480 }), '차트 480'), V(make({ chartH: 440 }), '차트 440'), V(make({ chartH: 400 }), '차트 400'), V(make({ chartH: 360 }), '차트 360'), V(make({ chartH: 320 }), '차트 320'),
+  return [...(TALL ? [V(make({ chartH: 560 }), '차트 560'), V(make({ chartH: 520 }), '차트 520')] : []), V(make({ chartH: 480 }), '차트 480'), V(make({ chartH: 440 }), '차트 440'), V(make({ chartH: 400 }), '차트 400'), V(make({ chartH: 360 }), '차트 360'), V(make({ chartH: 320 }), '차트 320'),
           V(make()), V(make({ tightNote: true }), '각주 위 여백 줄임'), V(make({ chartH: 210 }), '차트 높이 줄임'), V(make({ chartH: 180 }), '차트 높이 줄임'),
           V(make({ withBreadth: false }), '등락 종목수 뺌'), V(make({ chartH: 210, withBreadth: false }), '등락 종목수 뺌 · 차트 높이 줄임')];
 }
@@ -577,7 +588,7 @@ function cardItems(n, sectionName, kick, ttl, style) {
   };
   const N = Math.min((s.items || []).length, LIMITS.items);
   // 2026-12-21: 남는 자리가 있으면 항목 간격을 벌린다(48 → 30) — 넘치지 않는 첫 판
-  return [V(make(N, false, 48), '간격 48'), V(make(N, false, 44), '간격 44'), V(make(N, false, 40), '간격 40'), V(make(N, false, 36), '간격 36'),
+  return [...(TALL ? [V(make(N, false, 56), '간격 56'), V(make(N, false, 52), '간격 52')] : []), V(make(N, false, 48), '간격 48'), V(make(N, false, 44), '간격 44'), V(make(N, false, 40), '간격 40'), V(make(N, false, 36), '간격 36'),
           V(make(N, false, 30)), V(make(N, true, 30), '본문 첫 문장까지'), V(make(N, true, 22), '본문 첫 문장까지 · 간격 줄임'),
           ...Array.from({ length: N }, (_, k) => N - 1 - k).map(b => V(make(N, true, 22, b), b ? `본문은 앞 ${b}건만` : '제목만')),
           V(make(Math.min(N, 4), true, 30), '4건으로 줄임')];
@@ -661,6 +672,7 @@ const cards = [
 // 폰트·사진을 전부 base64 로 심어야 하고, 카드 한 장이 5MB 를 넘겨 렌더가 느려진다.
 const tmpDir = path.join(root, 'cards', process.env.CARD_TMP || '.tmp');   // 여러 회차를 한꺼번에 그릴 때 서로 덮지 않게(같은 깊이라 ../.. 경로는 그대로)
 fs.mkdirSync(tmpDir, { recursive: true });
+if (process.env.CARD_PNG_DIR) fs.mkdirSync(process.env.CARD_PNG_DIR, { recursive: true });
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 const pg = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2 });
@@ -680,7 +692,7 @@ for (let i = 0; i < cards.length; i++) {
   }
   if (used.note) console.log(`· 카드${i + 1}: ${used.note}`);
   for (const x of [...probe.overflow, ...probe.issues]) problems.push(`카드${i + 1} ${x}`);
-  const out = path.join(outDir, `card${i + 1}.png`);
+  const out = path.join(process.env.CARD_PNG_DIR || outDir, `card${i + 1}.png`);
   await pg.screenshot({ path: out, clip: { x: 0, y: 0, width: W, height: H } });
   console.log('wrote', path.relative(root, out));
 }

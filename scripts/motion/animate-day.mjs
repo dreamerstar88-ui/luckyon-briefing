@@ -70,7 +70,9 @@ const [ffFrom, ffPath] = await findFfmpeg();
 if (!ffPath) { console.log('움직이는 카드 0/10 — 영상 변환 도구(ffmpeg · H.264)를 찾지도 받지도 못함(PNG 로 발행)'); process.exit(0); }
 process.env.FFMPEG_PATH = ffPath;
 console.log(`· 영상 변환 도구: ${ffFrom} — ${ffPath}`);
-const r = await run(process.execPath, [path.join(root, 'scripts', 'render-cards-day.mjs'), date, lang, session], { KEEP_CARD_HTML: '1', CARD_TMP: tmp });
+// 릴스용 늘린 판(2026-12-22 사용자 「10장 모두 바꿔」): 카드 1388 높이로 그린다 — 그 PNG 는 임시 폴더에(사진 카드 1350 은 덮지 않는다)
+const REEL_H = 1388;
+const r = await run(process.execPath, [path.join(root, 'scripts', 'render-cards-day.mjs'), date, lang, session], { KEEP_CARD_HTML: '1', CARD_TMP: tmp, CARD_H: String(REEL_H), CARD_PNG_DIR: path.join(root, 'cards', tmp, 'png') });
 if (r.code !== 0) { console.log(r.out.split('\n').slice(-5).join('\n')); console.log('움직이는 카드 0/10 — 카드 HTML 을 못 만듦(PNG 로 발행)'); process.exit(0); }
 
 const cards = (only || [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
@@ -79,7 +81,7 @@ const one = async n => {
   const html = path.join(root, 'cards', tmp, `card${n}.html`), out = path.join(outDir, `card${n}.mp4`);
   fs.rmSync(out, { force: true });
   if (!fs.existsSync(html)) { console.log(`· ${n}장: 카드 HTML 없음 → PNG`); return; }
-  const a = await run(process.execPath, [path.join(here, 'animate-card.mjs'), html, out, ...opts(n)], { MOTION_CONTENT: contentFile });
+  const a = await run(process.execPath, [path.join(here, 'animate-card.mjs'), html, out, ...opts(n)], { MOTION_CONTENT: contentFile, CARD_H: String(REEL_H) });
   const last = a.out.split('\n').filter(Boolean).pop() || '';
   if (a.code === 0 && fs.existsSync(out) && fs.statSync(out).size > 10000) { ok++; console.log(`· ${n}장: ${last}`); }
   else { fs.rmSync(out, { force: true }); console.log(`· ${n}장: 실패 → PNG (${last.slice(0, 200)})`); }
@@ -102,15 +104,18 @@ const ins = [], chains = [];
 for (let n = 1; n <= 10; n++) {
   const mp4 = path.join(outDir, `card${n}.mp4`), png = path.join(outDir, `card${n}.png`);
   if (fs.existsSync(mp4)) { ins.push('-i', mp4); chains.push(''); }
-  else if (fs.existsSync(png)) { ins.push('-loop', '1', '-framerate', '30', '-t', '6', '-i', png); chains.push('format=yuv420p,'); }
+  else if (fs.existsSync(png)) { ins.push('-loop', '1', '-framerate', '30', '-t', '6', '-i', png); chains.push('png'); }
 }
 if (!fs.existsSync(bgm)) console.log(`릴스 못 만듦 — 배경음악 파일이 없음(${path.relative(root, bgm)}) → 소리 없이 만들지 않는다. main 에 그 파일이 있는지 본다`);
 else if (chains.length === 10) {
   // 2026-12-21 사용자 「110%로 적용」: 카드(4:5)를 110%(1188×1486)로 키워 좌우 54px 를 잘라 내고 위 끝 134 에 둔다 — 카드 아래 끝이
   // 인스타 글 · 버튼이 덮는 선(1620, backtest-reels/docs/제작 틀.md)에 닿는다. 카드 안 글 · 칸은 좌우 70px 안쪽이라(20장 실측) 잘리지 않고 여백 22px.
   // 크기를 정해 키우므로 2배 크기(2160×2700) PNG 로 대신 넣는 장도 같은 자리에 온다. 전에는 1350 그대로 붙여 아래 436px 이 비었다
-  const pad = 'scale=1188:1486:flags=lanczos,crop=1080:1486:54:0,pad=1080:1920:0:134:color=0x08090c,setsar=1';
-  const fc = chains.map((c, i) => `[${i}:v]${c}${pad}[v${i}]`).join(';') + ';' + chains.map((_, i) => `[v${i}]`).join('') + 'concat=n=10:v=1:a=0[v]';
+  // 2026-12-22 사용자 「10장 모두 바꿔」: 영상 장은 늘린 판(1080×1388 → 110% 1188×1526 · 아래 끝 1660). 1526 은 짝수여야 해서 1388×1.1=1526.8 을 1526 으로(0.05% 납작)
+  // 멈춘 그림으로 대신 넣는 장은 사진 카드(1350)라 전처럼 1486 으로 키운다 — 위 끝은 같고 아래 끝만 1620
+  const pad = 'scale=1188:1526:flags=lanczos,crop=1080:1526:54:0,pad=1080:1920:0:134:color=0x08090c,setsar=1';
+  const padPng = 'format=yuv420p,scale=1188:1486:flags=lanczos,crop=1080:1486:54:0,pad=1080:1920:0:134:color=0x08090c,setsar=1';
+  const fc = chains.map((c, i) => `[${i}:v]${c === 'png' ? padPng : pad}[v${i}]`).join(';') + ';' + chains.map((_, i) => `[v${i}]`).join('') + 'concat=n=10:v=1:a=0[v]';
   const q = spawnSync(ffPath, ['-hide_banner', '-loglevel', 'error', '-y', ...ins, '-i', bgm,
     '-filter_complex', fc, '-map', '[v]', '-map', '10:a', '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p',
     '-c:a', 'copy', '-t', '60', '-movflags', '+faststart', reel], { encoding: 'utf8', timeout: 300000 });
