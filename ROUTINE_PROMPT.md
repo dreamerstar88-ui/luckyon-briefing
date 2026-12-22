@@ -301,6 +301,8 @@ mcp__FMP__marketHours, endpoint: "holidays-by-exchange", exchange: "NYSE", from_
           - 넷 다 안 걸리면 → 「(가장 많이 오른 업종) +x.xx%… (가장 많이 내린 업종) -y.yy%」.
           - 숫자는 소수 둘째 자리까지 부호를 붙여 쓴다. 업종 이름과 숫자 사이 공백은 줄바꿈 없는 공백(U+00A0)으로 넣어 두 줄로 갈라지지 않게 한다. 영어판은 같은 뜻으로 옮긴다(예: 「Semis drove 66% of KOSPI's drop」 · 「8 of 15 sectors rose, but KOSPI fell · Semis -1.69%」).
        3. **넣는 곳**: `sector_title` = `{ko, en}` 제목. `sector_sub` = `{ko, en}` — pm 「코스피 · 네이버 업종 · 시총 가중 · 반도체 비중 54% · 12/4 종가」, am 「S&P 500 섹터 ETF · 반도체 SMH · 기술 비중 36% · 12/4 종가」(제목에 나온 업종의 비중 · 시장 거래일. 넷 다 안 걸린 날은 비중 칸을 뺀다). `bars` = 카드에 싣는 업종 전부, 등락률 큰 순. 4장 각주(`note_ko`·`note_en`) = 위 각주 + pm 「코스피 종목별 시총 · 정규장 종가로 업종을 묶어 계산.」 / am 「섹터 비중은 S&P 500 구성 비중.」
+       - **Yahoo 가격 이상 종목은 빼고 계산한다** (2026-12-22 pm: `STX`(011810)가 410,465 → 3,530 «-99%» 로 나와 상사 업종이 왜곡됐다). 하루 등락이 ±30%(가격제한폭)를 넘는 종목은 제외한다.
+       - **`data/krx-market.json` 은 `fetchedAt` 이 장 마감 뒤인지 먼저 본다** (2026-12-22 pm: 19:08 시작 시점에는 12:22 장중 값만 있었다 — 워크플로 예정 20:12 가 루틴보다 늦다). 장중 값이면 `gh api -X POST repos/dreamerstar88-ui/luckyon-briefing/actions/workflows/krx-market.yml/dispatches -f ref=main` 으로 다시 받는다(1분 안쪽).
        4. **실패하면 멈추지 않는다.** Yahoo 가 막혀 종목을 다 받지 못하는 등으로 위 계산을 못 하면, 지금까지 방식으로 4장을 만들고 마무리 보고에 「4장 새 규칙 실패: (이유)」를 적는다.
 
      **위 상한(8·5·5·아래 일정 5)은 "채워야 할 목표"이지 "이 정도면 충분한 최소치"가 아니다.**
