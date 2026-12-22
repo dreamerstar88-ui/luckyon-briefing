@@ -74,6 +74,8 @@
 | **`claude/live` fetch 가 실패하거나 20분 넘게 걸림 (2026-11-18 am 실측)** | `git fetch --depth=1 origin claude/live` 가 `RPC failed; curl 56 TLS connection non-properly terminated` 로 조용히 죽는다(백그라운드라 «완료»로만 보여 실패를 놓치기 쉽다 — **로그 `/tmp/fetch-live*.log` 를 반드시 읽는다**). 40분을 날렸다 | **blobless 부분 fetch**: `git fetch --depth=1 --filter=blob:none origin +refs/heads/claude/live:refs/remotes/origin/claude/live` — **1초 안에 끝난다**(커밋·트리만 받음). 이어서 «체크아웃 없이 커밋» 절차를 쓰되 **`git write-tree` 를 `git write-tree --missing-ok` 로** 바꾼다(안 그러면 없는 blob 을 하나씩 받으러 가 10분 넘게 멈춘다). 푸시는 15초 걸렸다 |
 | **raw.githubusercontent 발행 시 `9004 Media download has failed` (일부 슬라이드만)** | 같은 파일이 curl 로는 200 인데 Meta 가 가끔 못 가져감 | `CACHE_BUST=$(git rev-parse <커밋>) PAGES_BASE_URL=https://raw.githubusercontent.com/dreamerstar88-ui/luckyon-briefing/claude/live NODE_USE_ENV_PROXY=1 node scripts/publish-instagram.mjs <DATE> ko|en <SESSION>` 로 재시도하면 ko·en 모두 1회에 성공(`media_publish` 9007 재시도 1회는 정상) |
 | **AI·주요소식 후보 부족** | 한 검색어로 3~4건 | 영어 «<날짜> AI announcement Nvidia OpenAI Anthropic Google» · 한국어 «HBM4 엔비디아 공급 데이터센터 전력» · 검증 에이전트에게 **다른 키워드로 2~3회 재검색**을 시킨다(§3-D). 낡은 항목(수개월 전 뉴스가 «오늘» 소식으로 걸림)은 날짜 확인 후 버린다 |
+| **카드 배경 사진 워크플로가 success 인데 사진이 없음** | 2026-12-23 am: `card-photos.yml` 로그에 `Gemini 실패 (HTTP 402)` · Pexels 키 없음 | 번들 사진으로 그대로 발행한다. 마무리 알림에 «Gemini 결제 확인 필요»를 한 줄 적는다 |
+| **경제지표 캘린더의 발표일이 틀림** | 2026-12-23 am: 컨퍼런스보드 12월 소비자신뢰(12/22 발표)가 `econ-calendar.json` 에 12/29 로 잡혀 6장에서 빠질 뻔했다 | 캘린더만 믿지 말고 `WebSearch` «consumer confidence <날짜>» 처럼 주요 지표를 한 번 더 확인한다 |
 
 **am 세션 중복 제거**: am 은 «직전 pm 이후»만 담는다. **직전 pm 파일(`git show origin/claude/live:content/<어제>-pm.json`)을 먼저 읽고**
 한국장 낮 시간 소식·중국 지표·수급 등 pm 이 이미 쓴 것은 제외한다(이번 회차에 중국 지표 4종·코스피 문장이 중복 후보로 잡혔다).
