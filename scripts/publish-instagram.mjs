@@ -22,14 +22,14 @@ import path from 'node:path';
 import { buildAltTexts } from './lib/alt-text.mjs';
 
 import { fileURLToPath } from 'node:url';
+import { igAccount } from './lib/ig-account.mjs';
 const date = process.argv[2];
 const lang = process.argv[3] || 'ko';
 const session = process.argv[4] || '';
 if (!date) { console.error('Usage: node scripts/publish-instagram.mjs <date> <lang> <session:am|pm|sat|sun>'); process.exit(1); }
 if (session && !['am', 'pm', 'sat', 'sun'].includes(session)) { console.error(`session 은 am|pm|sat|sun 중 하나여야 합니다: ${session}`); process.exit(1); }
 
-const TOKEN = required('IG_ACCESS_TOKEN');
-const IG_USER = required('IG_USER_ID');
+const { token: TOKEN, user: IG_USER } = igAccount(lang, date);   // 영어판은 2027-01-01 부터 새 계정
 const PAGES = required('PAGES_BASE_URL').replace(/\/$/, '');
 const VER = process.env.GRAPH_VERSION || 'v21.0';
 const BASE = `https://graph.instagram.com/${VER}`;

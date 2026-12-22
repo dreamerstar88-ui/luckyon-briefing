@@ -304,6 +304,7 @@ node scripts/check-ig-token.mjs          # 읽기 전용 — 발행 축이면 �
 
 이 스크립트가 ① 토큰이 **지금 실제로 먹히는지**(`/me` 조회)와 ② 사람이 적어 둔 `IG_TOKEN_EXPIRES_AT` 이 그 사실과 맞는지를 함께 본다. 처리는 출력에 따라 갈린다:
 
+- **토큰이 둘이다(2026-12-22)** — 한국어 계정 `@luckyon_invest`(`IG_ACCESS_TOKEN`) · 영어 계정 `@luckyon_invest_en`(`IG_ACCESS_TOKEN_EN`). 위 명령 하나가 둘을 차례로 본다. 아래 처리는 토큰마다 따로 하고, 알림에는 어느 계정인지 적는다.
 - **토큰 거부(code 190)** → 발행이 불가능하다. 즉시 알리고 멈춘다.
 - **만료까지 10일 이내** → PushNotification·카카오톡으로 "인스타 토큰 갱신 필요 (만료 임박)".
 - **적어 둔 날짜는 지났는데 토큰은 살아 있음** → 그 값이 낡은 것이다. 갱신 안내를 **한 번** 보내고, 그 사실을 마무리 보고에 남긴다. 이 경고를 매 회차 되풀이하지 않는다.
@@ -316,6 +317,7 @@ node scripts/check-ig-token.mjs          # 읽기 전용 — 발행 축이면 �
 
 ## 6. Instagram 발행
 
+- **2027-01-01 회차부터 영어판은 새 계정 `@luckyon_invest_en` 에 올린다**(2026-12-22 사용자 결정). 한국어판은 `@luckyon_invest`(옛 `@luckyon_77`) 그대로. **명령은 바뀌지 않는다** — 발행 스크립트가 회차 날짜와 언어로 계정을 고른다(`scripts/lib/ig-account.mjs`). 12-31 회차까지는 두 언어 모두 `@luckyon_invest`. 영어 토큰이 없으면 스크립트가 멈춘다 — 그때 `IG_ACCESS_TOKEN` 으로 바꿔 한국어 계정에 올리지 말고 사용자에게 알린다. 영상 마지막 장면의 핸들도 같은 파일이 고른다.
 - `PAGES_BASE_URL` 환경변수가 설정돼 있어야 한다 (예: `https://dreamerstar88-ui.github.io/luckyon-briefing`).
 - **축별 발행 명령** — 인자 순서를 추측하지 않는다. 브리핑에서 `<SESSION>` 을 빼면 스크립트가 구버전 경로(`content/<DATE>.json`)로 떨어져 ENOENT 로 죽는다.
 

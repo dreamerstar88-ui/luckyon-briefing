@@ -20,16 +20,21 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { EN_ACCOUNT_SINCE, EN_TOKEN_EXPIRES, kstToday } from './lib/ig-account.mjs';
 
 const VER = process.env.GRAPH_VERSION || 'v21.0';
-const TOKEN = process.env.IG_ACCESS_TOKEN;
-const DECLARED = process.env.IG_TOKEN_EXPIRES_AT || null;   // YYYY-MM-DD, 사람이 적어 둔 값
 const argv = process.argv.slice(2);
+const EN = argv.includes('--en');                              // 영어 계정(@luckyon_invest_en) 토큰을 본다. 없이 부르면 한국어를 본 뒤 영어도 이어서 본다
+const KEY = EN ? 'IG_ACCESS_TOKEN_EN' : 'IG_ACCESS_TOKEN', EXP = EN ? 'IG_TOKEN_EXPIRES_AT_EN' : 'IG_TOKEN_EXPIRES_AT';
+const TOKEN = process.env[KEY];
+const DECLARED = process.env[EXP] || (EN ? EN_TOKEN_EXPIRES : null);   // YYYY-MM-DD, 사람이 적어 둔 값
 const DO_REFRESH = argv.includes('--refresh');
 const OUT = (() => { const i = argv.indexOf('--out'); return i >= 0 ? argv[i + 1] : null; })();
 
 if (!TOKEN) {
-  console.error('❌ IG_ACCESS_TOKEN 이 없습니다. 루틴 환경 설정을 확인하세요.');
+  console.error(`❌ ${KEY} 이 없습니다. 루틴 환경 설정을 확인하세요.`);
   process.exit(1);
 }
 
@@ -55,11 +60,11 @@ console.log(`✅ 토큰 유효 — @${me.body.username} (id ${me.body.id})`);
 
 // ---------- 2. 사람이 적어 둔 만료일과 대조 ----------
 if (!DECLARED) {
-  console.log('⚠️  IG_TOKEN_EXPIRES_AT 이 비어 있습니다 — 만료가 다가와도 아무도 못 알아챕니다.');
+  console.log(`⚠️  ${EXP} 이 비어 있습니다 — 만료가 다가와도 아무도 못 알아챕니다.`);
 } else {
   const left = daysBetween(todayKST, DECLARED);
   if (left < 0) {
-    console.log(`⚠️  IG_TOKEN_EXPIRES_AT(${DECLARED})은 ${-left}일 지난 날짜인데 토큰은 살아 있습니다.`);
+    console.log(`⚠️  ${EXP}(${DECLARED})은 ${-left}일 지난 날짜인데 토큰은 살아 있습니다.`);
     console.log('    → 적어 둔 값이 낡은 것입니다. 이 상태로 두면 §5 의 만료 경고가 매 회차 거짓으로 울리고,');
     console.log('      정작 진짜 만료는 못 잡습니다. --refresh 로 실제 만료일을 받아 환경변수를 고치세요.');
   } else if (left <= 10) {
@@ -71,9 +76,15 @@ if (!DECLARED) {
 
 // ---------- 3. 갱신 (명시적으로 요청했을 때만) ----------
 if (!DO_REFRESH) {
-  console.log('\n※ 읽기 전용으로 확인만 했습니다. 갱신하려면 --refresh 를 붙이세요.');
-  process.exit(0);
-}
+  // 영어 계정 토큰도 이어서 본다 — 2027-01-01 전에 토큰이 없으면 알리기만, 그 뒤로는 실패로 끝낸다
+  if (!EN) {
+    console.log('\n── 영어 계정(@luckyon_invest_en)');
+    if (process.env.IG_ACCESS_TOKEN_EN) process.exitCode = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--en'], { stdio: 'inherit' }).status ?? 1;
+    else { console.log(`❌ IG_ACCESS_TOKEN_EN 이 없습니다 — ${EN_ACCOUNT_SINCE} 부터 영어판을 못 올립니다.`); process.exitCode = kstToday() >= EN_ACCOUNT_SINCE ? 1 : 0; }
+  } else console.log('\n※ 읽기 전용으로 확인만 했습니다. 갱신하려면 --refresh 를 붙이세요(영어 계정은 --en --refresh).');
+} else await refresh();
+
+async function refresh() {
 
 const rf = await j(`https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${TOKEN}`);
 if (!rf.ok || !rf.body?.access_token) {
@@ -85,12 +96,13 @@ if (!rf.ok || !rf.body?.access_token) {
 
 const expiresIn = Number(rf.body.expires_in || 0);                 // 초
 const newExpiry = new Date(Date.now() + expiresIn * 1000 + 9 * 3600 * 1000).toISOString().slice(0, 10);
-const outPath = OUT || path.join(process.env.TMPDIR || '/tmp', 'ig-access-token.txt');
+const outPath = OUT || path.join(process.env.TMPDIR || '/tmp', EN ? 'ig-access-token-en.txt' : 'ig-access-token.txt');
 fs.writeFileSync(outPath, rf.body.access_token, { mode: 0o600 });
 
 console.log(`\n✅ 갱신 완료 — 새 만료일 ${newExpiry} (${Math.round(expiresIn / 86400)}일 뒤)`);
 console.log(`   새 토큰을 ${outPath} 에 썼습니다 (화면에는 찍지 않습니다).`);
 console.log('   루틴 환경 설정에 아래 둘을 넣어 주세요:');
-console.log(`     IG_ACCESS_TOKEN      = (위 파일의 내용)`);
-console.log(`     IG_TOKEN_EXPIRES_AT  = ${newExpiry}`);
+console.log(`     ${KEY} = (위 파일의 내용)`);
+console.log(`     ${EXP} = ${newExpiry}`);
 console.log('   ※ 이 컨테이너는 세션이 끝나면 사라지므로 파일도 함께 사라집니다.');
+}

@@ -28,6 +28,7 @@ import {
 } from './lib/cardkit.mjs';
 import { layoutProbe } from './lib/card-check.mjs';
 import { lookupRef } from './lib/stat-refs.mjs';
+import { igHandle } from './lib/ig-account.mjs';
 // 릴스용 늘린 판(2026-12-22 사용자 「10장 모두 바꿔」): CARD_H=1388 이면 카드를 세로로 38px 늘리고 바닥 줄을 28px 내린다 — 본문 칸이 66px 커진다.
 // 휴대폰 실측(12-22 아침 릴스 · 사용자 캡처)에서 바닥 줄과 인스타 아이디 사이가 132px 비어 있었다. 사진 카드(4:5 · 1350)는 그대로 — animate-day 만 이 값을 넘긴다
 const H = +(process.env.CARD_H || H0), TALL = H > H0, MB = TALL ? 102 : 130;
@@ -654,7 +655,7 @@ function card10() {
     <div style="font-size:36px; color:${PAL.body}; margin-top:56px; line-height:1.5;">
       ${t('팔로우하고 놓치지 마세요', 'Follow so you never miss it')}<br>🔖 ${t('저장', 'Save')} · 📤 ${t('공유', 'Share')} · 💬 ${t('댓글', 'Comment')}
     </div>
-    <div style="font-size:32px; font-weight:700; color:${PAL.dim}; margin-top:56px;">@luckyon_invest</div>
+    <div style="font-size:32px; font-weight:700; color:${PAL.dim}; margin-top:56px;">${igHandle(lang, date)}</div>
     <div style="font-size:26px; color:${PAL.faint}; margin-top:20px;">${t('정보 제공 목적 · 투자 조언 아님', 'For information only · not investment advice')}</div>
   </div>
   ${footer(10)}`)];

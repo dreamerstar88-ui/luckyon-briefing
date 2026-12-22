@@ -5,6 +5,7 @@
 //       ⑦ 지수 밖 지표 10개 ⑧⑨ 이번 주 발표 결과(예상 → 실제) ⑩ 맺음(다음 주 요일 띠)
 // 노란 줄(12-19 사용자 결정 — 셋은 같은 무게): 금리 결정(kind:"rate") · 중요도 별 3개(star:true) · 주요 기업 실적(kind:"earnings")
 import { kor } from './derive.mjs';
+import { igHandle } from '../lib/ig-account.mjs';
 
 const WD = { ko: ['일', '월', '화', '수', '목', '금', '토'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] };
 const FULL = { ko: ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'], en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] };
@@ -53,7 +54,7 @@ const STR = {
 };
 
 export function deriveSat(c, lang, fileDate, positions) {
-  const T = STR[lang], tx = (o, k) => lang === 'ko' ? kor(o?.[k + '_ko']) : String(o?.[k + '_en'] ?? o?.[k + '_ko'] ?? ''), warn = [];
+  const T = { ...STR[lang], id: STR[lang].id.replace('@luckyon_invest', igHandle(lang, fileDate)) }, tx = (o, k) => lang === 'ko' ? kor(o?.[k + '_ko']) : String(o?.[k + '_en'] ?? o?.[k + '_ko'] ?? ''), warn = [];
   const grp = g => positions.filter(p => p.g === g), idx = grp('idx'), nq = idx[0];
   if (!nq || !grp('etf').length || !grp('co').length) throw new Error('지수 · ETF · 기업 위치 자료가 모자라다 — cards/<DATE>/sat/positions.json 을 지우지 말고 이 명령을 다시 돌린다');
   const P = p => ({ name: p['name_' + lang], close: p.close, lo: p.lo, hi: p.hi, wk: p.wk, ytd: p.ytd, fromHi: p.fromHi, pos: p.pos, ma20Pos: p.ma20Pos, ma200Pos: p.ma200Pos, kr: /\.K[SQ]$/.test(p.t) });

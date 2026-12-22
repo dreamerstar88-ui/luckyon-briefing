@@ -22,6 +22,7 @@ import path from 'node:path';
 import { buildAltTexts } from './lib/alt-text.mjs';
 
 import { fileURLToPath } from 'node:url';
+import { igAccount } from './lib/ig-account.mjs';
 const [date, lang = 'ko', session = ''] = process.argv.slice(2).filter(a => !a.startsWith('--'));
 const mediaIdArg = (process.argv.find(a => a.startsWith('--media-id=')) || '').split('=')[1];
 
@@ -30,8 +31,7 @@ if (!date) {
   process.exit(1);
 }
 
-const TOKEN = required('IG_ACCESS_TOKEN');
-const IG_USER = required('IG_USER_ID');
+const { token: TOKEN, user: IG_USER } = igAccount(lang, date);   // 영어판은 2027-01-01 부터 새 계정
 const VER = process.env.GRAPH_VERSION || 'v21.0';
 const BASE = `https://graph.instagram.com/${VER}`;
 const LOOKBACK = Number(process.env.LOOKBACK || 25);

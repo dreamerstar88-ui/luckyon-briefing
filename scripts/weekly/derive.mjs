@@ -7,6 +7,7 @@
 //   주요 기업 = 실적 줄(kind:"earnings" 또는 이름이 「… 실적」) 가운데 그 회차 「AI · 반도체」 장 제목에 나온 회사
 
 import { nextBrief } from '../skip-session.mjs';
+import { igHandle } from '../lib/ig-account.mjs';
 
 const WD = { ko: ['일', '월', '화', '수', '목', '금', '토'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] };
 const FULL = { ko: ['월요일', '화요일', '수요일', '목요일', '금요일'], en: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'] };
@@ -44,7 +45,7 @@ const STR = {
 };
 
 export function deriveMon(c, lang, fileDate, positions) {
-  const T = STR[lang], tx = (o, k) => lang === 'ko' ? kor(o?.[k + '_ko']) : String(o?.[k + '_en'] ?? o?.[k + '_ko'] ?? '');
+  const T = { ...STR[lang], id: STR[lang].id.replace('@luckyon_invest', igHandle(lang, fileDate)) }, tx = (o, k) => lang === 'ko' ? kor(o?.[k + '_ko']) : String(o?.[k + '_en'] ?? o?.[k + '_ko'] ?? '');
   const warn = [];
   const src = c.week?.days || [];
   if (src.length !== 5) throw new Error(`week.days 가 ${src.length}개 — 월~금 5개여야 한다`);
