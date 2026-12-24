@@ -8,7 +8,7 @@
 //   node --env-file="C:/Users/PSJ_1/.secrets/luckyon-ig.env" \
 //     scripts/backtest/publish-backtest.mjs <STAMP> [ko|en] [--dry-run] [--ai]
 //
-// --ai: 인스타 「AI 콘텐츠」 표시를 켜고 올린다(is_ai_generated). 만든 목소리 · 노래 · 사실적인 그림이 들어가면 준다.
+// --ai: 인스타 「AI 콘텐츠」 표시를 켜고 올린다(is_ai_generated). 만든 목소리나 사실적인 그림이 들어간 영상에만 준다(배경음악만이면 안 준다 — 2026-12-24 사용자 결정).
 //   메타 투명성 센터(2026-12-02 갱신): 표시가 필요한데 없으면 추천에서 빠질 수 있다. 올린 뒤에는 API 로 못 켠다.
 //
 // --env-file 을 쓰는 이유: 값이 셸 히스토리에 남지 않는다. Node 20.6+ 필요.
