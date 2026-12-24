@@ -6,7 +6,10 @@
 //
 // 사용법 (저장소 루트에서):
 //   node --env-file="C:/Users/PSJ_1/.secrets/luckyon-ig.env" \
-//     scripts/backtest/publish-backtest.mjs <STAMP> [ko|en] [--dry-run]
+//     scripts/backtest/publish-backtest.mjs <STAMP> [ko|en] [--dry-run] [--ai]
+//
+// --ai: 인스타 「AI 콘텐츠」 표시를 켜고 올린다(is_ai_generated). 만든 목소리 · 노래 · 사실적인 그림이 들어가면 준다.
+//   메타 투명성 센터(2026-12-02 갱신): 표시가 필요한데 없으면 추천에서 빠질 수 있다. 올린 뒤에는 API 로 못 켠다.
 //
 // --env-file 을 쓰는 이유: 값이 셸 히스토리에 남지 않는다. Node 20.6+ 필요.
 //
@@ -19,6 +22,7 @@ import { fileURLToPath } from 'node:url'
 
 const argv = process.argv.slice(2)
 const DRY = argv.includes('--dry-run')
+const AI = argv.includes('--ai')
 const positional = argv.filter((a) => !a.startsWith('--'))
 const stamp = positional[0]
 const lang = positional[1] || 'ko'
@@ -204,7 +208,7 @@ async function main() {
   console.log(`\n▶ 백테스트 릴스 발행 [${lang.toUpperCase()}] ${stamp} (${sizeMb} MB)`)
   console.log(`  video: ${videoUrl}`)
   console.log(`  cover: ${coverUrl}`)
-  console.log(`  캡션 ${caption.length}자 · 해시태그 ${tagCount}개`)
+  console.log(`  캡션 ${caption.length}자 · 해시태그 ${tagCount}개 · AI 표시 ${AI ? '켬' : '끔(--ai 를 주면 켠다)'}`)
   console.log(`\n${caption.split('\n').map((l) => '    ' + l).join('\n')}`)
 
   if (DRY) {
@@ -220,6 +224,7 @@ async function main() {
     cover_url: coverUrl,
     caption,
     share_to_feed: 'true',
+    ...(AI ? { is_ai_generated: 'true' } : {}),
   })
   console.log(`· 컨테이너 생성: ${c.id}`)
 
