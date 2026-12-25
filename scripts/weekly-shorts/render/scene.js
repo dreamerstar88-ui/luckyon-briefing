@@ -9,9 +9,13 @@ const DUR=35.0;
 const HOOK_HOLD=1.95;
 const HOOK_RV=(HOOK[1]-HOOK[0])-HOOK_HOLD;   // 등장창 = 3.05초
 const hs=t=>t/3.05*HOOK_RV;                  // 3.05초 기준 대본을 등장창에 맞춘다
-const C={bg:'#000000',text:'#ffffff',muted:'#8f9aad',dim:'#6a7383',line:'#4ea8ff',
-         down:'#ff4d4d',up:'#3ddc84',hi:'#ffe14d',panel:'rgba(0,0,0,.55)'};
-const CX=60,CW=960,CY=790,CH=500;
+// 겉모습은 «오려 붙인 종이»(2026-12-25 대표 결정): 날마다 다른 색종이가 주가 선대로 오려져 이어진다.
+// PAL(그 주 바탕색 bg · fold 와 글자색 ink)은 render.mjs 가 palette.mjs 로 계산해 이 파일 앞에 넣는다.
+const C={...PAL.ink,line:PAL.ink.text,rule:'rgba(20,32,74,.20)',shade:'rgba(255,203,61,.42)',sep:'rgba(20,32,74,.30)'};
+// 그래프 칸은 y 654~1420(높이 766). 같은 날 〔글씨는 그대로 두고 그래프를 키워 달라〕로 566 에서 키웠다.
+const keyCol=k=>k==='hi'?C.flat:C[k];        // 매니페스트의 'hi' 는 «거의 안 움직임»(±0.05% 미만). 강조색 C.hi 는 오름 색과 비슷해 따로 둔다
+const CX=60,CW=960,CY=700,CH=700;
+const FOLD_Y=1526;                           // 아래쪽 종이가 접혀 시작하는 자리(그래프 안내 줄과 영어 줄 사이)
 let BARS=[],EVENTS=[],DAYS=[],BGC=null,LO=0,HI=1,SCHED=[],STATS={};
 // 회차마다 달라지는 문구·보기는 전부 render 쪽에서 넣는다.
 // 예전에는 '5분봉 1,179개', 'Peak 29,571 …' 처럼 1회차 값이 코드에 박혀 있어
@@ -33,11 +37,10 @@ const fmt=n=>Math.round(n).toLocaleString('en-US');
 const pct=(v,d=2)=>(v>=0?'+':'')+v.toFixed(d)+'%';
 
 function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
-function shadow(ctx,on){if(on){ctx.shadowColor='rgba(0,0,0,.9)';ctx.shadowBlur=40;ctx.shadowOffsetY=10;}else{ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;}}
-function txt(ctx,s,x,y,font,col,align='left',ls=''){ctx.save();ctx.font=font;ctx.fillStyle=col;ctx.textAlign=align;ctx.textBaseline='alphabetic';if(ls)ctx.letterSpacing=ls;ctx.fillText(s,x,y);ctx.restore();}
+function txt0(ctx,s,x,y,font,col,align='left',ls=''){ctx.save();ctx.font=font;ctx.fillStyle=col;ctx.textAlign=align;ctx.textBaseline='alphabetic';if(ls)ctx.letterSpacing=ls;ctx.fillText(s,x,y);ctx.restore();}
 
 // ── 숫자 자릿수 폭 고정: 0~9 를 같은 칸에 그린다 (표 숫자 효과)
-function numT(ctx,s,x,y,font,col,align='left',ls=''){
+function numT0(ctx,s,x,y,font,col,align='left',ls=''){
   ctx.save();ctx.font=font;if(ls)ctx.letterSpacing=ls;ctx.textBaseline='alphabetic';ctx.textAlign='left';ctx.fillStyle=col;
   let dw=0;for(const d of '0123456789')dw=Math.max(dw,ctx.measureText(d).width);
   const chars=[...s];const isD=c=>c>='0'&&c<='9';
@@ -102,37 +105,14 @@ function progressAt(rt){
   const l=SCHED[SCHED.length-1];return {i:l.i1,seg:l};
 }
 
-function buildBg(img){
-  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
-  g.fillStyle=C.bg;g.fillRect(0,0,W,H);
-  g.save();g.filter='blur(12px) contrast(1.1) saturate(1.15)';g.globalAlpha=.28;
-  const ar=img.width/img.height,tar=W/H;let dw,dh;
-  if(ar>tar){dh=H;dw=H*ar;}else{dw=W;dh=W/ar;}
-  g.drawImage(img,(W-dw)/2-W*.05,(H-dh)/2,dw,dh);g.restore();
-  let rg=g.createRadialGradient(W/2,H*.45,W*.25,W/2,H*.45,W*.95);
-  rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(1,'rgba(0,0,0,.78)');
-  g.fillStyle=rg;g.fillRect(0,0,W,H);
-  let lg=g.createLinearGradient(0,0,0,H);
-  lg.addColorStop(0,'rgba(0,0,0,.60)');lg.addColorStop(.28,'rgba(0,0,0,0)');
-  lg.addColorStop(.55,'rgba(0,0,0,0)');lg.addColorStop(.82,'rgba(0,0,0,.94)');lg.addColorStop(1,'rgba(0,0,0,.98)');
-  g.fillStyle=lg;g.fillRect(0,0,W,H);
-  const nc=document.createElement('canvas');nc.width=270;nc.height=480;const ng=nc.getContext('2d');
-  const id=ng.createImageData(270,480);
-  for(let k=0;k<id.data.length;k+=4){const v=Math.random()*255;id.data[k]=id.data[k+1]=id.data[k+2]=v;id.data[k+3]=26;}
-  ng.putImageData(id,0,0);
-  g.save();g.globalAlpha=.5;g.imageSmoothingEnabled=false;g.drawImage(nc,0,0,W,H);g.restore();
-  BGC=c;
-}
-
 function brand(ctx,a=1){
   ctx.save();ctx.globalAlpha=a;ctx.font='700 30px PD';ctx.textAlign='left';
-  ctx.fillStyle=C.hi;ctx.fillText('luckyon',56,1668);
+  ctx.fillStyle=C.brand;ctx.fillText('luckyon',56,1668);
   const w=ctx.measureText('luckyon').width;
-  ctx.fillStyle='#d8d8d8';ctx.fillText(' 넘버뷰 · 이번 주 나스닥',56+w,1668);
+  ctx.fillStyle=C.sub;ctx.fillText(' 넘버뷰 · 이번 주 나스닥',56+w,1668);
   txt(ctx,'나스닥100 선물 5분봉 · 시각은 한국시간 · 투자 권유가 아닙니다',56,1716,'500 26px PD',C.dim);
   ctx.restore();
 }
-function chartPanel(ctx){ctx.save();ctx.fillStyle=C.panel;rr(ctx,40,CY-46,1000,CH+92,24);ctx.fill();ctx.restore();}
 function dayShade(ctx){
   ctx.save();
   for(const d of DAYS){
@@ -142,9 +122,9 @@ function dayShade(ctx){
     // 금요일(창 끝)뿐이라 드러나지 않았는데, 12회차 목요일(16:00 봉 없음)에서 음영이 차트 끝까지 번진다.
     if(b<0){for(let i=BARS.length-1;i>=0;i--)if(BARS[i].d.startsWith(d)){b=i;break;}}
     if(a<0||b<0)continue;
-    ctx.fillStyle='rgba(255,255,255,.05)';rr(ctx,X(a),CY,X(b)-X(a),CH,6);ctx.fill();
+    ctx.fillStyle=C.shade;rr(ctx,X(a),CY,X(b)-X(a),CH,6);ctx.fill();
   }
-  ctx.strokeStyle='#3a3a3a';ctx.lineWidth=2;ctx.setLineDash([6,8]);
+  ctx.strokeStyle=C.sep;ctx.lineWidth=2;ctx.setLineDash([6,8]);
   for(let k=1;k<DAYS.length;k++){
     let i=BARS.findIndex(x=>x.d.startsWith(DAYS[k]));
     if(i>0){ctx.beginPath();ctx.moveTo(X(i),CY);ctx.lineTo(X(i),CY+CH);ctx.stroke();}
@@ -305,6 +285,7 @@ function eventLines(ctx,upto,mode){
   ctx.save();
   // 바깥에서 준 투명도를 덮어쓰면 요약이 사라져도 배지·라벨만 남아 루프 카드 위에 얹힌다.
   const A=ctx.globalAlpha;
+  if(mode==='lines'){ctx.save();SK.area(ctx,upto);ctx.restore();}
   const {place:PLACE,side:SIDE,bxs:BXS,bcx:BCX,bys:BYS}=eventSlots();
   for(let k=0;k<EVENTS.length;k++){
     const ev=EVENTS[k];
@@ -320,9 +301,7 @@ function eventLines(ctx,upto,mode){
     ctx.globalAlpha=A;
     if(Math.abs(bxc-x)>2){ctx.strokeStyle=ev.col;ctx.lineWidth=2;ctx.globalAlpha=A*.6;
       ctx.beginPath();ctx.moveTo(bxc,by0+17);ctx.lineTo(x,CY);ctx.stroke();ctx.globalAlpha=A;}
-    ctx.fillStyle=ev.col;ctx.beginPath();ctx.arc(bxc,by0,17,0,7);ctx.fill();
-    ctx.save();ctx.font='900 22px PD';ctx.fillStyle='#000';ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.fillText(String(k+1),bxc,by0+1);ctx.restore();
+    SK.badge(ctx,bxc,by0,17,ev.col,k+1);
     // 세로 글씨 (주가 선 아래에 깐다 — polyline 보다 먼저 그린다)
     const LH=31, PADX=14, PADY=12, BW=PADX*2+26;
     const h=vtextH(ev.tag,LH);
@@ -334,11 +313,9 @@ function eventLines(ctx,upto,mode){
     const box=h+PADY*2;
     const by = PLACE[k] ? CY+14+BYS[k] : CY+CH-box-14-BYS[k];
     // 바탕은 불투명하게 칠한다. .86 이었을 때 «주간 시가» 점선이 상자 5개 안으로 비쳐 보였다(4회차 검증).
-    ctx.globalAlpha=A;ctx.fillStyle='#000';
-    rr(ctx,bx,by,BW,h+PADY*2,10);ctx.fill();
-    ctx.strokeStyle=ev.col;ctx.globalAlpha=A*.45;ctx.lineWidth=2;rr(ctx,bx,by,BW,h+PADY*2,10);ctx.stroke();
+    ctx.globalAlpha=A;SK.tag(ctx,bx,by,BW,h+PADY*2,ev.col);
     ctx.globalAlpha=A;
-    vtext(ctx,ev.tag,bx+PADX+13,by+PADY+LH/2,'700 26px PD',ev.col,LH);
+    vtext(ctx,ev.tag,bx+PADX+13,by+PADY+LH/2,'700 29px PD',ev.col,LH);
   }
   ctx.restore();
 }
@@ -351,13 +328,14 @@ function dayAxis(ctx){
     const a=i===0?0:BARS.findIndex(x=>x.d.startsWith(d));
     const b=i<DAYS.length-1?BARS.findIndex(x=>x.d.startsWith(DAYS[i+1])):BARS.length-1;
     const cx=(X(Math.max(0,a))+X(Math.max(0,b)))/2;
-    numT(ctx,d.slice(5).replace('-','/')+' '+dowOf(d),cx,CY+CH+62,'700 32px PD',C.muted,'center');
+    numT(ctx,d.slice(5).replace('-','/')+' '+dowOf(d),cx,CY+CH+60,'700 32px PD',C.muted,'center');
   });
   // «미국 날짜» 가 아니라 «미국 거래일» 이다. 창이 월 04:00 부터라 일요일 봉은 없다.
-  txt(ctx,`가로축은 미국 거래일 · 밝은 구간은 미국 정규장(${regKst()})`,56,CY+CH+124,'500 27px PD',C.dim);
+  txt(ctx,`가로축은 미국 거래일 · ${COPY.answerMark==='regdays'?'색칠한':'노란'} 구간은 미국 정규장(${regKst()})`,56,CY+CH+106,'500 27px PD',C.dim);
   ctx.restore();
 }
-// ── 주간 시가 기준선. 질문이 «시가 위에 있던 시간» 인 회차에서만 그린다(COPY.openLine).
+// ── 주간 시가 기준선(시작점 선). 모든 회차에 긋는다(2026-12-25 대표 결정 — 그 전에는 COPY.openLine 인 회차만).
+// 색종이 위 · 주가 선 아래에 그린다. 이름표는 값까지 넣고, 자리가 없는 주에는 값을 빼서 짧게 쓴다.
 // 2회차 그리기 코드에 있던 것을 가져왔다(그 회차는 질문이 바뀌어 부르지 않았다).
 // 이름표 자리는 사건 커서·세로 라벨 상자·주가 선을 전부 피해서 고른다(지침 5-6).
 // 2회차 판은 세로 라벨 상자의 x 만 보고 막았는데, 3회차부터 라벨이 무리 지어 가로로
@@ -366,10 +344,10 @@ function dayAxis(ctx){
 // 상자 6개가 전부 선 높이에 서 있어 들어갈 빈 칸이 한 군데도 없었고, 계산이 맨 왼쪽으로
 // 떨어져 주가 선 시작과 «시카고지수» 상자에 겹쳤다. «주간» 을 붙인 건 그냥 «시가» 면
 // 그날 시가로 읽힐 수 있어서다. 폭은 글자를 재서 정한다.
-const OPEN_LABEL='주간 시가', OPEN_FONT='700 24px PD';
+const OPEN_LABEL='주간 시가', OPEN_FONT='800 30px PD';
 // 기준선 값과 이름표는 매니페스트가 바꿀 수 있다(6회차: «이전 최고가» 선). 안 적으면 주간 시가.
 const refV=()=>COPY.refValue!=null?+COPY.refValue:BARS[0].o;
-const refLabel=()=>COPY.refLabel||OPEN_LABEL;
+const refLabel=()=>(COPY.refLabel||OPEN_LABEL)+' '+fmt(refV());
 // 사상 최고가를 새로 쓴 봉(고가가 그때까지의 최고가를 넘은 봉)에 점을 찍는다(COPY.athDots, 6회차).
 // 질문 은행 athbars 와 같은 계산이다 — 시작 기준은 창 이전 최고가(refValue).
 let ATH=null;
@@ -398,32 +376,45 @@ function crossDots(ctx,upto){
 function lowDot(ctx){
   if(!COPY.lowDot)return;
   const i=BARS.reduce((a,b,j)=>b.l<BARS[a].l?j:a,0);
-  ctx.save();ctx.fillStyle=C.hi;ctx.lineWidth=2.5;ctx.strokeStyle='rgba(0,0,0,.75)';
-  ctx.beginPath();ctx.arc(X(i),Y(BARS[i].l),10,0,7);ctx.fill();ctx.stroke();ctx.restore();
+  ctx.save();SK.low(ctx,X(i),Y(BARS[i].l));ctx.restore();
 }
 function openLine(ctx,a=1){
   const y=Y(refV());
   ctx.save();ctx.globalAlpha*=a;
-  ctx.strokeStyle='#9aa6b8';ctx.lineWidth=2.5;ctx.setLineDash([10,8]);
-  ctx.beginPath();ctx.moveTo(CX,y);ctx.lineTo(CX+CW,y);ctx.stroke();ctx.setLineDash([]);
-  const pick=openLabelBox(ctx);
-  ctx.fillStyle='rgba(10,14,22,.85)';rr(ctx,pick.x,pick.y0,pick.w,pick.h,6);ctx.fill();
-  txt(ctx,refLabel(),pick.x+10,pick.y0+23,OPEN_FONT,'#c8d0dc');
+  const pick=openLabelBox(ctx);ctx.lineCap='round';
+  for(const [col,w,dash] of [['#fff',8,[]],[C.text,3.5,[16,11]]]){
+    ctx.strokeStyle=col;ctx.lineWidth=w;ctx.setLineDash(dash);
+    ctx.beginPath();ctx.moveTo(CX,y);ctx.lineTo(CX+CW,y);ctx.stroke();}
+  ctx.setLineDash([]);
+  for(const [col,r] of [['#fff',12],[C.text,7.5]]){ctx.fillStyle=col;ctx.beginPath();ctx.arc(CX,y,r,0,7);ctx.fill();}   // 시작점
+  ctx.save();drop(ctx,'rgba(24,12,60,.36)',10,2,4);ctx.fillStyle=C.text;ctx.fillRect(pick.x,pick.y0,pick.w,pick.h);ctx.restore();
+  txt0(ctx,pick.text,pick.x+14,pick.y0+33,OPEN_FONT,'#fff');
   ctx.restore();
 }
 // 이름표 자리 계산만 따로 뺐다 — 렌더 전 겹침 검사(layoutHits)가 같은 자리를 재야 해서다.
+// 봉과 사건이 안 바뀌므로 한 번만 잰다. 여유가 3px 이상 남는 첫 문구를 쓴다.
+let OLB=null;
 function openLabelBox(ctx){
+  if(OLB)return OLB;
+  let best=null;
+  for(const text of [refLabel(),COPY.refLabel||OPEN_LABEL,...(COPY.refLabel?[]:['시가'])]){
+    const p=openLabelFit(ctx,text);
+    if(p&&(!best||p.d>best.d))best={...p,text};
+    if(best&&best.d>=3)break;
+  }
+  return OLB=best;
+}
+function openLabelFit(ctx,text){
   const y=Y(refV());
-  ctx.save();ctx.font=OPEN_FONT;const LW=Math.ceil(ctx.measureText(refLabel()).width)+20;ctx.restore();
+  ctx.save();ctx.font=OPEN_FONT;const LW=Math.ceil(ctx.measureText(text).width)+28;ctx.restore();
   const {place,side,bxs,bys}=eventSlots();
   // 선 위(선에 붙은 한 줄)와 선 아래 두 줄을 다 보고, 가장 여유가 큰 자리를 고른다.
-  const bands=[[y-36,y-4],[y+4,y+36]].filter(([t,b])=>t>=CY+2&&b<=CY+CH-2);
+  const bands=[[y-50,y-6],[y+6,y+50]].filter(([t,b])=>t>=CY+2&&b<=CY+CH-2);
   let pick=null;
   for(const [LY0,LY1] of bands){
     const blocked=[];
     EVENTS.forEach((ev,k)=>{
       const x=X(ev.i);
-      blocked.push([x-12,x+12]);                                   // 사건 세로선
       const bx=bxs[k]!=null?bxs[k]:boxOf(ev,side[k]).bx;
       const box=vtextH(ev.tag,LH_)+PADY_*2;
       const by=place[k]?CY+14+bys[k]:CY+CH-box-14-bys[k];
@@ -442,7 +433,7 @@ function openLabelBox(ctx){
         const gap=(c0>b0)?c0-b0:(c0+LW<a0)?a0-(c0+LW):-Math.min(b0,c0+LW)+Math.max(a0,c0);
         d=Math.min(d,gap);
       }
-      if(!pick||d>pick.d)pick={d,x:c0,y0:LY0,w:LW,h:32};
+      if(!pick||d>pick.d)pick={d,x:c0,y0:LY0,w:LW,h:44};
     }
   }
   return pick;
@@ -452,7 +443,7 @@ function openLabelBox(ctx){
 // 눈으로 훑어서는 0.6초짜리 겹침을 놓친다 — 4회차 1번 사건이 그랬다.
 function layoutHits(ctx){
   const {bxs,side,place,bys}=eventSlots();
-  const lab=COPY.openLine?openLabelBox(ctx):null;
+  const lab=openLabelBox(ctx);
   const gapTo=(cx,cy,x0,y0,x1,y1)=>{const nx=Math.max(x0,Math.min(cx,x1)),ny=Math.max(y0,Math.min(cy,y1));
     return Math.hypot(cx-nx,cy-ny)-RING_OUT;};
   const out=[];
@@ -497,24 +488,15 @@ function boxCurveGaps(){
     return {box:j+1,tag:ev.tag,top:place[j],gap:+gap.toFixed(1)};
   });
 }
-function polyline(ctx,upto){
-  // 13회차부터 매니페스트로 굵기를 바꿀 수 있다(그 회차는 2px — 대표 결정 «b로 해줘» 2026-12-05). 안 적으면 5px.
-  ctx.save();ctx.strokeStyle=C.line;ctx.lineWidth=COPY.lineWidth||5;ctx.lineJoin='round';ctx.lineCap='round';
-  ctx.beginPath();
-  for(let i=0;i<=upto;i++){const x=X(i),y=Y(BARS[i].c);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
-  ctx.stroke();ctx.restore();
-}
-
-
 // ── 영어 병기 밴드
 // 기본 자리는 화면 아래(구분선 y1468 · 글 y1524). 이 띠는 훅·되감기·정답에서 같은 자리에 온다.
 // 요약 화면만 손글씨 CTA(y1512)와 겹치므로 제목 바로 밑(y344)으로 올린다.
 const BAND_MAXW=968;   // 56 ~ 1024. 구분선과 같은 폭 안에 반드시 들어와야 한다.
-function enBand(ctx,line,a=1,y=1524,rule=true){
+function enBand(ctx,line,a=1,y=1598,rule=true){
   if(!line)return;
   // 바깥 투명도를 덮어쓰면 요약이 사라진 뒤에도 이 띠만 남는다. 곱해서 같이 사라지게 한다.
   ctx.save();ctx.globalAlpha*=a;
-  if(rule){ctx.strokeStyle='rgba(255,255,255,.14)';ctx.lineWidth=2;
+  if(rule){ctx.strokeStyle=C.rule;ctx.lineWidth=2;
     ctx.beginPath();ctx.moveTo(56,y-56);ctx.lineTo(1024,y-56);ctx.stroke();}
   // 영어 문장은 회차마다 길이가 다르다. 넘치면 글자를 줄여 안으로 넣는다.
   // 26px 까지 줄여도 안 들어가면 그 문장이 너무 긴 것이니, 화면을 망가뜨리는 대신 잘라 표시한다.
@@ -537,20 +519,17 @@ function drawHook(ctx,t){
   // 결과 숫자는 0초부터 최종값을 보인다. 예전에는 0부터 올라가는 연출이라 첫 프레임이 «결과는 +0.00%» 였다.
   // 쇼츠 피드는 첫 프레임을 쓰므로 틀린 결과가 먼저 보였다(2·3회차도 같았다. 4회차 검증에서 발견).
   const p=1;
-  shadow(ctx,true);
   txt(ctx,'결과는',56,330,'700 84px PD',C.muted);
   // 색과 부호는 최종값의 방향을 따른다. 예전에는 색이 C.up 으로 박혀 있어 하락 주에도
   // 훅만 초록이었고, 카운트업 첫 프레임(-0)이 '+0.00%' 로 찍혀 표지에 걸렸다.
   const wsign=STATS.weekPct>=0?'+':'-';
   numT(ctx,wsign+Math.abs(STATS.weekPct*p).toFixed(2)+'%',44,560,'900 250px PD',
        STATS.weekPct>=0?C.up:C.down,'left','-.06em');
-  shadow(ctx,false);
   const q=seg(t,hs(1.05),hs(1.50));
   if(q>0){ctx.save();ctx.globalAlpha=q;ctx.translate(0,(1-easeOut(q))*30);
-    shadow(ctx,true);
     txt(ctx,COPY.q1,60,700,'700 54px PD',C.text);
     txt(ctx,COPY.q2,60,782,'900 64px PD',C.hi);
-    shadow(ctx,false);ctx.restore();}
+    ctx.restore();}
   const NUM='①②③④';
   const opts=QUIZ.opts.map((v,k)=>[NUM[k],v]);
   // 보기 개수는 회차마다 다르다(2회차 3개, 3회차 2개). 크기를 고정하면 개수가
@@ -563,10 +542,9 @@ function drawHook(ctx,t){
     const a=seg(t,hs(1.60+k*.35),hs(2.00+k*.35));if(a<=0)return;
     ctx.save();ctx.globalAlpha=a;ctx.translate(0,(1-easeOut(a))*26);
     const y=OY+k*(bh+GAP), base=y+(bh-104)/2+70;   // 104px 일 때 예전 값과 같다
-    ctx.fillStyle='rgba(255,255,255,.09)';rr(ctx,56,y,700,bh,16);ctx.fill();
-    ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=2;rr(ctx,56,y,700,bh,16);ctx.stroke();
-    txt(ctx,o[0],96,base,'900 60px PD',C.hi);
-    numT(ctx,o[1],186,base,'900 60px PD',C.text);
+    ctx.save();SK.card(ctx,56,y,700,bh,k);ctx.restore();
+    txt(ctx,o[0],96,base,'900 60px PD',SK.cardInk(k));
+    numT(ctx,o[1],186,base,'900 60px PD',SK.cardInk(k));
     ctx.restore();
   });
   const h=seg(t,hs(2.75),hs(3.05));
@@ -586,46 +564,39 @@ function drawReplay(ctx,t){
   const bar=BARS[i];
   let peak=-1e9;for(let k=0;k<=i;k++)peak=Math.max(peak,BARS[k].h);
   const dd=(bar.c/peak-1)*100;
-  txt(ctx,'나스닥100 선물 · 5분봉 다시 돌려보기',60,186,'700 46px PD',C.muted);
-  shadow(ctx,true);
-  numT(ctx,fmt(bar.c),56,330,'900 145px PD',C.text,'left','-.04em');
-  shadow(ctx,false);
-  numT(ctx,bar.kst,60,400,'700 44px PD','#d8d8d8');
-  txt(ctx,'고점 대비',1024,300,'700 36px PD',C.muted,'right');
-  numT(ctx,dd.toFixed(2)+'%',1024,372,'900 76px PD',dd<-0.05?C.down:C.muted,'right');
-  if(COPY.crossDots)numT(ctx,'시가 넘나듦 '+crossCount(i)+'번',1024,436,'800 38px PD',C.hi,'right');
-  chartPanel(ctx);dayShade(ctx);if(COPY.openLine)openLine(ctx);
-  eventLines(ctx,i,'lines');athDots(ctx,i);eventLines(ctx,i,'labels');polyline(ctx,i);crossDots(ctx,i);
+  txt(ctx,'나스닥100 선물 · 5분봉 다시 돌려보기',60,150,'700 46px PD',C.muted);
+  numT(ctx,fmt(bar.c),56,288,'900 145px PD',C.text,'left','-.04em');
+  numT(ctx,bar.kst,60,368,'700 44px PD','#d8d8d8');
+  txt(ctx,'고점 대비',1024,272,'700 36px PD',C.muted,'right');
+  numT(ctx,dd.toFixed(2)+'%',1024,344,'900 76px PD',dd<-0.05?C.down:C.muted,'right');
+  if(COPY.crossDots)numT(ctx,'시가 넘나듦 '+crossCount(i)+'번',1024,400,'800 38px PD',C.hi,'right');
+  chartPanel(ctx);dayShade(ctx);
+  eventLines(ctx,i,'lines');openLine(ctx);athDots(ctx,i);eventLines(ctx,i,'labels');polyline(ctx,i);crossDots(ctx,i);
   const px=X(i),py=Y(bar.c);
-  ctx.save();ctx.fillStyle=C.line;ctx.beginPath();ctx.arc(px,py,11,0,7);ctx.fill();
-  ctx.strokeStyle=C.line;ctx.globalAlpha=.45;ctx.lineWidth=3;ctx.beginPath();ctx.arc(px,py,24,0,7);ctx.stroke();ctx.restore();
+  ctx.save();SK.cursor(ctx,px,py,i,bar.c>=BARS[0].o);ctx.restore();
   dayAxis(ctx);
   const cur=EVENTS.find(e=>sg.hold&&e.i===sg.i1);
   const past=EVENTS.filter(e=>e.i<=i);
   const show=cur||past[past.length-1];
   if(show){
     const a=cur?easeOut(seg(rt,sg.t0,sg.t0+.3)):1;
-    const dim=cur?1:.42;
+    const dim=cur?1:.66;
     ctx.save();ctx.globalAlpha=a*dim;
     if(cur){
-      ctx.strokeStyle=cur.col;ctx.lineWidth=4;
-      ctx.beginPath();ctx.arc(px,py,RING_R,0,7);ctx.stroke();
-      ctx.fillStyle=cur.col;ctx.beginPath();ctx.arc(px,py,15,0,7);ctx.fill();
+      ctx.save();SK.ring(ctx,px,py,cur.col);ctx.restore();
     }
     const fs=cur?42:32, ts=cur?56:42;
-    ctx.save();ctx.translate(56,cur?470:486);ctx.rotate(-1.5*Math.PI/180);
+    ctx.save();ctx.translate(56,cur?414:428);ctx.rotate(-1.5*Math.PI/180);
     ctx.font=`900 ${fs}px PD`;
     const num=String(EVENTS.indexOf(show)+1)+'  ';
     const pw=ctx.measureText(num+show.when).width+52;
-    ctx.fillStyle=show.col;rr(ctx,0,0,pw,fs+24,6);ctx.fill();
-    ctx.fillStyle=show.col===C.hi?'#111':'#fff';ctx.fillText(num+show.when,26,fs+6);ctx.restore();
-    shadow(ctx,!!cur);
+    ctx.save();SK.ribbon(ctx,pw,fs+24,show.col);ctx.restore();
+    ctx.fillStyle='#fff';ctx.fillText(num+show.when,26,fs+6);ctx.restore();
     // 첫 줄 = 발표된 실제값(주인공) → 사건 색. 둘째 줄 = 예상값(비교 기준) → 회색.
     // 초안에서는 반대였다. 둘째 줄이 "지수는 하락" 같은 반응 해석이던 시절의 배색인데,
     // 그 문구를 뺀 뒤에도 색만 남아 예상값이 실제값보다 눈에 먼저 들어왔다.
-    txt(ctx,show.l1,60,cur?600:594,`900 ${ts}px PD`,show.col);
-    if(show.l2)txt(ctx,show.l2,60,cur?680:656,`900 ${ts}px PD`,C.muted);
-    shadow(ctx,false);
+    txt(ctx,show.l1,60,cur?542:536,`900 ${ts}px PD`,show.col);
+    if(show.l2)txt(ctx,show.l2,60,cur?616:596,`900 ${ts}px PD`,C.muted);
     ctx.restore();
   }
   enBand(ctx,show?show.en:`Replaying ${STATS.n.toLocaleString('en-US')} five-minute bars`);
@@ -636,26 +607,25 @@ function drawReplay(ctx,t){
 function drawAnswer(ctx,t){
   ctx.drawImage(BGC,0,0);
   const at=t-ANSWER[0];
-  txt(ctx,'정답',60,186,'700 46px PD',C.muted);
+  txt(ctx,'정답',60,150,'700 46px PD',C.muted);
   const p=easeOut(seg(at,.05,.5));
   ctx.save();ctx.globalAlpha=p;ctx.translate(0,(1-p)*26);
-  shadow(ctx,true);
-  txt(ctx,'①②③④'[QUIZ.ans],56,312,'900 58px PD',C.hi);
-  txt(ctx,COPY.ansName,140,312,'900 74px PD',C.text);
+  txt(ctx,'①②③④'[QUIZ.ans],56,248,'900 58px PD',C.hi);
+  txt(ctx,COPY.ansName,140,248,'900 74px PD',C.text);
   // 색을 C.down 으로 박아 두면 정답이 상승인 주에도 빨강으로 나간다.
   // 훅의 주간 등락률에서 이미 같은 버그를 고쳤다 — 여기도 부호를 따른다.
   // ansColor 를 적으면 그 색을 쓴다 — «0일» 처럼 부호가 없는 답(5회차)이 상승 색으로 나가지 않게.
-  numT(ctx,COPY.ansBig,52,476,'900 180px PD',
+  numT(ctx,COPY.ansBig,52,426,'900 180px PD',
        C[COPY.ansColor]||(String(COPY.ansBig).trim().startsWith('-')?C.down:C.up),'left','-.05em');
-  shadow(ctx,false);ctx.restore();
+  ctx.restore();
   const q=seg(at,.6,.95);
   if(q>0){ctx.save();ctx.globalAlpha=q;
-    numT(ctx,COPY.ansSub1,60,566,'700 50px PD',C.text);
+    numT(ctx,COPY.ansSub1,60,506,'700 50px PD',C.text);
     // 걸린 시간은 봉 간격에서 계산한다. "하루 반" 같은 어림말을 손으로 적으면
     // 회차가 바뀌어도 그대로 남고, 1회차에서 실제 29시간을 36시간으로 부풀린 적이 있다.
-    txt(ctx,COPY.ansSub2,60,632,'700 42px PD',C.muted);
+    txt(ctx,COPY.ansSub2,60,566,'700 42px PD',C.muted);
     ctx.restore();}
-  chartPanel(ctx);dayShade(ctx);if(COPY.openLine)openLine(ctx);
+  chartPanel(ctx);dayShade(ctx);
   // 1위 사건이 일어난 자리를 세로 띠로 짚어 준다
   // 보기 번호(QUIZ.ans)로 EVENTS 를 찾으면 안 된다. 보기 개수와 사건 개수는
   // 서로 다르다. 1위 사건은 rankTop 으로만 찾는다.
@@ -666,8 +636,9 @@ function drawAnswer(ctx,t){
     if(s>0)for(const d of DAYS){
       const S=BARS.filter(x=>x.d.startsWith(d)&&x.d.slice(11)>='09:30'&&x.d.slice(11)<'16:00');if(S.length<2)continue;
       const a=BARS.indexOf(S[0]),b=BARS.indexOf(S.at(-1));
-      ctx.save();ctx.globalAlpha=s*.30;ctx.fillStyle=S.at(-1).c>S[0].o?C.up:C.down;
-      rr(ctx,X(a),CY,X(b)-X(a),CH,6);ctx.fill();ctx.restore();
+      ctx.save();rr(ctx,X(a),CY,X(b)-X(a),CH,6);
+      ctx.globalAlpha=s;ctx.fillStyle=PAPER;ctx.fill();   // 노란 띠 위에 바로 칠하면 파랑이 회색이 된다
+      ctx.globalAlpha=s*.38;ctx.fillStyle=S.at(-1).c>S[0].o?C.up:C.down;ctx.fill();ctx.restore();
     }
   }else if(COPY.answerMark!=='none'){
     const wi=EVENTS.findIndex(e=>e.rankTop);
@@ -675,10 +646,10 @@ function drawAnswer(ctx,t){
       ctx.save();ctx.globalAlpha=s*.40;ctx.fillStyle=C.down;
       ctx.fillRect(xw-30,CY,60,CH);ctx.restore();}
   }
-  eventLines(ctx,BARS.length-1,'lines');athDots(ctx,BARS.length-1);eventLines(ctx,BARS.length-1,'labels');polyline(ctx,BARS.length-1);crossDots(ctx,BARS.length-1);lowDot(ctx);dayAxis(ctx);
+  eventLines(ctx,BARS.length-1,'lines');openLine(ctx);athDots(ctx,BARS.length-1);eventLines(ctx,BARS.length-1,'labels');polyline(ctx,BARS.length-1);crossDots(ctx,BARS.length-1);lowDot(ctx);dayAxis(ctx);
   // 구분선(y634)이 바로 위 줄(ansSub2, y632)의 글자 아랫부분을 지나갔다 — 4회차 표본에서 발견.
   // 이 화면에서는 선을 빼고 글자만 둔다(두 줄 사이 약 28px).
-  enBand(ctx,COPY.enAnswer,q,690,false);
+  enBand(ctx,COPY.enAnswer,q,616,false);
   brand(ctx);
 }
 
@@ -693,38 +664,37 @@ function drawSumm(ctx,t){
   const fadeOut=seg(t,SUMM[1]-1.0,SUMM[1]-0.62);  // 요약이 빠지는 구간
   const out=seg(t,SUMM[1]-0.62,SUMM[1]-0.08);     // 루프 카드가 들어오는 구간
   ctx.save();ctx.globalAlpha=1-fadeOut;
-  txt(ctx,COPY.summ1,60,186,'900 52px PD',C.text);
-  txt(ctx,COPY.summ2,60,250,'900 52px PD',C.hi);
+  txt(ctx,COPY.summ1,60,150,'900 52px PD',C.text);
+  txt(ctx,COPY.summ2,60,214,'900 52px PD',C.hi);
   // 표의 범위를 한국어로도 밝힌다. 안 밝히면 «1위·2위·3위» 가 그 주 5분봉 전체의
   // 순위로 읽힌다 — 2.1초 앞 정답 화면이 «1,178개 중 3위» 라고 말하는 것과 어긋난다.
-  txt(ctx,COPY.rowsScope||'',60,314,'700 34px PD',C.muted);
-  enBand(ctx,COPY.enSumm,1,360,false);
-  const rows=COPY.rows.map(r=>[r[0],r[1],C[r[2]]||C.text]);
+  txt(ctx,COPY.rowsScope||'',60,272,'700 34px PD',C.muted);
+  enBand(ctx,COPY.enSumm,1,314,false);
+  const rows=COPY.rows.map(r=>[r[0],r[1],keyCol(r[2])||C.text]);
   rows.forEach((r,k)=>{
     const a=easeOut(seg(st,.10+k*.14,.38+k*.14));if(a<=0)return;
     ctx.save();ctx.globalAlpha=(1-fadeOut)*a;ctx.translate(0,(1-a)*20);
-    const y=390+k*118;
+    const y=342+k*100;
     txt(ctx,r[0],56,y+52,'700 46px PD',C.text);
     numT(ctx,r[1],1024,y+56,'900 56px PD',r[2],'right');
     // 마지막 줄 밑줄(y708)은 위로 올려 쌓은 사건 배지(y707~741)의 윗부분에 닿았다 — 4회차 표본.
     // 표 맨 아래 선은 없어도 읽힌다.
-    if(k<rows.length-1){ctx.strokeStyle='#262626';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(56,y+82);ctx.lineTo(1024,y+82);ctx.stroke();}
+    if(k<rows.length-1){ctx.strokeStyle=C.rule;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(56,y+76);ctx.lineTo(1024,y+76);ctx.stroke();}
     ctx.restore();
   });
-  chartPanel(ctx);dayShade(ctx);if(COPY.openLine)openLine(ctx);
-  eventLines(ctx,BARS.length-1,'lines');athDots(ctx,BARS.length-1);eventLines(ctx,BARS.length-1,'labels');polyline(ctx,BARS.length-1);crossDots(ctx,BARS.length-1);lowDot(ctx);dayAxis(ctx);
+  chartPanel(ctx);dayShade(ctx);
+  eventLines(ctx,BARS.length-1,'lines');openLine(ctx);athDots(ctx,BARS.length-1);eventLines(ctx,BARS.length-1,'labels');polyline(ctx,BARS.length-1);crossDots(ctx,BARS.length-1);lowDot(ctx);dayAxis(ctx);
   const c=easeOut(seg(st,0.95,1.35));
   if(c>0){ctx.save();ctx.globalAlpha=(1-fadeOut)*c;
-    txt(ctx,'몇 번 고르셨나요?',60,1512,'400 88px PEN',C.hi);
-    txt(ctx,'다음 주도 다시 돌려 드립니다',60,1594,'700 44px PD','#d8d8d8');
+    txt(ctx,'몇 번 고르셨나요?',60,1604,'400 88px PEN',C.hi);
+    txt(ctx,'다음 주도 다시 돌려 드립니다',1024,1596,'700 44px PD','#d8d8d8','right');
     ctx.restore();}
   ctx.restore();
   if(out>0){
     if(!window.__loopC){
       const lc=document.createElement('canvas');lc.width=W;lc.height=H;const g=lc.getContext('2d');
-      g.fillStyle='#000';g.fillRect(0,0,W,H);g.drawImage(BGC,0,0);
+      g.drawImage(BGC,0,0);
       txt(g,COPY.kicker,60,206,'700 48px PD','#d8d8d8','left','.04em');
-      shadow(g,true);
       // 세로 간격: 4회차 표본에서 «결과는»(y362) 아랫부분과 «+3.17%»(250px, 윗선 약 y372)이,
       // «시가 위에 있던 시간»(y690) 과 «100%»(윗선 약 y710)이 각각 10px 안팎으로 붙어 있었다.
       // 훅 화면(«결과는» y330)과 같은 간격으로 맞추고 아래 셋을 내렸다.
@@ -737,7 +707,6 @@ function drawSumm(ctx,t){
       // 색을 C.down 으로 박아 두었었다(3회차 정답이 하락이라 맞아 보였다). 정답이 상승이거나
       // 비율인 회차에는 틀린 색이 나간다 — 지침 5-3. 렌더 쪽이 넘긴 색을 쓴다.
       numT(g,COPY.loopBig,44,930,`900 ${lbig}px PD`,C[COPY.loopColor]||C.down,'left','-.06em');
-      shadow(g,false);
       txt(g,COPY.loopTail,60,1040,'700 56px PD',C.text);
       window.__loopC=lc;
     }
@@ -748,11 +717,76 @@ function drawSumm(ctx,t){
 
 function draw(t){
   const ctx=document.getElementById('c').getContext('2d');
-  ctx.clearRect(0,0,W,H);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  ctx.clearRect(0,0,W,H);
   if(t<REPLAY[0])drawHook(ctx,t);
   else if(t<ANSWER[0])drawReplay(ctx,t);
   else if(t<SUMM[0])drawAnswer(ctx,t);
   else drawSumm(ctx,t);
-  ctx.save();ctx.globalAlpha=.5;ctx.fillStyle='#2a2a2a';ctx.fillRect(0,0,W,6);
+  ctx.save();ctx.fillStyle=C.rule;ctx.fillRect(0,0,W,6);
   ctx.fillStyle=C.hi;ctx.fillRect(0,0,W*clamp01(t/DUR),6);ctx.restore();
 }
+
+// ── 글자: 모든 txt · numT 가 여기를 지난다. 큰 숫자(140px 이상)는 페이퍼로지(DS)로 바꾸고 옅은 그림자를 준다.
+// 자리를 BX 에 적어 두면 checkFrame 이 겹침 · 그래프 칸 침범 · 가림선을 잰다.
+const pxOf=f=>+f.match(/(\d+)px/)[1];
+let BX=null;
+function paintT(ctx,num,s,x,y,font,col,align='left',ls=''){
+  const big=/900/.test(font)&&pxOf(font)>=140;
+  if(big){font=font.replace('PD','DS');if(ls)ls='-.03em';}
+  if(col==='#d8d8d8'||col==='#b9c2d0')col=C.sub;                       // 검정 바탕 때 쓰던 옅은 회색 두 가지
+  if(BX&&ctx.globalAlpha>.45){
+    ctx.save();ctx.font=font;ctx.letterSpacing=ls||'0px';const m=ctx.measureText(s);ctx.restore();
+    const M=ctx.getTransform(),w=m.width,x0=(align==='right'?x-w:align==='center'?x-w/2:x)+M.e;
+    BX.push({s,x0,x1:x0+w,y0:y-m.actualBoundingBoxAscent+M.f,y1:y+m.actualBoundingBoxDescent+M.f});}
+  ctx.save();if(big)drop(ctx,'rgba(24,12,60,.30)',12,5,8);
+  (num?numT0:txt0)(ctx,s,x,y,font,col,align,ls);ctx.restore();
+}
+function txt(ctx,...a){paintT(ctx,false,...a);}
+function numT(ctx,...a){paintT(ctx,true,...a);}
+// 한 장면을 그리며 글자 자리를 잰다. 겹침(4px 안) · 화면 밖 · 그래프 칸에 닿음 · 인스타 가림선(1622) 아래를 글로 돌려준다.
+function checkFrame(t){
+  BX=[];draw(t);const B=BX,bad=[];BX=null;
+  const chart=t>=REPLAY[0]&&t<SUMM[1]-1,top=CY-46,bot=CY+CH+20;
+  B.forEach((a,i)=>{
+    if(a.x0<30||a.x1>1042)bad.push(`화면 밖 «${a.s}» ${Math.round(a.x0)}~${Math.round(a.x1)}`);
+    if(a.y1>1622&&!/넘버뷰|투자 권유/.test(a.s))bad.push(`가림선 아래 «${a.s}» ${Math.round(a.y1)}`);
+    if(chart&&a.y1>top-12&&a.y0<bot+4)bad.push(`그래프 칸에 닿음 «${a.s}»`);
+    for(const b of B.slice(i+1))if(a.s!==b.s&&Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0)>1&&Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0)>-4)bad.push(`글자 겹침 «${a.s}» «${b.s}»`);
+  });
+  return bad;
+}
+
+// ── 겉모습: 오려 붙인 종이
+const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
+const drop=(ctx,col,bl,ox,oy)=>{ctx.shadowColor=col;ctx.shadowBlur=bl;ctx.shadowOffsetX=ox;ctx.shadowOffsetY=oy;};
+const trace=(ctx,a,b)=>{for(let k=a;k<=b;k++)ctx.lineTo(X(k),Y(BARS[k].c));};
+let seed=7;const rn=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+function grainC(w,h,lo,hi,a){const c=cv(w,h),x=c.getContext('2d'),im=x.createImageData(w,h);for(let i=0;i<im.data.length;i+=4){const v=lo+rn()*(hi-lo);im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=a*255;}x.putImageData(im,0,0);return c;}
+// 날마다 첫 봉 a · 마지막 봉 b, up = 그날 끝이 주간 시가보다 위
+const dayR=()=>DAYS.map((d,k)=>{const a=BARS.findIndex(b=>b.d.startsWith(d));let b=BARS.length-1;while(!BARS[b].d.startsWith(d))b--;return{k,a,b,up:BARS[b].c>=BARS[0].o};});
+const PAPER='#FFF6EA',CARD=['#3E78F0','#1F46B8','#FFCB3D','#FF9A2E'],SH='rgba(24,12,60,.36)';
+// 시가보다 위에서 끝난 날 · 아래에서 끝난 날의 색. 닷새가 모두 한쪽이어도 모자라지 않게 다섯씩 둔다
+// (셋만 두었더니 나흘 내린 14회차 자료에서 목 · 금이 검게 칠해졌다).
+const UP=['#FFCB3D','#FF9A2E','#FF6440','#E8472B','#C4361F'],DOWN=['#3E78F0','#1F46B8','#16348C','#2E62DC','#0F2870'];
+let cols=[];
+const SK={
+  bg(g){g.fillStyle=PAL.bg;g.fillRect(0,0,W,H);g.save();drop(g,SH,30,0,-6);g.fillStyle=PAL.fold;g.fillRect(-60,FOLD_Y,W+120,1200);g.restore();g.save();g.globalCompositeOperation='soft-light';g.drawImage(grainC(540,960,40,215,.24),0,0,W,H);g.restore();},
+  panel(ctx){rr(ctx,40,CY-46,1000,CH+66,24);ctx.fillStyle=PAPER;ctx.fill();ctx.save();rr(ctx,40,CY-46,1000,CH+66,24);ctx.clip();drop(ctx,'rgba(24,12,60,.42)',30,4,14);ctx.fillStyle=PAL.bg;ctx.beginPath();ctx.rect(-100,CY-200,1300,CH+400);ctx.roundRect(40,CY-46,1000,CH+66,24);ctx.fill('evenodd');ctx.restore();},
+  area(ctx,u){rr(ctx,40,CY-46,1000,CH+66,24);ctx.clip();dayR().forEach(d=>{if(u<=d.a)return;const e=Math.min(u,d.b),s=d.k?d.a-Math.round(10/(X(1)-X(0))):0,L=X(s)-(d.k?0:22),Rr=X(e)+(d.k===DAYS.length-1&&e===d.b?22:1);ctx.save();drop(ctx,SH,22,-7,-5);ctx.fillStyle=cols[d.k];ctx.beginPath();ctx.moveTo(L,CY+CH+80);ctx.lineTo(L,Y(BARS[s].c));trace(ctx,s,e);ctx.lineTo(Rr,Y(BARS[e].c));ctx.lineTo(Rr,CY+CH+80);ctx.closePath();ctx.fill();ctx.restore();});},
+  line(ctx,u){ctx.lineJoin=ctx.lineCap='round';ctx.beginPath();trace(ctx,0,u);drop(ctx,SH,6,2,3);ctx.lineWidth=11;ctx.strokeStyle='#fff';ctx.stroke();ctx.shadowColor='transparent';ctx.lineWidth=4.5;ctx.strokeStyle=C.line;ctx.stroke();},
+  badge(ctx,x,y,r,col,n){ctx.save();drop(ctx,SH,8,2,4);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,r+2,0,7);ctx.fill();ctx.restore();ctx.save();ctx.font='900 23px PD';ctx.fillStyle=col;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(n,x,y+1);ctx.restore();},
+  tag(ctx,x,y,w,h){ctx.save();drop(ctx,SH,12,3,5);ctx.fillStyle='#fff';ctx.fillRect(x,y,w,h);ctx.restore();},
+  cursor(ctx,x,y){drop(ctx,SH,10,2,4);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,20,0,7);ctx.fill();ctx.shadowColor='transparent';ctx.fillStyle=C.line;ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.fill();},
+  ring(ctx,x,y,col){drop(ctx,SH,14,3,6);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,RING_R,0,7);ctx.fill();ctx.shadowColor='transparent';ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,21,0,7);ctx.fill();},
+  ribbon(ctx,w,h,col){drop(ctx,SH,12,3,6);ctx.fillStyle=col;ctx.fillRect(0,0,w,h);},
+  card(ctx,x,y,w,h,k){ctx.translate(x+w/2,y+h/2);ctx.rotate([-.006,.005,-.004,.005][k]);drop(ctx,SH,18,4,8);ctx.fillStyle=CARD[k];ctx.fillRect(-w/2,-h/2,w,h);},
+  cardInk:k=>k<2?'#fff':C.text,
+  low(ctx,x,y){drop(ctx,SH,8,2,4);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,17,0,7);ctx.fill();ctx.shadowColor='transparent';ctx.fillStyle=C.up;ctx.beginPath();ctx.arc(x,y,10,0,7);ctx.fill();}
+};
+function buildBg(){
+  EVENTS.forEach(e=>e.col=keyCol(e.colKey));
+  BGC=cv(W,H);SK.bg(BGC.getContext('2d'));
+  let u=0,d=0;cols=dayR().map(x=>x.up?UP[u++]:DOWN[d++]);
+}
+function chartPanel(ctx){ctx.save();SK.panel(ctx);ctx.restore();}
+function polyline(ctx,upto){ctx.save();SK.line(ctx,upto);ctx.restore();}

@@ -48,7 +48,6 @@ let pk=-1e9,pi=0,mdd=0,mp=0,mt=0;
 BARS.forEach((b,i)=>{if(b.h>pk){pk=b.h;pi=i;}const dd=b.l/pk-1;if(dd<mdd){mdd=dd;mp=pi;mt=i;}});
 const STATS={weekPct:(BARS[BARS.length-1].c/BARS[0].o-1)*100,peakIdx:mp,troughIdx:mt,mdd:mdd*100,n:BARS.length};
 console.log(`봉 ${BARS.length} · 주간 ${STATS.weekPct.toFixed(2)}% · 최대낙폭 ${STATS.mdd.toFixed(2)}% (${BARS[mp].kst} → ${BARS[mt].kst})`);
-const C={down:'#ff4d4d',up:'#3ddc84',hi:'#ffe14d'};
 const d0=DAYS[0], d1=DAYS.at(-1);
 const DOW='일월화수목금토';
 const dw=x=>DOW[new Date(x+'T00:00:00Z').getUTCDay()];
@@ -60,7 +59,7 @@ const colKey=p=>Math.abs(p)<0.05?'hi':(p>0?'up':'down');
 const EVENTS=M.events.map(e=>{const p=pctOfET.get(e.et);
   if(p===undefined)die('사건 봉이 창 안에 없다',e.et);
   return {et:e.et,stars:e.stars,when:e.kst_label,l1:e.l1,l2:e.l2,tag:e.tag,en:e.en,
-          i:idxOf(e.et),pct:+p.toFixed(3),rank:rankOf.get(e.et),col:C[colKey(p)],colKey:colKey(p),mpct:e.pct,mcol:e.color};})
+          i:idxOf(e.et),pct:+p.toFixed(3),rank:rankOf.get(e.et),colKey:colKey(p),mpct:e.pct,mcol:e.color};})
   .filter(e=>e.i>0).sort((a,b)=>a.i-b.i);
 if(EVENTS.length!==M.events.length)die('사건 인덱스 실패');
 // 봉에서 다시 잰 값이 매니페스트와 어긋나면 멈춘다 — 대표에게 드린 표와 화면이 달라진다(지침 2-7).
@@ -109,20 +108,23 @@ for(const k of ['enHook','enAnswer','enSumm'])if((COPY[k]||'').length>72)die(`�
 console.log(`질문: ${COPY.q1} ${COPY.q2} · 정답 ${COPY.ansBig} · 시가 밑 종가 ${below}개`);
 
 const b64=p=>fs.readFileSync(p).toString('base64');
-const photo='data:image/jpeg;base64,'+b64(`${R}/data/card-photos/2026-08-28-pm/card3.jpg`);
-const scene=String(SCENE).split(',').map(f=>fs.readFileSync(path.isAbsolute(f)||f.includes('/')?f:path.join(HERE,f),'utf8')).join('\n');
+// 바탕색은 회차 날짜로 정한다 — 1년에 무지개를 한 바퀴, 매주 같은 폭으로 변한다(2026-12-25 대표 결정)
+const {paletteOf,INK}=await import(pathToFileURL(path.join(R,'scripts','weekly-shorts','render','palette.mjs')).href);
+const PAL={...paletteOf(STAMP),ink:INK};
+console.log('바탕색:',PAL.bg,'· 접힌 종이',PAL.fold);
+const scene=`const PAL=${JSON.stringify(PAL)};\n`+String(SCENE).split(',').map(f=>fs.readFileSync(path.isAbsolute(f)||f.includes('/')?f:path.join(HERE,f),'utf8')).join('\n');
 const html=`<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:PD;src:url(data:font/woff2;base64,${b64(`${F}/Pretendard-Medium.woff2`)}) format('woff2');font-weight:500}
 @font-face{font-family:PD;src:url(data:font/woff2;base64,${b64(`${F}/Pretendard-Bold.woff2`)}) format('woff2');font-weight:700}
 @font-face{font-family:PD;src:url(data:font/woff2;base64,${b64(`${F}/Pretendard-Black.woff2`)}) format('woff2');font-weight:900}
+@font-face{font-family:DS;src:url(data:font/woff2;base64,${b64(`${F}/Paperlogy-ExtraBold.woff2`)}) format('woff2');font-weight:700 900}
 @font-face{font-family:PEN;src:url(data:font/woff2;base64,${b64(`${F}/NanumPenScript-Korean.woff2`)}) format('woff2');font-weight:400}
 *{margin:0;padding:0}html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
 canvas{display:block}</style></head><body>
 <canvas id="c" width="1080" height="1920"></canvas>
-<img id="p" src="${photo}" style="display:none">
 <script>${scene}
 window.__init=function(data){BARS=data.bars;EVENTS=data.events;DAYS=data.days;STATS=data.stats;COPY=data.copy;QUIZ=data.quiz;FIXED_HOLDS=data.fixedHolds||null;CLOSED_DAYS=data.closedDays||[];EARLY_CLOSE=data.earlyClose||{};
- LO=data.lo;HI=data.hi;buildSchedule();buildBg(document.getElementById('p'));return SCHED.length;};
+ LO=data.lo;HI=data.hi;buildSchedule();buildBg();return SCHED.length;};
 window.__draw=function(t){draw(t);};
 </script></body></html>`;
 
@@ -135,18 +137,17 @@ await page.setContent(html,{waitUntil:'load'});
 // 글꼴은 처음 쓰일 때 읽히기 시작한다. 그래서 fonts.ready 만 기다리면 맨 처음 그리는 장면이
 // 기본 글꼴로 찍힌다 — 4회차 표본에서 첫 장면(훅)의 글자가 전부 프리텐다드가 아니었다.
 // 전체 렌더라면 0초 첫 프레임, 쇼츠 피드가 쓰는 그 프레임이 그렇게 나간다. 굵기마다 미리 읽고 확인한다.
-const FACES=['500 40px PD','700 40px PD','900 40px PD','400 40px PEN'];
+const FACES=['500 40px PD','700 40px PD','900 40px PD','900 40px DS','400 40px PEN'];
 // 확인은 «읽혔다는 표시» 만 믿지 않고, 같은 글자를 기본 글꼴과 폭을 비교해 실제로 다른지 본다.
 const fontOK=await page.evaluate(async F=>{for(const f of F)await document.fonts.load(f,'가A1');
   const x=document.createElement('canvas').getContext('2d');
   const w=f=>{x.font=f;return x.measureText('가나다 ABC 123').width;};
   return {faces:[...document.fonts].map(f=>`${f.family}/${f.weight}/${f.status}`),
-          same:F.filter(f=>Math.abs(w(f)-w(f.replace(/PD|PEN/,'serif')))<0.5)};},FACES);
+          same:F.filter(f=>Math.abs(w(f)-w(f.replace(/PD|PEN|DS/,'serif')))<0.5)};},FACES);
 if(fontOK.faces.some(s=>!s.endsWith('/loaded'))||fontOK.same.length)
   die('글꼴을 못 읽었다',JSON.stringify(fontOK));
 console.log('글꼴:',fontOK.faces.join(' · '));
 await page.evaluate(()=>document.fonts.ready);
-await page.evaluate(()=>new Promise(r=>{const i=document.getElementById('p');i.complete?r():i.onload=r;}));
 const nseg=await page.evaluate(d=>window.__init(d),{bars:BARS,events:EVENTS,days:DAYS,stats:STATS,lo:lo-pad,hi:hi+pad,copy:COPY,quiz:QUIZ,
   fixedHolds:M.video.hold_mode==='equal'?M.video.holds:null,
   closedDays:M.window.closed_days||[],earlyClose:M.window.early_close||{}});
@@ -170,7 +171,7 @@ const bad=hits.filter(h=>h.gap<6);
 if(bad.length&&!args['allow-overlap'])die('사건 원이 다른 것에 닿는다:',bad.map(h=>`${h.ring}번 원↔${h.what} ${h.gap}px`).join(', '));
 // 시가 이름표와 이웃한 라벨 상자 사이의 틈(px). 이름표 자리는 가장 넓은 빈 칸을 고르지만,
 // 칸 자체가 좁으면 붙어 보인다. 6px 보다 좁으면 멈춘다.
-if(COPY.openLine){
+{
   const lg=await page.evaluate(()=>{const p=openLabelBox(document.getElementById('c').getContext('2d'));
     const {bxs,side,place,bys}=eventSlots();
     return EVENTS.map((ev,j)=>{const h=vtextH(ev.tag,LH_)+PADY_*2,bx=bxs[j]!=null?bxs[j]:boxOf(ev,side[j]).bx,by=place[j]?CY+14+bys[j]:CY+CH-h-14-bys[j];
@@ -207,6 +208,10 @@ const lb=await page.evaluate(()=>lineBoxGaps());
 const lbBad=lb.filter(g=>g.gap<(g.what.includes('원↔')?4:8));   // 상자끼리도 8px
 console.log('상자↔세로선·원끼리 가장 가까운 것:',[...lb].sort((a,b)=>a.gap-b.gap).slice(0,3).map(g=>`${g.what} ${g.gap}px`).join(' · '));
 if(lbBad.length&&!args['allow-overlap'])die('상자·세로선·번호 원이 붙는다:',lbBad.map(g=>`${g.what} ${g.gap}px`).join(', '));
+// 35초를 0.1초 간격으로 그려 보며 글자끼리 겹침 · 화면 밖 · 그래프 칸 침범 · 가림선 아래를 잰다(약 3초).
+const tb=await page.evaluate(D=>{const m=new Map();for(let k=0;k<D*10;k++)for(const b of checkFrame(k/10))if(!m.has(b))m.set(b,k/10);return [...m];},DUR);
+console.log('글자 자리:',tb.length?`어긋난 곳 ${tb.length}`:'겹침 · 넘침 없음');
+if(tb.length&&!args['allow-overlap'])die('글자 자리가 어긋난다:',tb.slice(0,8).map(([b,t])=>`${t}초 ${b}`).join(' / '));
 fs.rmSync(OUT,{recursive:true,force:true});fs.mkdirSync(OUT,{recursive:true});
 if(args.sample){
   for(const t of String(args.sample).split(',').map(Number)){

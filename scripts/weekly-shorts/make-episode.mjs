@@ -40,7 +40,8 @@ const fri = new Date(STAMP + 'T00:00:00Z'); fri.setUTCDate(fri.getUTCDate() + 4)
 const FRI = fri.toISOString().slice(0, 10);
 
 if (args.fetch) {
-  run('5분봉 받기', node, ['scripts/weekly-shorts/render/fetch-week.mjs', `--symbol=${M.window.symbol}`, `--from=${STAMP}`, `--to=${FRI}`]);
+  run('5분봉 받기', node, ['scripts/weekly-shorts/render/fetch-week.mjs', `--symbol=${M.window.symbol}`, `--from=${STAMP}`, `--to=${FRI}`,
+    ...(M.window.gap_fill ? [`--fill=${M.window.gap_fill.from_et}~${M.window.gap_fill.to_et}`] : [])]);
   run('1시간봉 2년 받기', node, ['scripts/weekly-shorts/render/fetch-week.mjs', '--symbol=NQ=F', '--interval=1h', '--range=2y', `--from=${STAMP}`, `--to=${FRI}`, `--out=${HIST}`]);
 }
 
