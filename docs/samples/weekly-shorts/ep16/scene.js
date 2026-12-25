@@ -13,7 +13,7 @@ const hs=t=>t/3.05*HOOK_RV;                  // 3.05초 기준 대본을 등장�
 // PAL(그 주 바탕색 bg · fold 와 글자색 ink)은 render.mjs 가 palette.mjs 로 계산해 이 파일 앞에 넣는다.
 const C={...PAL.ink,line:PAL.ink.text,rule:'rgba(20,32,74,.20)',shade:'rgba(255,203,61,.42)',sep:'rgba(20,32,74,.30)'};
 // 그래프 칸은 y 654~1420(높이 766). 같은 날 〔글씨는 그대로 두고 그래프를 키워 달라〕로 566 에서 키웠다.
-const keyCol=k=>k==='hi'?C.flat:C[k];        // 매니페스트의 'hi' 는 «거의 안 움직임»(±0.05% 미만). 강조색 C.hi 는 오름 색과 비슷해 따로 둔다
+const keyCol=k=>k==='hi'?C.flat:C[k];        // 매니페스트의 'hi' 는 «거의 안 움직임»(±0.05% 미만). 강조색 C.hi(파랑)와 다른 색이다
 const CX=60,CW=960,CY=700,CH=700;
 const FOLD_Y=1526;                           // 아래쪽 종이가 접혀 시작하는 자리(그래프 안내 줄과 영어 줄 사이)
 let BARS=[],EVENTS=[],DAYS=[],BGC=null,LO=0,HI=1,SCHED=[],STATS={};
@@ -771,12 +771,12 @@ const drop=(ctx,col,bl,ox,oy)=>{ctx.shadowColor=col;ctx.shadowBlur=bl;ctx.shadow
 const trace=(ctx,a,b)=>{for(let k=a;k<=b;k++)ctx.lineTo(X(k),Y(BARS[k].c));};
 let seed=7;const rn=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
 function grainC(w,h,lo,hi,a){const c=cv(w,h),x=c.getContext('2d'),im=x.createImageData(w,h);for(let i=0;i<im.data.length;i+=4){const v=lo+rn()*(hi-lo);im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=a*255;}x.putImageData(im,0,0);return c;}
-// 날마다 첫 봉 a · 마지막 봉 b, up = 그날 끝이 주간 시가보다 위
-const dayR=()=>DAYS.map((d,k)=>{const a=BARS.findIndex(b=>b.d.startsWith(d));let b=BARS.length-1;while(!BARS[b].d.startsWith(d))b--;return{k,a,b,up:BARS[b].c>=BARS[0].o};});
+// 날마다 첫 봉 a · 마지막 봉 b, p = 그날 하루 등락률(%) — 전날 마지막 봉 종가(첫날은 주간 시가) → 그날 마지막 봉 종가
+const dayR=()=>DAYS.map((d,k)=>{const a=BARS.findIndex(b=>b.d.startsWith(d));let b=BARS.length-1;while(!BARS[b].d.startsWith(d))b--;return{k,a,b,p:(BARS[b].c/(a?BARS[a-1].c:BARS[0].o)-1)*100};});
 const PAPER='#FFF6EA',CARD=Array(4).fill('#1F46B8')/* 보기 칸은 모두 같은 색 — 한 칸만 튀면 답으로 보인다(16회차) */,SH='rgba(24,12,60,.36)';
-// 시가보다 위에서 끝난 날 · 아래에서 끝난 날의 색. 닷새가 모두 한쪽이어도 모자라지 않게 다섯씩 둔다
-// (셋만 두었더니 나흘 내린 14회차 자료에서 목 · 금이 검게 칠해졌다).
-const UP=['#FFCB3D','#FF9A2E','#FF6440','#E8472B','#C4361F'],DOWN=['#3E78F0','#1F46B8','#16348C','#2E62DC','#0F2870'];
+// 날마다 칠하는 색(2026-12-25 대표 결정 — 핀비즈 방식): 오른 날 초록 · 내린 날 빨강, 그날 등락 폭이 클수록 진하다(±3% 에서 가장 진함).
+const GREEN=['#C3E8C9','#56B870','#0F7A3C'],RED=['#F9C9C1','#E4645C','#A51720'];
+const dayCol=p=>{const L=p>=0?GREEN:RED,x=Math.min(1,Math.abs(p)/3)*2,i=x<1?0:1,h=c=>[1,3,5].map(k=>parseInt(c.slice(k,k+2),16)),b=h(L[i+1]);return `rgb(${h(L[i]).map((v,k)=>Math.round(v+(b[k]-v)*(x-i))).join(',')})`;};
 let cols=[];
 const SK={
   bg(g){g.fillStyle=PAL.bg;g.fillRect(0,0,W,H);g.save();drop(g,SH,30,0,-6);g.fillStyle=PAL.fold;g.fillRect(-60,FOLD_Y,W+120,1200);g.restore();g.save();g.globalCompositeOperation='soft-light';g.drawImage(grainC(540,960,40,215,.24),0,0,W,H);g.restore();},
@@ -795,7 +795,7 @@ const SK={
 function buildBg(){
   EVENTS.forEach(e=>e.col=keyCol(e.colKey));
   BGC=cv(W,H);SK.bg(BGC.getContext('2d'));
-  let u=0,d=0;cols=dayR().map(x=>x.up?UP[u++]:DOWN[d++]);
+  cols=dayR().map(x=>dayCol(x.p));
 }
 function chartPanel(ctx){ctx.save();SK.panel(ctx);ctx.restore();}
 function polyline(ctx,upto){ctx.save();SK.line(ctx,upto);ctx.restore();}

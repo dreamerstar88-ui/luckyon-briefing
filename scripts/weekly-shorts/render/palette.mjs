@@ -3,8 +3,8 @@
 // 똑같이 나눈다. 해가 바뀌는 주도 같은 폭이다. 확인: node scripts/weekly-shorts/render/palette.mjs
 const START = 245;   // 1월 1일의 색상각 = 파랑 한가운데. 12월과 1월이 둘 다 파랑이라 해가 바뀌는 자리가 안 보인다
 
-// 어느 바탕에서도 읽히게 맞춘 글자색(큰 글 3:1 · 작은 글 4.5:1 이상). flat = 반응이 ±0.05% 미만인 사건(매니페스트 색 이름은 'hi')
-export const INK = { text: '#14204A', muted: '#454E7C', dim: '#4C5583', sub: '#36406B', hi: '#C93015', up: '#D23A1C', down: '#1F46B8', flat: '#7A4E00', brand: '#C93015' };
+// 어느 바탕에서도 읽히게 맞춘 글자색(큰 글 3:1 · 작은 글 4.5:1 이상). 오름 초록 · 내림 빨강(미국 증시 색, 2026-12-25 대표 결정), 강조 hi 는 방향 뜻이 없는 파랑. flat = 반응이 ±0.05% 미만인 사건(매니페스트 색 이름은 'hi')
+export const INK = { text: '#14204A', muted: '#454E7C', dim: '#4C5583', sub: '#36406B', hi: '#1F46B8', up: '#0A6B34', down: '#B3161F', flat: '#7A4E00', brand: '#C93015' };
 
 // OKLCH(밝기 L · 진하기 C · 색상각 h) → sRGB 직선값
 const lin = (L, C, h) => {
