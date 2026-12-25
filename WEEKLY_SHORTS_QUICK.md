@@ -68,6 +68,10 @@ node scripts/weekly-shorts/publish-episode.mjs --stamp=2026-09-28 --ep=5 --confi
 공개 주소 반영을 최대 15분 기다리므로 **이 단계에서 `long-running-work` 스킬을 부르고**, 백그라운드로 돌리며 단계 줄(`·`)과 오류만 감시한다
 (`... --confirm 2>&1 | tee out/ep<N>/publish.log | grep --line-buffered -E "^·|✖|오류|Error|완료|https"`).
 `--confirm` 없이 돌리면 무엇을 올릴지 보여 주기만 한다.
+**틱톡(16회차부터, 2026-12-25 대표 지시 — 유튜브 · 인스타 · 틱톡 세 곳):** 크롬으로 틱톡 스튜디오에서 올린다. 순서는
+`../backtest-reels/docs/작업 파이프라인.md` 4-3 의 3절. 글은 인스타 캡션(`out/ep<N>/live/…/caption.txt`) 그대로, 표지는 `cover_ep<N>.png`,
+해시태그 5개는 「# 해시태그」 단추로 하나씩. 유튜브 댓글 고정과 댓글 허용 범위(구독자 및 회원 · 1일)도 크롬 스튜디오에서 한다.
+공개 주소는 기다리지 말고 앞에 `PAGES_BASE_URL=https://raw.githubusercontent.com/dreamerstar88-ui/luckyon-briefing/claude/live` 를 붙여 돌린다.
 올린 뒤에는 `node scripts/weekly-shorts/check-published.mjs --ep=<N> --stamp=<월요일>` 로 공개 상태(유튜브 공개·자막·댓글, 인스타 캡션 글자 대조)를 따로 조회한다.
 
 ## 하지 않는 것

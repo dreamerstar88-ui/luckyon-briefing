@@ -112,13 +112,16 @@ if (ONLY.has('instagram')) {
       if (i >= 90) die('15분이 지나도 공개 주소가 안 열린다 — GitHub Pages 배포를 확인한다');
       await new Promise((s) => setTimeout(s, 10000));
     }
+    // 발행 도구와 그것이 불러 쓰는 계정 고르기 파일을 같이 가져온다(16회차에 도구만 가져와 시작도 못 하고 멈췄다).
     const tool = at(`${OUT}/live/scripts/reels/publish-reel.mjs`);
-    fs.mkdirSync(path.dirname(tool), { recursive: true });
-    fs.writeFileSync(tool, git('show', 'origin/claude/live:scripts/reels/publish-reel.mjs').stdout);
+    for (const f of ['scripts/reels/publish-reel.mjs', 'scripts/lib/ig-account.mjs']) {
+      fs.mkdirSync(path.dirname(at(`${OUT}/live/${f}`)), { recursive: true });
+      fs.writeFileSync(at(`${OUT}/live/${f}`), git('show', `origin/claude/live:${f}`).stdout);
+    }
     const r = spawnSync(process.execPath, [`--env-file=${IGENV}`, tool, SLUG, 'ko'], { cwd: at(`${OUT}/live`), encoding: 'utf8' });
     const out = (r.stdout || '') + (r.stderr || '');
     const mid = (out.match(/media id = (\d+)/) || [])[1];
-    if (!mid) die(`인스타 실패: ${out.split('\n').filter((l) => /❌|오류|실패/.test(l)).join(' ').slice(0, 300)}`);
+    if (!mid) die(`인스타 실패: ${out.split('\n').filter((l) => /❌|오류|실패|Error/.test(l)).join(' ').slice(0, 300)}`);
     const env = Object.fromEntries(fs.readFileSync(IGENV, 'utf8').split(/\r?\n/).map((l) => l.match(/^([A-Z_]+)=(.*)$/)).filter(Boolean).map((m) => [m[1], m[2].trim().replace(/^['"]|['"]$/g, '')]));
     const pj = await (await fetch(`https://graph.instagram.com/v21.0/${mid}?fields=permalink&access_token=${encodeURIComponent(env.IG_ACCESS_TOKEN)}`)).json();
     rec.instagram = { media_id: mid, permalink: pj.permalink || null, at: new Date().toISOString() }; save();
