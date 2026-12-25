@@ -513,6 +513,13 @@ console.log(`\n[3-2] 요약 표 범위`);
     });
     cmp('금요일 종가보다 낮게 끝난 봉', BARS.filter((b) => b.c < C).length, S.wins.n);
     cmp('봉 수(요약 문구)', BARS.length, S.wins.of);
+  } else if (S.kind === 'roundtrip') {
+    // 16회차: 주간 시가 → 저점 → 시가 회복에 걸린 시간. 질문 은행 backtostart 와 같은 두 봉으로 잰다.
+    const lo = BARS.reduce((a, b, i) => (b.l < BARS[a].l ? i : a), 0), back = BARS.findIndex((b, i) => i > lo && b.c >= BARS[0].o);
+    const span = (i, j) => { const m = (Date.parse(BARS[j].d.replace(' ', 'T') + 'Z') - Date.parse(BARS[i].d.replace(' ', 'T') + 'Z')) / 6e4; return `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ''}`; };
+    const wk = (BARS.at(-1).c / BARS[0].o - 1) * 100;
+    [span(0, lo), span(lo, back), (wk >= 0 ? '+' : '') + wk.toFixed(2) + '%'].forEach((v, k) => cmp(`요약 ${k + 1}줄 ${S.rows[k].basis} 재계산`, v, M.copy.screen.rows[k][1]));
+    cmp('저점 봉 · 회복 봉', `${BARS[lo].d} · ${BARS[back].d}`, `${S.low_et} · ${S.back_et}`);
   } else {
     const want = [...M.events].sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct)).slice(0, 3);
     const same = S.rows && S.rows.length === 3 && S.rows.every((r, k) => r.tag === want[k].tag && Math.abs(r.pct - want[k].pct) < 1e-9);
@@ -675,6 +682,15 @@ try {
     if (e.kind === 'news') { ok(`사건${e.n} 캘린더 항목`, '뉴스 사건 — 캘린더 대신 [4] 에서 출처·시각 확인'); continue; }
     if (e.kind === 'market') { ok(`사건${e.n} 캘린더 항목`, '시장 사건 — 캘린더 항목 없음, [4] 에서 대표 예외 확인'); continue; }
     const row = table.get(evKey(e));
+    // 캘린더가 발표일을 다른 주로 잘못 올린 경우(16회차 소비자신뢰지수 — 12/22 발표인데 FXStreet 는 12/29 로 적음).
+    // cal_missing 에 사유 · 잘못 적힌 날(listed_on) · 시각이 찍힌 통신사 2곳 이상이 있고, 그 시각이 사건 봉 안에서 시작할 때만 경고로 넘긴다.
+    if (!row && e.cal_missing?.listed_on && e.cal_missing.reason) {
+      const src = (e.cal_missing.sources || []).filter((s) => s.name && s.url && s.utc), first = src.map((s) => s.utc).sort()[0];
+      const gap = first ? Date.parse(etOfUtc(first).replace(' ', 'T') + 'Z') - Date.parse(e.et.replace(' ', 'T') + 'Z') : NaN;
+      if (src.length >= 2 && gap >= 0 && gap < 3e5) warn(`사건${e.n} 캘린더 발표일이 다름`, `캘린더 ${e.cal_missing.listed_on} · 실제 ${e.et} — 통신사 ${src.length}곳으로 확인`);
+      else bad(`사건${e.n} 캘린더 항목`, `시각이 찍힌 출처 ${src.length}곳 · 첫 보도 ${first}`, '출처 2곳 이상, 첫 보도가 사건 봉 안');
+      continue;
+    }
     if (!row) { bad(`사건${e.n} 캘린더 항목`, '없음', evKey(e).split("@")[0]); continue; }
     cmp(`사건${e.n} 별표`, row.stars, e.stars);
     // 캘린더에 항목은 있는데 값이 통째로 비어 있는 경우(12회차 FXStreet 소비자신뢰지수 — 발표됐는데 실제·예상·직전값이 null).

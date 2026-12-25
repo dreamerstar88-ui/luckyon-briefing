@@ -604,6 +604,15 @@ function drawReplay(ctx,t){
 }
 
 // ── 정답
+// 주간 저점에서 주간 시가를 되찾은 봉(종가 ≥ 시가)까지의 주가 선을 굵게 덧그린다(COPY.backPath, 16회차 — 질문 «시가 회복까지 몇 시간»).
+// 질문 은행 backtostart 와 같은 두 봉이다. p 는 그려진 정도(0~1).
+function backPath(ctx,p=1){
+  if(!COPY.backPath||p<=0)return;
+  const a=BARS.reduce((m,b,j)=>b.l<BARS[m].l?j:m,0),z=BARS.findIndex((b,j)=>j>a&&b.c>=BARS[0].o),e=a+Math.round((z-a)*p);
+  ctx.save();ctx.lineJoin=ctx.lineCap='round';
+  for(const [col,w] of [['#fff',19],[C.up,10]]){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(X(a),Y(BARS[a].l));trace(ctx,a,e);ctx.stroke();}
+  SK.low(ctx,X(a),Y(BARS[a].l));if(p===1)SK.low(ctx,X(z),Y(BARS[z].c));ctx.restore();
+}
 function drawAnswer(ctx,t){
   ctx.drawImage(BGC,0,0);
   const at=t-ANSWER[0];
@@ -646,7 +655,7 @@ function drawAnswer(ctx,t){
       ctx.save();ctx.globalAlpha=s*.40;ctx.fillStyle=C.down;
       ctx.fillRect(xw-30,CY,60,CH);ctx.restore();}
   }
-  eventLines(ctx,BARS.length-1,'lines');openLine(ctx);athDots(ctx,BARS.length-1);eventLines(ctx,BARS.length-1,'labels');polyline(ctx,BARS.length-1);crossDots(ctx,BARS.length-1);lowDot(ctx);dayAxis(ctx);
+  eventLines(ctx,BARS.length-1,'lines');openLine(ctx);athDots(ctx,BARS.length-1);eventLines(ctx,BARS.length-1,'labels');polyline(ctx,BARS.length-1);crossDots(ctx,BARS.length-1);lowDot(ctx);backPath(ctx,easeOut(seg(at,.9,2.1)));dayAxis(ctx);
   // 구분선(y634)이 바로 위 줄(ansSub2, y632)의 글자 아랫부분을 지나갔다 — 4회차 표본에서 발견.
   // 이 화면에서는 선을 빼고 글자만 둔다(두 줄 사이 약 28px).
   enBand(ctx,COPY.enAnswer,q,616,false);
@@ -683,7 +692,7 @@ function drawSumm(ctx,t){
     ctx.restore();
   });
   chartPanel(ctx);dayShade(ctx);
-  eventLines(ctx,BARS.length-1,'lines');openLine(ctx);athDots(ctx,BARS.length-1);eventLines(ctx,BARS.length-1,'labels');polyline(ctx,BARS.length-1);crossDots(ctx,BARS.length-1);lowDot(ctx);dayAxis(ctx);
+  eventLines(ctx,BARS.length-1,'lines');openLine(ctx);athDots(ctx,BARS.length-1);eventLines(ctx,BARS.length-1,'labels');polyline(ctx,BARS.length-1);crossDots(ctx,BARS.length-1);lowDot(ctx);backPath(ctx);dayAxis(ctx);
   const c=easeOut(seg(st,0.95,1.35));
   if(c>0){ctx.save();ctx.globalAlpha=(1-fadeOut)*c;
     txt(ctx,'몇 번 고르셨나요?',60,1604,'400 88px PEN',C.hi);

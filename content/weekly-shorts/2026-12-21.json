@@ -1,0 +1,478 @@
+{
+  "stamp": "2026-12-21",
+  "episode": 16,
+  "series": "주간복기",
+  "window": {
+    "symbol": "NQH27.CME",
+    "interval": "5m",
+    "symbol_note": "3월물(NQH27)이 이번 주 근월물이다(12월물은 12/18 만기). 연속 심볼 NQ=F 는 쓰지 않는다(지침 2장).",
+    "from_et": "2026-12-21 04:00",
+    "to_et": "2026-12-24 13:00",
+    "window_change_note": "4회차부터의 창 그대로 — 월요일 프리장 시작(미 동부 04:00) ~ 그 주 마지막 정규장 마감 봉. 금요일이 휴장이라 목요일 조기 마감(13:00)이 끝이다. 미 동부 표준시(한국과 14시간 차).",
+    "holiday_note": "목 12/24 주식시장 13:00 조기 마감, 금 12/25 성탄절 휴장(로이터 · AP · MT Newswires). 거래일 나흘.",
+    "end_bar_note": "to_et 13:00 — 12회차와 같이 «정규장 마감 봉까지»(평소 16:00 봉) 규칙을 13:00 봉에 적용했다.",
+    "closed_days": [
+      "2026-12-25"
+    ],
+    "early_close": {
+      "2026-12-24": "13:00"
+    },
+    "gap_fill": {
+      "source": "cnbc",
+      "from_et": "2026-12-24 00:00",
+      "to_et": "2026-12-24 09:25",
+      "count": 114,
+      "reason": "야후가 목요일 개장 전 봉을 주지 않았다(2026-12-25 조회). 12회차 대표 결정(2026-11-28 «채워야지 cnbc로 채워줘»)대로 빈 봉만 CNBC 5분봉으로 채우고 야후 봉은 그대로 둔다. 앞뒤로 겹치는 175봉 중 167봉 종가 같음 · 최대 차이 1포인트."
+    },
+    "data_gap_note": "요일별 봉 수: 월 228 · 화 275 · 수 275 · 목 157 — 합 935개(그중 CNBC 로 채운 봉 114개)."
+  },
+  "video": {
+    "duration": 35,
+    "sections": {
+      "hook": [
+        0,
+        5
+      ],
+      "replay": [
+        5,
+        27.9
+      ],
+      "answer": [
+        27.9,
+        32
+      ],
+      "summ": [
+        32,
+        35
+      ]
+    },
+    "sections_note": "4회차와 같다.",
+    "hook_hold": 1.95,
+    "hold": 1.2857,
+    "hold_mode": "equal",
+    "holds": [
+      1.2857,
+      1.2857,
+      1.2857,
+      1.2857,
+      1.2857,
+      1.2857,
+      1.2857
+    ],
+    "holds_note": "«사건마다 같은 멈춤»(대표 결정 2026-11-07 · 11-14) — 9~15회차와 같이 합계 9.0초를 사건 수로 나눈다. 7개라 1.2857초씩.",
+    "min_shown_exception": {
+      "value": 1.56,
+      "reason": "«사건마다 같은 멈춤»(대표 결정 2026-11-07 · 11-14)을 그대로 따른 결과다. 화요일에 페이첵스(08:30) · 소비자신뢰지수(10:00) · 엔비디아 신용등급(12:00)이 5분봉 18개 · 24개 간격으로 붙어 페이첵스 문구가 1.56초, 소비자신뢰지수가 1.64초 보인다. 마지막 사건 4주물 입찰은 목 13:00 마감까지 36개라 1.82초다. 셋 다 지침 4장 규칙으로 들어왔다. 8회차(1.34초) · 14회차(1.35초) · 15회차(1.45초)와 같은 경우. 발행 전 대표 확인 — 장면표본과 영상으로 보고한다."
+    }
+  },
+  "numbers": {
+    "bars": 935,
+    "changes": 934,
+    "week_pct": -0.03,
+    "mdd_pct": -2.7,
+    "peak": 28342.25,
+    "trough": 27577.75,
+    "week_high": 28389.5,
+    "week_low": 27577.75,
+    "open": 28276.5,
+    "close": 28267.25,
+    "week_high_et": "2026-12-24 11:10",
+    "week_low_et": "2026-12-22 12:30",
+    "peak_et": "2026-12-21 04:40",
+    "trough_et": "2026-12-22 12:30",
+    "_주": "창(월 04:00 ~ 목 13:00, 미 동부) 기준. 주간 저점은 화 12:30 봉(한국 수 새벽 2시 30분), 주간 고점은 목 11:10 봉(한국 금 새벽 1시 10분)."
+  },
+  "question": {
+    "id": "backtostart",
+    "ko": "저점을 찍고 시가 자리로 돌아오는 데 몇 시간 걸렸을까요?",
+    "en": "How long from the weekly low back to the opening price?",
+    "answer_value": 45.08,
+    "unit": "시간",
+    "why": "2026-12-25 대표 결정 «제자리까지 걸린 시간»(같이 낸 후보: 움직인 거리의 합 43% · 주간 최고가 요일 목요일). 질문 은행 backtostart — 주간 저점(화 12:30 봉 저가 27,577.75)에서 종가가 주간 시가 28,276.5 이상으로 끝난 첫 봉(목 09:35, 28,293.5)까지 45시간 5분 = 45.08시간. 선물이 쉬는 하루 1시간도 그대로 센 시계 시간이다. 1~15회차 제목 · 질문과 대조해 쓴 적 없는 질문임을 확인했다(13회차는 시가를 넘나든 횟수).",
+    "guard": "답이 미리 정해져 있지 않다. 같은 창으로 잰 지난 2년 86주(2025-01-06 ~ 2026-12-14 주) 가운데 32주는 그 주 안에 시가를 되찾지 못했고(-1 로 셈), 되찾은 54주도 0시간부터 50시간까지 퍼져 있다. 86주 전체 중앙값 1.0시간 · 상위 10% 23.0시간. 이번 주보다 오래 걸린 주는 2026-06-08 주(50시간) 하나다(다음은 2026-08-10 주 43시간).",
+    "dist": {
+      "week": "premarket",
+      "min_bars": 80,
+      "n": 86,
+      "median": 1,
+      "p10": -1,
+      "p90": 23,
+      "_주": "과거 1시간봉은 data/weekly-shorts/us1h_nqf.json(야후 NQ=F 2년, 서머타임 맞춘 미 동부 시각). 넣는 주: 월 04:00 봉으로 시작하고 금요일 자료가 있으며 80봉 이상. 이번 주는 과거에 넣지 않는다. 이번 주를 같은 시간봉으로 재면 45.5시간 — 순위(두 번째)는 5분봉 값 45.08 로 재도 같다."
+    }
+  },
+  "quiz": {
+    "options": [
+      "15시간",
+      "30시간",
+      "45시간"
+    ],
+    "answer_index": 3,
+    "_주": "정답 45시간(③, 45시간 5분). ① 15시간 ② 30시간은 정답이 아니다. 작은 것부터 놓았다. 2026-12-25 대표가 고른 보기 그대로다."
+  },
+  "events": [
+    {
+      "n": 1,
+      "et": "2026-12-21 11:30",
+      "kst_label": "월 장중 · 한국 화 새벽 1시 30분",
+      "cal_event": "3-Month Bill Auction",
+      "stars": 1,
+      "actual": "4.345%",
+      "compare_field": "previous",
+      "compare": "4.28%",
+      "l1": "3개월물 국채 입찰 금리 4.345%.",
+      "l2": "직전 주는 4.28%였다.",
+      "tag": "3개월물",
+      "en": "3-month bill auction 4.345%, up from 4.28%",
+      "why": "월요일은 ★★★ · ★★ 이 없다. ★ 후보는 08:30 시카고 연준 전미활동지수(장 전)와 11:30 국채 입찰(장중)이라 장중 우선으로 입찰을 쓴다(지침 4장 2번). 투표 위원 연설은 캘린더에 없다. 값 대조: 13주물 낙찰 금리 4.345% — TreasuryDirect 경매 결과(CUSIP 912797WL7) · FXStreet. 직전 주 4.28% 는 15회차에서 TreasuryDirect 로 확인한 값.",
+      "tiebreak": "같은 11:30 봉 ★ 2건 — 3개월물 4.345%(FXStreet 예상 4.211% · 직전 4.28%), 6개월물 4.5%(예상 없음 · 직전 4.435%). 예상치가 있고 예상을 벗어난 3개월물을 대표로 썼다(지침 4장 3번 · 15회차와 같은 방식). 화면 비교값은 직전 주 낙찰 금리.",
+      "pct": -0.091,
+      "rank": 118,
+      "color": "down"
+    },
+    {
+      "n": 2,
+      "kind": "news",
+      "et": "2026-12-22 08:30",
+      "kst_label": "화 개장 전 · 한국 화 밤 10시 30분",
+      "stars": 0,
+      "actual": "",
+      "compare_field": "",
+      "compare": "",
+      "l1": "페이첵스 실적, 예상 웃돌아.",
+      "l2": "주당 1.30달러, 예상은 1.27~1.28달러.",
+      "tag": "페이첵스",
+      "en": "Paychex EPS $1.30 beats $1.27-1.28 estimates",
+      "session_exception": "실적 사건 — 개장 전 08:30 발표(지침 4장 4번). 그날 나스닥100 구성 종목 실적은 이것 하나다.",
+      "why": "기업 실적도 사건 후보다(지침 4장 4번). 이번 주 나스닥100 구성 종목 중 실적을 낸 곳은 화요일 페이첵스(PAYX, 395억 달러)뿐이다(나스닥 실적 달력 4일 × 나스닥100 목록 101종목, 12/24 기준).",
+      "news": {
+        "headline": "Paychex Q2 FY2027 adjusted EPS $1.30 vs $1.27-1.28 estimates",
+        "first_report_et": "2026-12-22 08:30",
+        "sources": [
+          {
+            "name": "벤징가(보도자료 원문)",
+            "utc": "2026-12-22T13:30:00Z",
+            "url": "https://app.bigdata.com/documents/62BC48C67A1ABCD8975A6FB5D9313ED1"
+          },
+          {
+            "name": "The Fly",
+            "utc": "2026-12-22T13:31:10Z",
+            "url": "https://app.bigdata.com/documents/33AFBA0F78F6F3686EC9C8ECB0B8A888"
+          },
+          {
+            "name": "MT Newswires",
+            "utc": "2026-12-22T13:48:23Z",
+            "url": "https://app.bigdata.com/documents/4A4F7FA695D2A95163D6D5212B1B678F"
+          }
+        ],
+        "minute_1m": "야후 1분봉(직전 1분 종가 대비): 08:30 +0.013% · 08:31 +0.095% · 08:32 +0.014% · 08:33 -0.011% · 08:34 +0.037%.",
+        "origin_note": "예상 주당순이익은 집계처마다 다르다 — 벤징가 1.27 · The Fly 1.28 · 팩트셋(MT Newswires) 1.28. 어느 쪽이든 웃돌았다. 매출 16.26억 달러는 예상 16.2억(The Fly · 팩트셋) ~ 16.27억(벤징가)으로 갈려 화면에 쓰지 않는다. 같은 시각에 다른 ★ 이상 지표는 없다."
+      },
+      "pct": 0.148,
+      "rank": 28,
+      "color": "up"
+    },
+    {
+      "n": 3,
+      "et": "2026-12-22 10:00",
+      "kst_label": "화 장중 · 한국 수 0시",
+      "cal_event": "Consumer Confidence",
+      "stars": 2,
+      "actual": "92.2",
+      "compare_field": "consensus",
+      "compare": "101.8",
+      "l1": "소비자신뢰지수 92.2.",
+      "l2": "예상은 101.8이었다.",
+      "tag": "신뢰",
+      "en": "Consumer confidence 92.2, vs 101.8 expected",
+      "why": "화요일은 ★★★ 이 없다. ★★ 후보: 08:15 ADP 4주 평균(장 전) · 10:00 소비자신뢰지수(장중). 장중 우선이라 소비자신뢰지수 하나다(지침 4장 2번 · 12회차와 같은 판단). 11월 102.4(103.3 에서 고침)보다 10.2포인트 낮다.",
+      "tiebreak": "같은 10:00 의 리치먼드 연은 제조업지수(4, 예상 4)는 ★ 이라 한 사건으로 묶고 ★★ 인 소비자신뢰지수를 대표로 썼다(지침 4장 3번).",
+      "cal_missing": {
+        "listed_on": "2026-12-29",
+        "reason": "FXStreet 캘린더가 12월 소비자신뢰지수(MEDIUM = ★★)를 12/29 10:00 으로 적어 이번 주 목록에 없다(2026-12-25 조회). 실제 발표는 12/22 10:00 — 콘퍼런스보드 발표문과 통신사로 확인. 예상치는 집계처마다 조금 다르다: 블룸버그 101.8(MT Newswires · 차이롄서 «44명 중앙값») · 로이터 102.0. 어느 쪽이든 실제보다 9포인트 넘게 높다. 화면에는 12회차처럼 블룸버그 값을 쓴다.",
+        "sources": [
+          {
+            "name": "콘퍼런스보드 발표문(벤징가 게재)",
+            "utc": "2026-12-22T15:00:10Z",
+            "url": "https://app.bigdata.com/documents/79C8C04A071C67303BBFAFA9ACA69E9E"
+          },
+          {
+            "name": "차이롄서(InfoQuanta)",
+            "utc": "2026-12-22T15:00:22Z",
+            "url": "https://app.bigdata.com/documents/90604BB8AEF5700543198D8048A36F16"
+          },
+          {
+            "name": "The Fly",
+            "utc": "2026-12-22T15:02:20Z",
+            "url": "https://app.bigdata.com/documents/DECEDBD944FBD87D3869F4FFDDB96468"
+          },
+          {
+            "name": "MT Newswires",
+            "utc": "2026-12-22T15:26:58Z",
+            "url": "https://app.bigdata.com/documents/2A001033FE1EC307E9DA1D5241D5FF8F"
+          },
+          {
+            "name": "로이터(Fidelity 게재)",
+            "utc": "2026-12-22T15:38:03Z",
+            "url": "https://app.bigdata.com/documents/6ADECB416274939AFB1DA6F1BA9F2343"
+          }
+        ]
+      },
+      "pct": -0.132,
+      "rank": 42,
+      "color": "down"
+    },
+    {
+      "n": 4,
+      "kind": "news",
+      "et": "2026-12-22 12:00",
+      "kst_label": "화 장중 · 한국 수 새벽 2시 4분",
+      "stars": 0,
+      "actual": "",
+      "compare_field": "",
+      "compare": "",
+      "l1": "엔비디아 신용등급 강등.",
+      "l2": "S&P가 AA에서 AA-로 한 단계 내렸다.",
+      "tag": "엔비디아",
+      "en": "S&P cuts Nvidia's credit rating to AA- from AA",
+      "why": "5분 변동 8위 봉(-0.258%)이고 최초 보도 시각이 그 봉 안에서 확인됐다(지침 4장 5번). 30분 뒤(12:30 봉)에 주간 저점이 나왔다.",
+      "news": {
+        "headline": "S&P Global Ratings lowers Nvidia to 'AA-' from 'AA', outlook negative",
+        "first_report_et": "2026-12-22 12:04",
+        "sources": [
+          {
+            "name": "Newsquawk",
+            "utc": "2026-12-22T17:04:00Z",
+            "url": "https://www.newsquawk.com/headlines/sp-downgrades-nvidia-nvda-to-aa--outlook-negative"
+          },
+          {
+            "name": "차이롄서(InfoQuanta)",
+            "utc": "2026-12-22T17:06:17Z",
+            "url": "https://app.bigdata.com/documents/AF97099A205BA436CE2D0AA0CF5021FE"
+          },
+          {
+            "name": "The Fly",
+            "utc": "2026-12-22T17:08:31Z",
+            "url": "https://app.bigdata.com/documents/7CB817B0235A5F90E731A1087A378D8A"
+          },
+          {
+            "name": "MT Newswires",
+            "utc": "2026-12-22T17:09:25Z",
+            "url": "https://app.bigdata.com/documents/2326C78C4778DF7BD7BFEB078FCB214C"
+          },
+          {
+            "name": "CNBC",
+            "utc": "2026-12-22T17:12:23Z",
+            "url": "https://app.bigdata.com/documents/E7C8870D2E89A9E0E4A5374EB18DC7B8"
+          }
+        ],
+        "minute_1m": "야후 1분봉(직전 1분 종가 대비): 나스닥100 선물 12:02 +0.001% · 12:03 -0.209% · 12:04 -0.023%, 엔비디아 12:03 -0.564% · 12:04 -0.221%. 하락은 12:03 에 시작했다 — 찾은 가장 이른 보도(Newsquawk 12:04, 분 단위 표기)보다 1분 앞이다. S&P 발표문 원문의 시각은 찾지 못했다.",
+        "origin_note": "엔비디아는 전날 하원의 반도체 수출 통제법 통과(331-0)로 이미 4%대 내린 상태였다. 이 봉의 추가 하락만 등급 강등과 시각이 맞는다."
+      },
+      "pct": -0.258,
+      "rank": 8,
+      "color": "down"
+    },
+    {
+      "n": 5,
+      "et": "2026-12-23 08:30",
+      "kst_label": "수 개장 전 · 한국 수 밤 10시 30분",
+      "cal_event": "Core Personal Consumption Expenditures - Price Index (YoY)",
+      "stars": 3,
+      "actual": "3.4%",
+      "compare_field": "previous",
+      "compare": "3.3%",
+      "l1": "근원 PCE 물가 전년비 3.4%.",
+      "l2": "직전 달은 3.3%였다.",
+      "tag": "PCE",
+      "en": "Core PCE inflation 3.4% y/y, up from 3.3%",
+      "session_exception": "★★★ 은 장중·장밖 상관없이 넣는다(지침 4장 1번). 발표가 08:30 이다.",
+      "why": "★★★ 전부 넣는다(지침 4장 1번). 이번 주 ★★★ 은 이 시각의 근원 PCE 물가 전년비 · 전월비 둘뿐이다. 값 대조: 3.4% — FXStreet · 로이터 · CNBC · MT Newswires · Alliance News. 예상은 집계처마다 갈린다 — FXStreet · 로이터 · LSEG 3.4%(예상대로), 다우존스 · 블룸버그 3.3%(예상 웃돎) — 그래서 «예상보다» 를 쓰지 않고 직전값 3.3% 와 견준다(8회차 내구재와 같은 방식).",
+      "tiebreak": "같은 08:30 봉에 ★★★ 2건: 근원 PCE 전년비 3.4%(예상 3.4 · 직전 3.3) · 전월비 0.2%(예상 0.2 · 직전 0.3). 둘 다 예상대로이고 직전값 변동도 0.1%p 로 같다. 연준 목표(전년비 2%)와 같은 기준이고 통신사 제목이 쓴 전년비를 대표로 썼다. ★★ 14건(국내총생산 4.3% · 내구재 -1.6% · 신규 실업수당 18.1만 건 등)은 한 사건으로 묶었다.",
+      "pct": -0.171,
+      "rank": 15,
+      "color": "down"
+    },
+    {
+      "n": 6,
+      "kind": "news",
+      "et": "2026-12-23 15:50",
+      "kst_label": "수 장중 · 한국 목 오전 5시 50분",
+      "stars": 0,
+      "actual": "",
+      "compare_field": "",
+      "compare": "",
+      "l1": "미·중 무역 휴전 6개월 연장.",
+      "l2": "새 기한은 2027년 7월 10일.",
+      "tag": "휴전",
+      "en": "US and China extend trade truce to July 10, 2027",
+      "why": "그 주 증시 기사가 가장 많이 든 뉴스이고(로이터 · CNBC · AP 목요일 시황) 최초 발표 시각이 분 단위로 확정된다(지침 4장 5번 «최초 보도 시각을 확정한 것만»). 15:50 봉은 5분 변동 23위(+0.158%).",
+      "news": {
+        "headline": "US and China agree to a six-month extension of the Busan Agreement to July 10, 2027 — Bessent",
+        "first_report_et": "2026-12-23 15:50",
+        "sources": [
+          {
+            "name": "베선트 재무장관 X 게시물(번호로 계산한 시각)",
+            "utc": "2026-12-23T20:50:55Z",
+            "url": "https://x.com/SecScottBessent/status/2135840599979045340"
+          },
+          {
+            "name": "Newsquawk",
+            "utc": "2026-12-23T20:52:00Z",
+            "url": "https://www.newsquawk.com/headlines/us-treasury-secretary-bessent-says-us-and-china-have-agreed-to-a-six-month-extension-of-the-busan-agreement-to-july-10th-2027"
+          },
+          {
+            "name": "벤징가",
+            "utc": "2026-12-23T20:56:03Z",
+            "url": "https://app.bigdata.com/documents/E4FAA934A85234FA2551993EFC94A7F4"
+          },
+          {
+            "name": "The Fly",
+            "utc": "2026-12-23T20:56:05Z",
+            "url": "https://app.bigdata.com/documents/992B433306357F5DEFAF98620F2F2D56"
+          },
+          {
+            "name": "CNBC",
+            "utc": "2026-12-23T21:05:15Z",
+            "url": "https://app.bigdata.com/documents/4816590D468DEEA65D407192FF4568C5"
+          }
+        ],
+        "minute_1m": "야후 1분봉(직전 1분 종가 대비): 15:50 -0.002% · 15:51 +0.028% · 15:52 +0.054% · 15:53 +0.024% · 15:54 +0.053%. 게시 직후부터 올랐다."
+      },
+      "pct": 0.158,
+      "rank": 23,
+      "color": "up"
+    },
+    {
+      "n": 7,
+      "et": "2026-12-24 10:00",
+      "kst_label": "목 장중 · 한국 금 0시",
+      "cal_event": "4-Week Bill Auction",
+      "stars": 1,
+      "actual": "4.165%",
+      "compare_field": "previous",
+      "compare": "4.135%",
+      "l1": "4주물 국채 입찰 금리 4.165%.",
+      "l2": "직전 주는 4.135%였다.",
+      "tag": "4주물",
+      "en": "4-week bill auction 4.165%, up from 4.135%",
+      "why": "목요일(13:00 조기 마감)의 지표는 ★ 4주물 입찰 하나다. FXStreet 캘린더는 11:30 으로 적었지만 결과 첫 보도가 10:02:53 ET(차이롄서 15:02:53Z), 다음이 10:19(The Fly)라 실제 마감은 10:00 이다 — 조기 마감 날이라 앞당겨졌다. 그래서 10:00 봉에 놓았다. 값 대조: 4.165% — TreasuryDirect(CUSIP 912797WR4) · FXStreet · 차이롄서 · The Fly. 직전 주 4.135% — FXStreet · The Fly.",
+      "tiebreak": "8주물(4.295%)도 같은 시각에 나왔지만 캘린더에 없다. 캘린더에 있는 4주물을 쓴다.",
+      "pct": 0.037,
+      "rank": 430,
+      "color": "hi"
+    }
+  ],
+  "calendar_source": "fxstreet",
+  "calendar_snapshot": "content/weekly-shorts/2026-12-21.calendar.fxstreet.json",
+  "coverage": {
+    "econ_calendar": "FXStreet 공개 캘린더 API(미국 38건). 등급: HIGH=★★★ · MEDIUM=★★ · LOW=★. ★★★ 2건(수 08:30 근원 PCE 물가 전년비 · 전월비). 캘린더가 틀린 곳 둘을 바로잡았다: 소비자신뢰지수가 12/29 로 적힘(실제 12/22 10:00), 목요일 4주물 입찰이 11:30 으로 적힘(실제 10:00). 이번 주 연준 연설은 캘린더에 없다. 투표 위원 명단은 연준 fomc.htm 2026-12-09 갱신본.",
+    "earnings": "이번 주 나스닥100 실적 — 화 PAYX(08:30) 하나. 월 · 수 · 목 없음(나스닥 실적 달력 api.nasdaq.com 날짜별 4일 × 나스닥100 목록 101종목, 12/24 기준).",
+    "news_scan": "등락률은 렌더러와 같이 직전 5분봉 종가 대비로 쟀다\n1위 12-23 09:40 +0.552% — 개장 10분 뒤. 엔비디아가 09:40~09:41 두 분에 +1.3% 뛰었지만 그 시각에 새로 나온 보도를 못 찾았다(스페이스X 의 엔비디아 칩 2,500억 달러 구매 보도는 05:11 ET, 트럼프의 월스트리트저널 문자는 새벽). 원인 못 밝힘 — 붙이지 않는다\n2위 12-21 09:35 -0.459% — 개장 직후 봉. 거래 자체의 움직임으로 본다(4장 5번)\n3위 12-23 10:15 -0.430% — 그 시각 새 보도 못 찾음. 원인 못 밝힘\n4위 12-21 10:10 +0.317% — 그 시각 새 보도 못 찾음. 원인 못 밝힘\n5위 12-22 10:15 +0.300% — 소비자신뢰지수(사건③) 15분 뒤 반등. 새 보도 못 찾음. 원인 못 밝힘\n6위 12-22 09:30 -0.292% — 정규장 개장 첫 봉. 지침상 사건 아님(4장 6번)\n7위 12-21 15:55 +0.291% — 마감 직전. 지침상 사건 아님(4장 5번)\n8위 12-22 12:00 -0.258% — S&P 의 엔비디아 신용등급 강등(사건④)\n9위 12-24 09:30 +0.246% — 정규장 개장 첫 봉. 사건 아님\n10위 12-21 09:45 -0.232% — 개장 직후 구간. 새 보도 못 찾음\n11위 12-22 20:30 -0.218% — 야간. 새 보도를 따로 찾지 않았다(10위 밖)\n덧붙여 하원의 반도체 수출 통제법 통과(월 16:34 ET 표결, 331-0)는 16:30 봉 +0.005% 로 반응이 없었고 분 단위 첫 보도를 확정하지 못해 뺐다. 트럼프의 «서명하겠다»(NBC, 목 12:44 ET)는 12:40 봉 -0.073%(184위)로, 휴전 연장과 겹치는 이야기라 뺐다.",
+    "data_crosscheck": "주가: NQH27.CME 를 QQQ(ETF)와 대조(검사 [1-1]), CNBC 5분봉과 대조(검사 [1-2]). 지표 값은 FXStreet 를 검사 [5] 가 다시 받아 대조하고, 통신사 대조는 사건마다 why 에 적었다. 국채 입찰은 TreasuryDirect 경매 결과로, 뉴스 시각은 게시물 번호 · Newsquawk · bigdata.com 뉴스 검색과 야후 1분봉으로 맞췄다."
+  },
+  "summary": {
+    "kind": "roundtrip",
+    "scope": "시가 → 바닥 → 시가",
+    "scope_note": "질문과 이어지는 내용으로 채웠다: 내려가는 데 걸린 시간과 돌아오는 데 걸린 시간. 검사 [3-2] 가 봉에서 다시 잰다.",
+    "ko": "주간 시가 28,277에서 출발해 되돌아오기까지",
+    "en": "32.5 hours down, 45 hours back to the weekly open",
+    "low_et": "2026-12-22 12:30",
+    "back_et": "2026-12-24 09:35",
+    "rows": [
+      {
+        "label": "시가에서 바닥까지",
+        "basis": "down"
+      },
+      {
+        "label": "바닥에서 시가까지",
+        "basis": "back"
+      },
+      {
+        "label": "한 주 결과",
+        "basis": "week"
+      }
+    ]
+  },
+  "copy": {
+    "_주": "화면(screen)과 자막(srt) 문구를 한곳에 둔다 — 지침 2-3. {WEEK}{N}{EVN}{TOPPCT}{ANS}{ANSN}{OPEN} 는 렌더러·자막 생성기가 계산해 채운다.",
+    "names": {
+      "3개월물": "3개월물 국채 입찰",
+      "페이첵스": "페이첵스 실적",
+      "신뢰": "소비자신뢰지수",
+      "엔비디아": "엔비디아 신용등급",
+      "PCE": "근원 PCE 물가",
+      "휴전": "미·중 무역 휴전",
+      "4주물": "4주물 국채 입찰"
+    },
+    "screen": {
+      "q1": "화요일에 -2.47%까지 밀렸다.",
+      "q2": "주간 시가 회복까지 몇 시간?",
+      "enHook": "Down 2.47% by Tuesday. How many hours back to the weekly open?",
+      "ansName": "시가 회복까지",
+      "ansBig": "45시간",
+      "ansColor": "up",
+      "ansSub1": "한국 수 새벽 2시 30분 → 목 밤 11시 35분",
+      "ansSub2": "지난 2년, 시가를 되찾은 55주 중 두 번째로 길다",
+      "enAnswer": "45 hours from Tuesday's low back to the weekly open",
+      "answerMark": "none",
+      "summ1": "내려갈 땐 32시간,",
+      "summ2": "돌아올 땐 45시간.",
+      "rowsScope": "주간 시가 28,277에서 출발해 되돌아오기까지",
+      "enSumm": "32.5 hours down, 45 hours back to the weekly open",
+      "rows": [
+        [
+          "시가에서 바닥까지",
+          "32시간 30분",
+          "down"
+        ],
+        [
+          "바닥에서 시가까지",
+          "45시간 5분",
+          "up"
+        ],
+        [
+          "한 주 결과",
+          "-0.03%",
+          "down"
+        ]
+      ],
+      "loopLabel": "시가 회복까지",
+      "loopBig": "45시간",
+      "loopTail": "한 주 결과는 {WEEK}",
+      "loopColor": "up",
+      "kicker": "지난주 나스닥 · 월 프리장 ~ 목 마감",
+      "span": "월요일 프리장 → 목요일 마감",
+      "backPath": true
+    },
+    "srt": {
+      "ko": {
+        "hook": [
+          "지난주 나스닥, 월요일 프리장 ~ 목요일 마감 · 결과는 {WEEK}",
+          "화요일에 -2.47%까지 밀렸다 · 주간 시가 회복까지 몇 시간 걸렸을까요?"
+        ],
+        "answer": [
+          "바닥에서 주간 시가를 되찾기까지 45시간",
+          "한국 수요일 새벽 2시 30분부터 목요일 밤 11시 35분까지 · 지난 2년, 시가를 되찾은 55주 중 두 번째로 길다"
+        ],
+        "summ": [
+          "시가에서 바닥까지 32시간 30분, 바닥에서 시가까지 45시간 5분 · 한 주 결과는 {WEEK}",
+          "몇 번 고르셨나요? 다음 주도 다시 돌려 드립니다"
+        ]
+      },
+      "en": {
+        "hook": [
+          "Nasdaq 100 futures, Monday pre-market to Thursday close · the week ended {WEEK}",
+          "Down 2.47% by Tuesday. How many hours did it take to get back to the weekly open?"
+        ],
+        "answer": [
+          "45 hours from Tuesday's low back to the weekly open",
+          "From 2:30 am Wednesday to 11:35 pm Thursday in Korea · second-longest of the 55 weeks that recovered in two years"
+        ],
+        "summ": [
+          "32.5 hours down to the low, 45 hours back up · the week ended {WEEK}",
+          "Which one did you pick? We will replay next week too"
+        ]
+      }
+    }
+  }
+}
