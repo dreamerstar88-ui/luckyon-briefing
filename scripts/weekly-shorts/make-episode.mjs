@@ -67,8 +67,10 @@ const S = M.video.sections, DUR = M.video.duration;
 const cut = (29 - S.answer[0]).toFixed(1), fo = S.summ[0], fd = (DUR - S.summ[0]).toFixed(1);
 const VID = path.join(DIR, `reel${EP}_35s.mp4`), COVER = path.join(DIR, `cover_ep${EP}.png`);
 run('인코딩', FF, ['-v', 'error', '-y', '-framerate', '30', '-i', `${OUT}/frames/f%05d.jpg`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', `${OUT}/silent.mp4`]);
-run(`음악 (곡 ${cut}초부터 · ${fo}초부터 ${fd}초 페이드아웃)`, FF, ['-v', 'error', '-y', '-ss', cut, '-i', 'assets/bgm/lyria-build-v1.mp3', '-t', String(DUR),
-  '-af', `loudnorm=I=-14:TP=-1.5:LRA=11,afade=t=in:st=0:d=3.0,afade=t=out:st=${fo}:d=${fd}:curve=ipar`, '-ar', '48000', '-ac', '2', `${OUT}/bgm.wav`]);
+// 배경음악 — 2026-12-25 사용자 결정: 17회차는 킥만 작게, 18회차는 낮은 쿵, 그 밖은 원래 곡(19회차부터는 정해 주시면 바꾼다). 18회차 곡은 압축 뒤 최고 크기가 기준을 0.3dB 넘어 그만큼 낮춘다
+const BGM = { 17: 'lyria-build-v1_ep17-kick-down.flac', 18: 'lyria-build-v1_ep18-low-thump.flac' }[EP] || 'lyria-build-v1.mp3';
+run(`음악 (${BGM} · ${cut}초부터 · ${fo}초부터 ${fd}초 페이드아웃)`, FF, ['-v', 'error', '-y', '-ss', cut, '-i', `assets/bgm/${BGM}`, '-t', String(DUR),
+  '-af', `loudnorm=I=-14:TP=-1.5:LRA=11,afade=t=in:st=0:d=3.0,afade=t=out:st=${fo}:d=${fd}:curve=ipar${EP === 18 ? ',volume=-0.3dB' : ''}`, '-ar', '48000', '-ac', '2', `${OUT}/bgm.wav`]);
 run('합치기', FF, ['-v', 'error', '-y', '-i', `${OUT}/silent.mp4`, '-i', `${OUT}/bgm.wav`, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2', '-shortest', '-movflags', '+faststart', VID]);
 run('표지 (훅 글이 다 뜬 4.0초 프레임)', FF, ['-v', 'error', '-y', '-i', VID, '-ss', '4.0', '-frames:v', '1', COVER]);
 run('자막', node, [path.join(DIR, 'srt2.mjs')]);
