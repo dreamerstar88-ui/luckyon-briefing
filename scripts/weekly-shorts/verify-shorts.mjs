@@ -519,6 +519,8 @@ console.log(`\n[3-2] 요약 표 범위`);
     const span = (i, j) => { const m = (Date.parse(BARS[j].d.replace(' ', 'T') + 'Z') - Date.parse(BARS[i].d.replace(' ', 'T') + 'Z')) / 6e4; return `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ''}`; };
     const wk = (BARS.at(-1).c / BARS[0].o - 1) * 100;
     [span(0, lo), span(lo, back), (wk >= 0 ? '+' : '') + wk.toFixed(2) + '%'].forEach((v, k) => cmp(`요약 ${k + 1}줄 ${S.rows[k].basis} 재계산`, v, M.copy.screen.rows[k][1]));
+    const rise = (M.copy.screen.ansSub2.match(/([\d.]+)%/) || [])[1];
+    if (rise) cmp('정답 둘째 줄 상승률(저점 → 시가)', ((BARS[0].o / BARS[lo].l - 1) * 100).toFixed(1), rise);
     cmp('저점 봉 · 회복 봉', `${BARS[lo].d} · ${BARS[back].d}`, `${S.low_et} · ${S.back_et}`);
   } else {
     const want = [...M.events].sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct)).slice(0, 3);

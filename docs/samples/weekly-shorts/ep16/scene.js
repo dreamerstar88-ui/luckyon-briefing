@@ -773,7 +773,7 @@ let seed=7;const rn=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
 function grainC(w,h,lo,hi,a){const c=cv(w,h),x=c.getContext('2d'),im=x.createImageData(w,h);for(let i=0;i<im.data.length;i+=4){const v=lo+rn()*(hi-lo);im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=a*255;}x.putImageData(im,0,0);return c;}
 // 날마다 첫 봉 a · 마지막 봉 b, up = 그날 끝이 주간 시가보다 위
 const dayR=()=>DAYS.map((d,k)=>{const a=BARS.findIndex(b=>b.d.startsWith(d));let b=BARS.length-1;while(!BARS[b].d.startsWith(d))b--;return{k,a,b,up:BARS[b].c>=BARS[0].o};});
-const PAPER='#FFF6EA',CARD=['#3E78F0','#1F46B8','#FFCB3D','#FF9A2E'],SH='rgba(24,12,60,.36)';
+const PAPER='#FFF6EA',CARD=Array(4).fill('#1F46B8')/* 보기 칸은 모두 같은 색 — 한 칸만 튀면 답으로 보인다(16회차) */,SH='rgba(24,12,60,.36)';
 // 시가보다 위에서 끝난 날 · 아래에서 끝난 날의 색. 닷새가 모두 한쪽이어도 모자라지 않게 다섯씩 둔다
 // (셋만 두었더니 나흘 내린 14회차 자료에서 목 · 금이 검게 칠해졌다).
 const UP=['#FFCB3D','#FF9A2E','#FF6440','#E8472B','#C4361F'],DOWN=['#3E78F0','#1F46B8','#16348C','#2E62DC','#0F2870'];
@@ -789,7 +789,7 @@ const SK={
   ring(ctx,x,y,col){drop(ctx,SH,14,3,6);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,RING_R,0,7);ctx.fill();ctx.shadowColor='transparent';ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,21,0,7);ctx.fill();},
   ribbon(ctx,w,h,col){drop(ctx,SH,12,3,6);ctx.fillStyle=col;ctx.fillRect(0,0,w,h);},
   card(ctx,x,y,w,h,k){ctx.translate(x+w/2,y+h/2);ctx.rotate([-.006,.005,-.004,.005][k]);drop(ctx,SH,18,4,8);ctx.fillStyle=CARD[k];ctx.fillRect(-w/2,-h/2,w,h);},
-  cardInk:k=>k<2?'#fff':C.text,
+  cardInk:()=>'#fff',
   low(ctx,x,y){drop(ctx,SH,8,2,4);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,17,0,7);ctx.fill();ctx.shadowColor='transparent';ctx.fillStyle=C.up;ctx.beginPath();ctx.arc(x,y,10,0,7);ctx.fill();}
 };
 function buildBg(){
