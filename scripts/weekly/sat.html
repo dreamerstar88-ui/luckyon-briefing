@@ -52,7 +52,7 @@ html[lang=en] #t2 .date{left:152px}
 /* 5 업종 */
 #t5 .h2{font-size:80px} #t5 .sub{position:absolute;left:72px;right:72px;top:566px;color:var(--mist)}
 #t5 .map{position:absolute;left:72px;top:690px;width:936px;height:850px}
-#t5 .cell{position:absolute;border-radius:14px;padding:18px 20px;color:#fff;overflow:hidden}
+#t5 .cell{position:absolute;border-radius:14px;padding:18px 20px;color:#fff;overflow:hidden;text-shadow:0 2px 5px rgba(0,0,0,.55)}
 #t5 .cell .n{font-size:38px;font-weight:800;line-height:1.15}
 #t5 .cell .n small{display:block;font-size:26px;font-weight:600;opacity:.8}
 #t5 .cell .v{position:absolute;left:20px;bottom:14px;font-size:54px}
@@ -134,9 +134,11 @@ html += `<section class="scene paper" id="t3">${head(WK.range)}<div class="eyebr
 html += `<section class="scene night" id="t4">${head(WK.closeLabel)}<div class="eyebrow">${T.e4}</div><div class="h3">${WK.t4.title}</div><div class="lead">${WK.t4.lead}</div>${legend(1)}<div class="list">`
   + [[T.gIdx, WK.pos.idx], [T.gEtf, WK.pos.etf]].map(([t, g]) => `<div class="gh">${t}</div>` + g.map(p => `<div class="pr" data-row><div class="n">${p.name.replace('&', '&amp;')}</div><div style="padding:0 26px 0 6px">${track(p)}</div><div class="v num">${fmt(p.fromHi)}%</div></div>`).join('')).join('') + '</div></section>';
 
-// 5 업종 12칸 — 많이 오른 순서로 큰 칸부터, 색이 진할수록 폭이 크다
+// 5 업종 12칸 — 많이 오른 순서로 큰 칸부터. 색은 핀비즈 1주 지도와 같다(상승 초록 · 0% 회색 · 하락 빨강, ±6% 에서 가장 밝음 — 2026-12-26 사용자 지시).
+// 이 장면만 그렇고 다른 장면은 상승 빨강 · 하락 파랑 그대로다
 const mix = (a, b, t) => '#' + [0, 1, 2].map(k => Math.round(a[k] + (b[k] - a[k]) * t).toString(16).padStart(2, '0')).join('');
-const col = v => mix([52, 62, 82], v > 0 ? [229, 58, 64] : [52, 108, 240], Math.min(1, Math.pow(Math.abs(v) / 10, .55)));
+const FINVIZ = [[246, 53, 56], [191, 64, 69], [139, 68, 78], [65, 69, 84], [53, 118, 78], [47, 158, 79], [48, 204, 90]];   // −6 · −4 · −2 · 0 · +2 · +4 · +6% (finviz.com/map?t=sec&st=w1 의 눈금을 12-26 에 잼)
+const col = v => { const x = (Math.max(-6, Math.min(6, v)) + 6) / 2, k = Math.min(5, Math.floor(x)); return mix(FINVIZ[k], FINVIZ[k + 1], x - k); };
 const LAY = [[0, 0, 520, 400, 'xl'], [532, 0, 404, 400, 'xl'], [0, 412, 225, 200, ''], [237, 412, 225, 200, ''], [474, 412, 225, 200, ''], [711, 412, 225, 200, ''], [0, 624, 304, 116, 's'], [316, 624, 304, 116, 's'], [632, 624, 304, 116, 's'], [0, 752, 304, 98, 's'], [316, 752, 304, 98, 's'], [632, 752, 304, 98, 's']];
 html += `<section class="scene night" id="t5">${head(WK.range)}<div class="eyebrow">${WK.t5.eyebrow}</div><div class="h2">${WK.t5.title}</div><div class="sub">${WK.t5.sub}</div><div class="map">`
   + WK.sec.map((s, i) => { const L = LAY[i];

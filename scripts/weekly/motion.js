@@ -81,7 +81,7 @@ position('t4', .07); position('t6', .1);
 // 5 업종 12칸 — 회색 칸이 먼저 깔리고, 많이 오른 순서로 색이 차며 숫자가 센다
 (() => { const id = 't5'; head(id);
   qa(id, '.cell').forEach((c, i) => { const v = c.querySelector('.v') || c.querySelector('.n span:last-child'), t = 1.35 + i * .14;
-    pop(id, c, .6 + i * .04, .4, .86); color(id, c, 'backgroundColor', [52, 62, 82], t, .5); fade(id, v, t, .2); count(id, v, t, .5); }); })();
+    pop(id, c, .6 + i * .04, .4, .86); color(id, c, 'backgroundColor', [65, 69, 84], t, .5); fade(id, v, t, .2); count(id, v, t, .5); }); })();
 
 // 7 지표 10개 — 금리 숫자판이 넘어가고, 공포 · 탐욕 바늘이 지난주 값에서 이번 주 값으로 옮겨 간 뒤 구간이 켜진다
 (() => { const id = 't7'; head(id);
