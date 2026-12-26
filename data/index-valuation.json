@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-18T23:54:37.535Z",
+  "fetchedAt": "2026-12-26T00:35:53.509Z",
   "runner": "github-actions",
   "source": "WSJ Market Data — P/E Ratios & Earnings Yields",
   "sourceUrl": "https://www.wsj.com/market-data/stocks/peyields",
@@ -7,28 +7,28 @@
   "basis_en": "P/E on as-reported earnings; estimates on operating earnings (per WSJ)",
   "caveat_ko": "산출 방법이 기관마다 달라 같은 지수의 PER 도 벤더별로 벌어진다(같은 날 S&P 500: WSJ 26.02 / multpl 29.88 / iShares 30.65). 그래서 세 지수를 한 소스에서 받아 출처를 함께 적는다.",
   "status": 200,
-  "asOfLabel": "12/18/26",
+  "asOfLabel": "12/24/26",
   "rows": [
     {
       "key": "DJI",
       "name_ko": "다우",
       "name_en": "Dow",
       "wsjRow": "Dow Jones Industrial Average",
-      "per": 19.13,
-      "perYearAgo": 25.04,
-      "perEstimate": 18.15,
-      "divYield": 1.62,
-      "divYieldYearAgo": 1.73
+      "per": 19.5,
+      "perYearAgo": 25.35,
+      "perEstimate": 18.59,
+      "divYield": 1.58,
+      "divYieldYearAgo": 1.71
     },
     {
       "key": "GSPC",
       "name_ko": "S&P 500",
       "name_en": "S&P 500",
       "wsjRow": "S&P 500 Index",
-      "per": 20.37,
+      "per": 20.82,
       "perYearAgo": 25.18,
-      "perEstimate": 16.98,
-      "divYield": 1.18,
+      "perEstimate": 17.25,
+      "divYield": 1.15,
       "divYieldYearAgo": 1.14
     },
     {
@@ -36,10 +36,10 @@
       "name_ko": "나스닥 100",
       "name_en": "Nasdaq 100",
       "wsjRow": "NASDAQ 100 Index",
-      "per": 28.87,
+      "per": 27.15,
       "perYearAgo": 32.05,
-      "perEstimate": 17.82,
-      "divYield": 0.69,
+      "perEstimate": 18.92,
+      "divYield": 0.65,
       "divYieldYearAgo": 0.66
     }
   ],
