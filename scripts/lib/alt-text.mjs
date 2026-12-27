@@ -175,7 +175,7 @@ function sunAltTexts(content, lang) {
       .map(d => `${t(d.day_ko, d.day_en)} — ` + (d.rows || []).map(r => t(r.name_ko, r.name_en)).join(', ')).join(' / '),
     t('미국·글로벌 지표 (직전치 → 컨센서스): ', 'US & global data (prior → consensus): ') + (content.econ?.rows || [])
       .map(r => `${t(r.name_ko, r.name_en)} ${r.prev} → ${r.est}`).join(', '),
-    t('이번 주 실적 (전년 동기 → 컨센서스): ', 'Earnings ahead (year-ago → consensus): ') + (content.earnings?.items || [])
+    (content.earnings?.upcoming ? t('다음 실적 시즌 (전년 동기 → 컨센서스): ', 'Next earnings season (year-ago → consensus): ') : t('이번 주 실적 (전년 동기 → 컨센서스): ', 'Earnings ahead (year-ago → consensus): ')) + (content.earnings?.items || [])
       .map(i => `${t(i.name_ko, i.name_en)} ${i.epsPrev} → ${i.eps}`).join(', '),
     newsBlock(content.korea, '한국 이번 주', 'Korea this week'),
     newsBlock(content.ai, 'AI · 반도체', 'AI & semiconductors'),

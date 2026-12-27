@@ -135,6 +135,10 @@ export function deriveMon(c, lang, fileDate, positions) {
     ? (cand.x >= 2 ? `${cand.name} EPS 예상, 1년 전의 ${cand.x.toFixed(1)}배` : cand.x >= 1 ? `${cand.name} EPS 예상, 1년 전보다 ${pct(cand.x)}% 높아` : `${cand.name} EPS 예상, 1년 전보다 ${pct(cand.x)}% 낮아`)
     : (cand.x >= 2 ? `${cand.name} EPS est. ${cand.x.toFixed(1)}× a year ago` : cand.x >= 1 ? `${cand.name} EPS est. ${pct(cand.x)}% above a year ago` : `${cand.name} EPS est. ${pct(cand.x)}% below a year ago`);
 
+  // 이번 주에 주요 실적이 없는 회차(earnings.upcoming:true · 2026-12-28): 다음 실적 시즌을 싣는다 — 「이번 주 실적」이라 쓰지 않고, 요일 대신 날짜를 적는다
+  const up = c.earnings?.upcoming === true;
+  if (up) { rest.length = 0; for (const it of items) if (it.epsPrev != null && it.eps != null) rest.push({ when: `${it.when} · ${tx(it, 'slot')}`, name: tx(it, 'name'), prev: +it.epsPrev, est: +it.eps }); }
+
   // 휴장 · 조기 폐장을 글로는 적었는데 요일 칸에 표시가 없으면 알린다
   const txt = JSON.stringify([c.watch, c.week?.note_ko]);
   if (/휴장|조기 폐장/.test(txt) && !/휴장일은 없|휴장 없/.test(txt) && !src.some(d => d.closed || d.early))
@@ -153,7 +157,7 @@ export function deriveMon(c, lang, fileDate, positions) {
     days, count, countTxt: { r: T.cnt(count.r), e: T.cnt(count.e), s: T.cnt(count.s) }, hlTxt: days.map(d => T.hl(d.rows.filter(r => r.kind).length)),
     fallbackTitle: tx(c.cover, 'headline'),
     news, newsTitle: tx(c.weekend, 'title'), newsSub: tx(c.weekend, 'sub'), newsNote: tx(c.weekend, 'note'),
-    earn: { title: earnTitle, featured, rest, moreTxt: T.more(rest.length) },
+    earn: { eyebrow: up ? tx(c.earnings, 'reel_eyebrow') : T.earnEyebrow, title: up ? tx(c.earnings, 'reel_title') : earnTitle, featured, rest, moreTxt: T.more(rest.length) },
     pos: positions.map(p => ({ name: p['name_' + lang], close: p.close, wk: p.wk, fromHi: p.fromHi, pos: p.pos, ma20Pos: p.ma20Pos, ma200Pos: p.ma200Pos })),
     posEyebrow: T.posEyebrow(pm, pd, pw), lgClose: T.lgClose(pw) };
 }

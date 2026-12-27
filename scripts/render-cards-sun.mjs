@@ -230,7 +230,7 @@ function cardWeek() {
         return `<div class="blk" style="padding:18px 15px;min-width:0;flex:none;
              display:flex;flex-direction:column;gap:7px;
              ${hi ? `border-color:${HI};background:${HI}0f` : ''}">
-          <div class="num" style="font-size:18px;font-weight:800;color:${hi ? HI : P.mute}">${r.time}</div>
+          <div class="num" style="font-size:18px;font-weight:800;color:${hi ? HI : P.mute}">${t(r.time, r.time_en || r.time)}</div>
           <div style="font-size:20px;font-weight:800;line-height:1.28;letter-spacing:-.02em">${t(r.name_ko, r.name_en)}</div>
           ${r.tag_ko || r.tag_en ? `<div style="font-size:16px;color:${P.mute};line-height:1.32">${t(r.tag_ko, r.tag_en)}</div>` : ''}
         </div>`; }).join('')}

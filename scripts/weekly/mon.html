@@ -109,7 +109,7 @@ const E = WK.earn;
 const bars = e => { if (!e) return ''; if (!(e.prev > 0 && e.est > 0)) return `<div class="ex num"><small>${T.eps}</small>${e.prev.toFixed(2)} → ${e.est.toFixed(2)}</div>`;
   const mx = Math.max(e.prev, e.est), w = v => (v / mx * 100).toFixed(1), b = (lab, v, c) => `<div class="b"><span>${lab}</span><div class="bw"><div class="bar ${c} ${v / mx >= .6 ? 'in' : ''}" style="width:${w(v)}%"><span class="num" data-from="${e.prev}">${v.toFixed(2)}</span></div></div></div>`;
   return `<div class="bars">${b(T.yearAgo, e.prev, 'prev')}${b(T.est, e.est, 'est')}</div>`; };
-html += `<section class="scene paper" id="m8">${head([...new Set(E.featured.map(f => f.di))])}<div class="eyebrow">${T.earnEyebrow}</div><div class="h3">${E.title}</div><div class="lead">${E.featured.length ? T.earnLead : T.earnLead0}</div><div class="wrap">`
+html += `<section class="scene paper" id="m8">${head([...new Set(E.featured.map(f => f.di))])}<div class="eyebrow">${E.eyebrow}</div><div class="h3">${E.title}</div><div class="lead">${E.featured.length ? T.earnLead : T.earnLead0}</div><div class="wrap">`
   + E.featured.map(f => `<div class="fc"><div class="nm">${f.name}<small>${f.when}</small></div>${f.watch ? `<div class="pt">${T.watch}${f.watch}</div>` : ''}${bars(f.eps)}</div>`).join('')
   + (E.rest.length ? `<div class="th">${E.featured.length ? E.moreTxt : ''}</div>` + E.rest.map(e => { const v = e.prev > 0 ? (e.est / e.prev - 1) * 100 : null;
       return `<div class="er" data-row><div class="t">${e.when}</div><div class="n">${e.name}</div><div class="x num">${v == null ? '' : `<em class="${cls(v)}"><i>${T.vsYear}</i>${fmt(v, 1)}%</em>`}${e.prev.toFixed(2)} → <b>${e.est.toFixed(2)}</b></div></div>`; }).join('') : '')
