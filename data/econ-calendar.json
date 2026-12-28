@@ -1,9 +1,9 @@
 {
-  "fetchedAt": "2026-12-28T10:12:01Z",
+  "fetchedAt": "2026-12-28T20:46:13Z",
   "source": "fxstreet",
   "range": {
-    "from": "2026-12-26T10:12:01Z",
-    "to": "2027-01-11T10:12:01Z"
+    "from": "2026-12-26T20:46:13Z",
+    "to": "2027-01-11T20:46:13Z"
   },
   "events": [
     {
@@ -73,7 +73,7 @@
       "impact": "LOW",
       "consensus": -145.8,
       "previous": -150.3,
-      "actual": null,
+      "actual": -162.7,
       "unit": "$"
     },
     {
@@ -83,7 +83,7 @@
       "impact": "LOW",
       "consensus": 0.5,
       "previous": 1,
-      "actual": null,
+      "actual": 0.2,
       "unit": "%"
     },
     {
@@ -93,7 +93,7 @@
       "impact": "LOW",
       "consensus": null,
       "previous": 6.8,
-      "actual": null,
+      "actual": -1.9,
       "unit": null
     },
     {
@@ -103,7 +103,7 @@
       "impact": "LOW",
       "consensus": 4.311,
       "previous": 4.345,
-      "actual": null,
+      "actual": 4.864,
       "unit": "%"
     },
     {
@@ -113,7 +113,7 @@
       "impact": "LOW",
       "consensus": null,
       "previous": 4.5,
-      "actual": null,
+      "actual": 4.51,
       "unit": "%"
     },
     {
@@ -123,7 +123,7 @@
       "impact": "LOW",
       "consensus": null,
       "previous": 4.7,
-      "actual": null,
+      "actual": 4.864,
       "unit": "%"
     },
     {
@@ -133,7 +133,7 @@
       "impact": "LOW",
       "consensus": null,
       "previous": 4.719,
-      "actual": null,
+      "actual": 4.888,
       "unit": "%"
     },
     {
@@ -143,7 +143,7 @@
       "impact": "LOW",
       "consensus": null,
       "previous": -80.3,
-      "actual": null,
+      "actual": -83.1,
       "unit": "€"
     },
     {
@@ -153,7 +153,7 @@
       "impact": "LOW",
       "consensus": null,
       "previous": 4.8,
-      "actual": null,
+      "actual": 17.5,
       "unit": "¥"
     },
     {
@@ -163,7 +163,7 @@
       "impact": "LOW",
       "consensus": null,
       "previous": 168.6,
-      "actual": null,
+      "actual": 169.8,
       "unit": "$"
     },
     {
@@ -173,7 +173,7 @@
       "impact": "LOW",
       "consensus": null,
       "previous": 28.8,
-      "actual": null,
+      "actual": 30,
       "unit": null
     },
     {
@@ -183,7 +183,7 @@
       "impact": "LOW",
       "consensus": null,
       "previous": -46.2,
-      "actual": null,
+      "actual": -112.2,
       "unit": "$"
     },
     {
@@ -652,7 +652,7 @@
       "name": "3-Month Bill Auction",
       "impact": "LOW",
       "consensus": null,
-      "previous": null,
+      "previous": 4.864,
       "actual": null,
       "unit": "%"
     },
@@ -662,7 +662,7 @@
       "name": "6-Month Bill Auction",
       "impact": "LOW",
       "consensus": null,
-      "previous": null,
+      "previous": 4.51,
       "actual": null,
       "unit": "%"
     },
@@ -672,7 +672,7 @@
       "name": "CFTC EUR NC Net Positions",
       "impact": "LOW",
       "consensus": null,
-      "previous": null,
+      "previous": -83.1,
       "actual": null,
       "unit": "€"
     },
@@ -682,7 +682,7 @@
       "name": "CFTC JPY NC Net Positions",
       "impact": "LOW",
       "consensus": null,
-      "previous": null,
+      "previous": 17.5,
       "actual": null,
       "unit": "¥"
     },
@@ -692,7 +692,7 @@
       "name": "CFTC Gold NC Net Positions",
       "impact": "LOW",
       "consensus": null,
-      "previous": null,
+      "previous": 169.8,
       "actual": null,
       "unit": "$"
     },
@@ -702,7 +702,7 @@
       "name": "CFTC Oil NC Net Positions",
       "impact": "LOW",
       "consensus": null,
-      "previous": null,
+      "previous": 30,
       "actual": null,
       "unit": null
     },
@@ -712,7 +712,7 @@
       "name": "CFTC S&P 500 NC Net Positions",
       "impact": "LOW",
       "consensus": null,
-      "previous": null,
+      "previous": -112.2,
       "actual": null,
       "unit": "$"
     },
@@ -1189,12 +1189,12 @@
     {
       "at": "2027-01-06T18:00:00Z",
       "country": "US",
-      "name": "10-Year Note Auction",
-      "impact": "LOW",
+      "name": "Fed's Daly speech",
+      "impact": "MEDIUM",
       "consensus": null,
-      "previous": 4.977,
+      "previous": null,
       "actual": null,
-      "unit": "%"
+      "unit": null
     },
     {
       "at": "2027-01-06T23:00:00Z",
@@ -1357,22 +1357,22 @@
       "unit": "$"
     },
     {
-      "at": "2027-01-07T09:00:00Z",
-      "country": "EMU",
-      "name": "Consumer Confidence",
-      "impact": "MEDIUM",
-      "consensus": null,
-      "previous": -16.1,
-      "actual": null,
-      "unit": null
-    },
-    {
       "at": "2027-01-07T10:00:00Z",
       "country": "EMU",
       "name": "Business Climate",
       "impact": "MEDIUM",
       "consensus": null,
       "previous": -0.01,
+      "actual": null,
+      "unit": null
+    },
+    {
+      "at": "2027-01-07T10:00:00Z",
+      "country": "EMU",
+      "name": "Consumer Confidence",
+      "impact": "MEDIUM",
+      "consensus": null,
+      "previous": -16.1,
       "actual": null,
       "unit": null
     },
@@ -1472,7 +1472,7 @@
       "name": "Goods Trade Balance",
       "impact": "LOW",
       "consensus": null,
-      "previous": null,
+      "previous": -162.7,
       "actual": null,
       "unit": "$"
     },
@@ -1565,16 +1565,6 @@
       "previous": null,
       "actual": null,
       "unit": "%"
-    },
-    {
-      "at": "2027-01-07T20:00:00Z",
-      "country": "US",
-      "name": "Consumer Credit Change",
-      "impact": "LOW",
-      "consensus": null,
-      "previous": 6.15,
-      "actual": null,
-      "unit": "$"
     },
     {
       "at": "2027-01-07T23:30:00Z",
@@ -1802,7 +1792,7 @@
       "name": "Wholesale Inventories",
       "impact": "LOW",
       "consensus": null,
-      "previous": null,
+      "previous": 0.2,
       "actual": null,
       "unit": "%"
     },
@@ -1815,6 +1805,16 @@
       "previous": null,
       "actual": null,
       "unit": null
+    },
+    {
+      "at": "2027-01-08T20:00:00Z",
+      "country": "US",
+      "name": "Consumer Credit Change",
+      "impact": "LOW",
+      "consensus": null,
+      "previous": 6.15,
+      "actual": null,
+      "unit": "$"
     },
     {
       "at": "2027-01-08T20:30:00Z",
@@ -1923,6 +1923,36 @@
       "impact": "MEDIUM",
       "consensus": null,
       "previous": -2.8,
+      "actual": null,
+      "unit": "%"
+    },
+    {
+      "at": "2027-01-11T16:30:00Z",
+      "country": "US",
+      "name": "3-Month Bill Auction",
+      "impact": "LOW",
+      "consensus": null,
+      "previous": null,
+      "actual": null,
+      "unit": "%"
+    },
+    {
+      "at": "2027-01-11T16:30:00Z",
+      "country": "US",
+      "name": "6-Month Bill Auction",
+      "impact": "LOW",
+      "consensus": null,
+      "previous": null,
+      "actual": null,
+      "unit": "%"
+    },
+    {
+      "at": "2027-01-11T18:00:00Z",
+      "country": "US",
+      "name": "3-Year Note Auction",
+      "impact": "LOW",
+      "consensus": null,
+      "previous": 4.819,
       "actual": null,
       "unit": "%"
     }
