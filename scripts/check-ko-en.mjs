@@ -217,10 +217,10 @@ function checkData(d, name) {
     const s6 = d.sections.find(x => Array.isArray(x.stats) && /실적|Earnings/.test(`${x.title_ko || ''}${x.title_en || ''}`));
     for (const [i, x] of ((s6 && s6.stats) || []).entries()) {
       const sub = String(x.sub_ko || ''), v = String(x.value || ''), at = `.sections(실적 · 지표 발표).stats[${i}] ${x.label_ko || ''}`;
-      if (!/\d{1,2}\/\d{1,2}\s+\d{1,2}:\d{2}/.test(sub) && !/(시드니|타이베이|도쿄|상하이|홍콩|뭄바이)\s*마감/.test(sub))
+      if (!/\d{1,2}\/\d{1,2}\s+\d{1,2}:\d{2}/.test(sub) && !/(시드니|타이베이|도쿄|상하이|홍콩|뭄바이|런던|프랑크푸르트|뉴욕)\s*마감/.test(sub))
         found.push([at, '6장 칸에 발표 시각이 없다 — sub_ko 에 한국시간 「M/D HH:MM 발표」(아시아 지수는 「○○ 마감」)', sub]);
       const se = String(x.sub_en || '');
-      if (!/\d{1,2}\/\d{1,2}\s+\d{1,2}:\d{2}/.test(se) && !/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},?\s+\d{1,2}:\d{2}/.test(se) && !/(Sydney|Taipei|Tokyo|Shanghai|Hong Kong|Mumbai)\s+close/i.test(se))
+      if (!/\d{1,2}\/\d{1,2}\s+\d{1,2}:\d{2}/.test(se) && !/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},?\s+\d{1,2}:\d{2}/.test(se) && !/(Sydney|Taipei|Tokyo|Shanghai|Hong Kong|Mumbai|London|Frankfurt|New York)\s+close/i.test(se))
         found.push([at + ' (영어)', '6장 영어 칸에 발표 시각이 없다 — sub_en 에 「Dec 10 06:15 KST」(아시아 지수는 「Tokyo close」) — 없으면 영어판 칸이 한꺼번에 켜진다', se]);
       if (!v.includes('→') && !/전일\s*[+\-−]?[\d,]/.test(sub))
         found.push([at, '6장 칸 값에 이전 값이 없다 — value 는 「이전 → 실제」(실적은 전년 같은 분기 → 실제, 지수만 sub_ko 「전일 X」)', v]);
