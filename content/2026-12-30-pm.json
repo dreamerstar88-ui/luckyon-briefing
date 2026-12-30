@@ -1,0 +1,769 @@
+{
+ "record_kicker": "TODAY",
+ "sector_section": "섹터별 등락",
+ "rank_kicker": "TOP TURNOVER",
+ "rank_title": {
+  "ko": "거래대금 상위",
+  "en": "Top Turnover"
+ },
+ "rank_unit": {
+  "ko": "단위 · 조원",
+  "en": "Unit · ₩ trillion"
+ },
+ "econ_kicker": "DATA · INDEXES",
+ "econ_title": {
+  "ko": "실적 · 지표 발표",
+  "en": "Earnings & Data"
+ },
+ "tech_section": "AI · 반도체 기술",
+ "stories_section": "주요 소식",
+ "schedule_kicker": "KEY SCHEDULE",
+ "schedule_title_ko": "주요 일정",
+ "schedule_title_en": "Key Schedule",
+ "schedule_sub": {
+  "ko": "한국시간 기준 · 노란 점 = 주목",
+  "en": "KST · yellow dot = key event"
+ },
+ "tile_main": "KOSPI",
+ "tile_side": [
+  "NASDAQ Fut",
+  "S&P 500 Fut"
+ ],
+ "tile_rest": [
+  "VIX",
+  "Fear&Greed",
+  "US 10Y",
+  "USD/KRW",
+  "KOSDAQ",
+  "Gold",
+  "WTI",
+  "Bitcoin"
+ ],
+ "outro_tagline_ko": "",
+ "outro_tagline_en": "",
+ "record_section": "코스피 · 코스닥 기록",
+ "session": "pm",
+ "date": "2026-12-30",
+ "dateLabel_ko": "2026.12.30(수) 저녁",
+ "dateLabel_en": "Wed, Dec 30, 2026 · Morning",
+ "headline_ko": "코스피 1.16% 내린 5,177.80 폐장…코스닥 2%대 급등",
+ "headline_en": "KOSPI Slips 1.16% to End 2026; KOSDAQ Up",
+ "headline_sub_ko": "올해 코스피 22.9% 상승 · 반도체 하락 · 제약 급등",
+ "headline_sub_en": "+22.9% for the year · Chips fall, pharma jumps",
+ "cover_kicker": {
+  "ko": "한국장 마감 · 12/30",
+  "en": "Seoul Close · Dec 30"
+ },
+ "cover_facts": [
+  [
+   "chip",
+   {
+    "ko": "삼성전자 -2.76% · 하이닉스 -2.85%",
+    "en": "Samsung -2.76% · SK hynix -2.85%"
+   },
+   {
+    "ko": "반도체가 지수를 끌어내렸다",
+    "en": "Chips dragged the index lower"
+   }
+  ],
+  [
+   "shield",
+   {
+    "ko": "제약 업종 +5.65%",
+    "en": "Pharma sector +5.65%"
+   },
+   {
+    "ko": "삼성바이오로직스 +8.45%",
+    "en": "Samsung Biologics +8.45%"
+   }
+  ],
+  [
+   "globe",
+   {
+    "ko": "올해 코스피 +22.9%",
+    "en": "KOSPI +22.9% in 2026"
+   },
+   {
+    "ko": "코스닥은 -15.8%",
+    "en": "KOSDAQ -15.8%"
+   }
+  ]
+ ],
+ "summary": {
+  "lines_ko": [
+   "코스피는 60.64포인트(1.16%) 내린 5,177.80, 코스닥은 2.27% 오른 779.11에 올해를 마쳤다.",
+   "지수는 내렸지만 코스피 상승 종목(548개)이 하락 종목(318개)보다 많았다.",
+   "삼성전자와 SK하이닉스가 2%대 내렸고 제약 업종은 5.65% 올랐다.",
+   "개인이 1조1,400억원 순매수했고 외국인과 기관은 순매도했다."
+  ],
+  "lines_en": [
+   "The KOSPI ended 2026 at 5,177.80, down 1.16%; the KOSDAQ rose 2.27% to 779.11.",
+   "Even so, 548 KOSPI stocks rose and only 318 fell.",
+   "Samsung and SK hynix lost more than 2%, while pharma rose 5.65%.",
+   "Retail bought about ₩1.14T; foreigners and institutions sold."
+  ]
+ },
+ "markets": [
+  {
+   "label": "KOSPI",
+   "value": "5,177.80",
+   "value_sub": null,
+   "delta": "▼1.16%",
+   "dir": "down",
+   "note_ko": "전일 5,238.44",
+   "note_en": "Prior 5,238.44"
+  },
+  {
+   "label": "NASDAQ Fut",
+   "value": "28,108",
+   "value_sub": null,
+   "delta": "▲0.31%",
+   "dir": "up",
+   "note_ko": "3월물 · 전일 28,021",
+   "note_en": "Mar futures · prior 28,021"
+  },
+  {
+   "label": "S&P 500 Fut",
+   "value": "7,460",
+   "value_sub": null,
+   "delta": "▲0.06%",
+   "dir": "up",
+   "note_ko": "3월물 · 전일 7,455",
+   "note_en": "Mar futures · prior 7,455"
+  },
+  {
+   "label": "VIX",
+   "value": "15.63",
+   "value_sub": null,
+   "delta": "▲0.51%",
+   "dir": "up",
+   "note_ko": "전일 15.55",
+   "note_en": "Prior 15.55"
+  },
+  {
+   "label": "Fear&Greed",
+   "value": "49",
+   "value_sub": {
+    "ko": "· 중립",
+    "en": "· Neutral"
+   },
+   "delta": "—",
+   "dir": "flat",
+   "note_ko": "1주 전 52",
+   "note_en": "1 wk ago 52"
+  },
+  {
+   "label": "US 10Y",
+   "value": "5.04% → 5.07%",
+   "value_sub": null,
+   "delta": "▲",
+   "dir": "up",
+   "note_ko": "12/28→12/29 종가",
+   "note_en": "Close, Dec 28→29"
+  },
+  {
+   "label": "USD/KRW",
+   "value": "1,333",
+   "value_sub": {
+    "ko": "· DXY 106.91",
+    "en": "· DXY 106.91"
+   },
+   "delta": "▲0.20%",
+   "dir": "up",
+   "note_ko": "15:30 종가 1,333.0원",
+   "note_en": "Seoul close 1,333.0"
+  },
+  {
+   "label": "KOSDAQ",
+   "value": "779.11",
+   "value_sub": null,
+   "delta": "▲2.27%",
+   "dir": "up",
+   "note_ko": "전일 761.80",
+   "note_en": "Prior 761.80"
+  },
+  {
+   "label": "Gold",
+   "value": "3,560",
+   "value_sub": null,
+   "delta": "▼0.12%",
+   "dir": "down",
+   "note_ko": "금 선물 $/oz",
+   "note_en": "Gold futures $/oz"
+  },
+  {
+   "label": "WTI",
+   "value": "77.08",
+   "value_sub": null,
+   "delta": "▼2.34%",
+   "dir": "down",
+   "note_ko": "2월물 · 전일 78.93",
+   "note_en": "Feb · prior 78.93"
+  },
+  {
+   "label": "Bitcoin",
+   "value": "48,663",
+   "value_sub": null,
+   "delta": "▲1.31%",
+   "dir": "up",
+   "note_ko": "전일(UTC) 대비",
+   "note_en": "vs UTC close"
+  }
+ ],
+ "main_tile_note": {
+  "ko": "60.64p 하락 · 최근 9거래일",
+  "en": "-60.64 pts · last 9 sessions"
+ },
+ "market_note_ko": "코스피·코스닥은 12/30 종가, 美 지수는 3월물 선물(19시 무렵·12/29 대비), 원/달러는 15:30 종가, VIX·금·WTI·비트코인은 19시 무렵, 10년물은 12/29 재무부 종가",
+ "market_note_en": "KOSPI and KOSDAQ at the Dec 30 close; US indexes are March futures (~5 AM ET vs Dec 29); USD/KRW at the Seoul close; VIX, gold, WTI and bitcoin ~5 AM ET; 10Y is the Dec 29 Treasury close",
+ "chart_series_values": [
+  5153.66,
+  5150.48,
+  5290.34,
+  5173.41,
+  5223.44,
+  5246.43,
+  5139.09,
+  5238.44,
+  5177.8
+ ],
+ "chart_series_labels": [
+  "12.17",
+  "12.18",
+  "12.21",
+  "12.22",
+  "12.23",
+  "12.24",
+  "12.28",
+  "12.29",
+  "12.30"
+ ],
+ "chart_title": {
+  "ko": "코스피, 5,177.80으로 올해 마감",
+  "en": "KOSPI Ends 2026 at 5,177.80"
+ },
+ "chart_sub": {
+  "ko": "코스피 종가 · 최근 9거래일",
+  "en": "KOSPI close · last 9 sessions"
+ },
+ "chart_note": {
+  "ko": "12.28 5,139.09  →  12.29 5,238.44  →  12.30 5,177.80",
+  "en": "Dec 28 5,139.09  →  Dec 29 5,238.44  →  Dec 30 5,177.80"
+ },
+ "sector_title": {
+  "ko": "제약 +5.65% · 15개 업종 중 가장 크게 상승",
+  "en": "Pharma +5.65% · Top gainer of 15 sectors"
+ },
+ "sector_sub": {
+  "ko": "코스피 · 네이버 업종 · 시총 가중 · 제약 비중 4% · 12/30 종가",
+  "en": "KOSPI · Naver groups · cap-weighted · pharma 4% · Dec 30 close"
+ },
+ "rank_sub": {
+  "ko": "12/30 코스피 · 정규장 종가 기준",
+  "en": "Dec 30 KOSPI · regular-session close"
+ },
+ "econ_sub": {
+  "ko": "12/30 발표분",
+  "en": "Latest releases"
+ },
+ "sections": [
+  {
+   "title_ko": "코스피 · 코스닥 기록",
+   "title_en": "KOSPI & KOSDAQ Scorecard",
+   "color": "#e66767",
+   "type": "stats",
+   "cols": 1,
+   "stats": [
+    {
+     "label_ko": "코스피",
+     "label_en": "KOSPI",
+     "value": "5,177.80",
+     "delta": "▼1.16%",
+     "dir": "down",
+     "sub_ko": "60.64포인트 하락 · 전일 5,238.44",
+     "sub_en": "Down 60.64 pts · prior 5,238.44"
+    },
+    {
+     "label_ko": "코스닥",
+     "label_en": "KOSDAQ",
+     "value": "779.11",
+     "delta": "▲2.27%",
+     "dir": "up",
+     "sub_ko": "17.31포인트 상승 · 전일 761.80",
+     "sub_en": "Up 17.31 pts · prior 761.80"
+    }
+   ],
+   "breadth": [
+    {
+     "label_ko": "코스피",
+     "label_en": "KOSPI",
+     "up": 548,
+     "flat": 43,
+     "down": 318
+    },
+    {
+     "label_ko": "코스닥",
+     "label_en": "KOSDAQ",
+     "up": 1191,
+     "flat": 82,
+     "down": 475
+    }
+   ],
+   "flows": {
+    "label_ko": "코스피 투자자별 순매수 (조원)",
+    "label_en": "KOSPI net buy/sell by investor (₩ trillion)",
+    "rows": [
+     {
+      "label_ko": "개인",
+      "label_en": "Retail",
+      "value": 1.14
+     },
+     {
+      "label_ko": "외국인",
+      "label_en": "Foreign",
+      "value": -0.24
+     },
+     {
+      "label_ko": "기관",
+      "label_en": "Institution",
+      "value": -0.92
+     }
+    ]
+   },
+   "note_ko": "코스피는 지수가 내렸는데 상승 종목이 더 많았다. 수급은 정규장 마감 기준.",
+   "note_en": "More KOSPI stocks rose than fell despite the drop. Flows are regular-session."
+  },
+  {
+   "title_ko": "섹터별 등락",
+   "title_en": "Sector Moves",
+   "color": "#4a9d7f",
+   "type": "bars",
+   "bars": [
+    {
+     "label_ko": "제약",
+     "label_en": "Pharma",
+     "value": 5.65
+    },
+    {
+     "label_ko": "전기제품",
+     "label_en": "Electrical Prod.",
+     "value": 2.87
+    },
+    {
+     "label_ko": "화학",
+     "label_en": "Chemicals",
+     "value": 2.26
+    },
+    {
+     "label_ko": "조선",
+     "label_en": "Shipbuilding",
+     "value": 0.21
+    },
+    {
+     "label_ko": "석유·가스",
+     "label_en": "Oil & Gas",
+     "value": -0.03
+    },
+    {
+     "label_ko": "자동차",
+     "label_en": "Autos",
+     "value": -0.22
+    },
+    {
+     "label_ko": "자동차부품",
+     "label_en": "Auto Parts",
+     "value": -0.36
+    },
+    {
+     "label_ko": "증권",
+     "label_en": "Brokerage",
+     "value": -0.59
+    },
+    {
+     "label_ko": "은행",
+     "label_en": "Banks",
+     "value": -1.22
+    },
+    {
+     "label_ko": "생명보험",
+     "label_en": "Life Insurance",
+     "value": -1.36
+    },
+    {
+     "label_ko": "우주항공·방산",
+     "label_en": "Aero & Defense",
+     "value": -1.53
+    },
+    {
+     "label_ko": "전기장비",
+     "label_en": "Elec. Equipment",
+     "value": -1.75
+    },
+    {
+     "label_ko": "지주사",
+     "label_en": "Holding Cos.",
+     "value": -2.09
+    },
+    {
+     "label_ko": "반도체",
+     "label_en": "Semiconductors",
+     "value": -2.81
+    },
+    {
+     "label_ko": "전자장비",
+     "label_en": "Electronic Equip.",
+     "value": -2.92
+    }
+   ],
+   "note_ko": "제약이 +5.65% 올라 카드에 실린 15개 업종 중 가장 크게 올랐다. 코스피 -1.16%. 코스피 종목별 시총 · 정규장 종가로 업종을 묶어 계산.",
+   "note_en": "Pharma rose 5.65%, the most of the 15 sectors shown. KOSPI -1.16%. Grouped from stock market caps and regular-session closes."
+  },
+  {
+   "title_ko": "거래대금 상위",
+   "title_en": "Top Turnover",
+   "color": "#3987e5",
+   "type": "rank",
+   "rows": [
+    {
+     "name_ko": "삼성전자",
+     "name_en": "Samsung Elec.",
+     "value": "₩2.28T",
+     "pct": -2.76
+    },
+    {
+     "name_ko": "SK하이닉스",
+     "name_en": "SK hynix",
+     "value": "₩2.00T",
+     "pct": -2.85
+    },
+    {
+     "name_ko": "삼성전자우",
+     "name_en": "Samsung Elec. Pref.",
+     "value": "₩0.53T",
+     "pct": -2.92
+    },
+    {
+     "name_ko": "삼성전기",
+     "name_en": "Samsung E-Mech.",
+     "value": "₩0.50T",
+     "pct": -3.58
+    },
+    {
+     "name_ko": "LG씨엔에스",
+     "name_en": "LG CNS",
+     "value": "₩0.22T",
+     "pct": 3.7
+    }
+   ],
+   "note_ko": "거래대금은 종가×거래량 추정치(다섯 종목 같은 산식). 시총 상위 309종목 중 상승 159, 하락 139, 보합 11.",
+   "note_en": "Turnover is close × volume, same formula for all five. Of the top 309 stocks, 159 rose, 139 fell and 11 were flat.",
+   "share": {
+    "label_ko": "삼성전자·SK하이닉스가 시총 상위 309종목 거래대금의 약 37.2%",
+    "label_en": "Samsung and SK hynix: ~37.2% of turnover among the top 309 stocks",
+    "mode": "nested",
+    "segments": [
+     {
+      "label_ko": "상위 2종목",
+      "label_en": "Top 2",
+      "pct": 37.2,
+      "color": "#3987e5"
+     },
+     {
+      "label_ko": "나머지",
+      "label_en": "Rest",
+      "pct": 62.8,
+      "color": "#8a93a6"
+     }
+    ]
+   }
+  },
+  {
+   "title_ko": "실적 · 지표 발표",
+   "title_en": "Earnings & Data",
+   "color": "#5b8dd6",
+   "type": "stats",
+   "cols": 2,
+   "stats": [
+    {
+     "label_ko": "韓 11월 전산업생산(전월비)",
+     "label_en": "KR Nov All-Industry",
+     "value": "-1.6% → 0.6%",
+     "delta": "▲",
+     "dir": "up",
+     "sub_ko": "계절조정 · 12/30 08:00 발표",
+     "sub_en": "MoM · Dec 30 08:00 KST",
+     "ref_ko": "광공업·서비스·건설·공공행정 생산",
+     "ref_en": ""
+    },
+    {
+     "label_ko": "韓 11월 광공업생산(전월비)",
+     "label_en": "KR Nov Factory Output",
+     "value": "-3.7% → -0.2%",
+     "delta": "▲",
+     "dir": "up",
+     "sub_ko": "반도체·자동차 감소 · 12/30 08:00 발표",
+     "sub_en": "MoM · Dec 30 08:00 KST",
+     "ref_ko": "광업·제조업·전기가스업 생산",
+     "ref_en": ""
+    },
+    {
+     "label_ko": "韓 11월 서비스업생산(전월비)",
+     "label_en": "KR Nov Services",
+     "value": "-1.0% → 1.0%",
+     "delta": "▲",
+     "dir": "up",
+     "sub_ko": "도소매 증가 · 12/30 08:00 발표",
+     "sub_en": "MoM · Dec 30 08:00 KST",
+     "ref_ko": "서비스업 생산 활동",
+     "ref_en": ""
+    },
+    {
+     "label_ko": "韓 11월 소매판매(전월비)",
+     "label_en": "KR Nov Retail Sales",
+     "value": "-4.0% → -1.8%",
+     "delta": "▲",
+     "dir": "up",
+     "sub_ko": "두 달 연속 감소 · 12/30 08:00 발표",
+     "sub_en": "MoM · Dec 30 08:00 KST",
+     "ref_ko": "상품 소비를 보여주는 지표",
+     "ref_en": ""
+    },
+    {
+     "label_ko": "韓 11월 설비투자(전월비)",
+     "label_en": "KR Nov Equip. Capex",
+     "value": "-1.5% → -1.3%",
+     "delta": "▲",
+     "dir": "up",
+     "sub_ko": "운송장비 감소 · 12/30 08:00 발표",
+     "sub_en": "MoM · Dec 30 08:00 KST",
+     "ref_ko": "기계·운송장비 투자",
+     "ref_en": ""
+    },
+    {
+     "label_ko": "韓 11월 건설기성(전월비)",
+     "label_en": "KR Nov Construction",
+     "value": "-3.1% → 4.3%",
+     "delta": "▲",
+     "dir": "up",
+     "sub_ko": "건축·토목 증가 · 12/30 08:00 발표",
+     "sub_en": "MoM · Dec 30 08:00 KST",
+     "ref_ko": "실제로 시공한 공사 금액",
+     "ref_en": ""
+    },
+    {
+     "label_ko": "유로존 11월 M3(전년비)",
+     "label_en": "EA Nov M3 (YoY)",
+     "value": "3.6% → 2.9%",
+     "delta": "▼",
+     "dir": "down",
+     "sub_ko": "예상 3.5% · 12/30 18:00 발표",
+     "sub_en": "Est. 3.5% · Dec 30 18:00 KST",
+     "ref_ko": "시중에 풀린 돈의 증가 속도",
+     "ref_en": ""
+    },
+    {
+     "label_ko": "유로존 11월 가계대출",
+     "label_en": "EA Nov Household Loans",
+     "value": "3.1% → 3.0%",
+     "delta": "▼",
+     "dir": "down",
+     "sub_ko": "전년비 · 12/30 18:00 발표",
+     "sub_en": "YoY · Dec 30 18:00 KST",
+     "ref_ko": "은행의 가계대출 증가율",
+     "ref_en": ""
+    },
+    {
+     "label_ko": "유로존 11월 기업대출",
+     "label_en": "EA Nov Firm Loans",
+     "value": "4.5% → 4.8%",
+     "delta": "▲",
+     "dir": "up",
+     "sub_ko": "전년비 · 12/30 18:00 발표",
+     "sub_en": "YoY · Dec 30 18:00 KST",
+     "ref_ko": "비금융기업 대출 증가율",
+     "ref_en": ""
+    }
+   ],
+   "note_ko": "방향은 예상 대비, 예상이 없으면 이전 대비",
+   "note_en": "Arrows compare with the estimate, or the prior reading if none"
+  },
+  {
+   "title_ko": "AI · 반도체 기술",
+   "title_en": "AI & Semiconductors",
+   "color": "#9b7bd4",
+   "items": [
+    {
+     "headline_ko": "SK하이닉스, 장비 9.3조 구매",
+     "headline_en": "SK hynix Buys ₩9.3T of Tools",
+     "body_ko": "ASML에서 노광장비를 산다. 2028년 말까지 차례로 들여온다.",
+     "body_en": "It will buy ASML lithography machines, delivered in stages through 2028.",
+     "src": "DART",
+     "time": "12/30"
+    },
+    {
+     "headline_ko": "정부, 내년 GPU 3.3만장 배분",
+     "headline_en": "Korea to Allot 33,000 GPUs in 2027",
+     "body_ko": "B200 기준이다. 프런티어 AI와 독자 AI 모델에 1만3000장을 준다.",
+     "body_en": "In B200 terms; 13,000 go to frontier and homegrown AI models.",
+     "src": "MSIT · Press",
+     "time": "12/30"
+    },
+    {
+     "headline_ko": "구글 AI칩, 내년 엔비디아급 전망",
+     "headline_en": "Google Sees Chip Output Near Nvidia's",
+     "body_ko": "구글은 2027년 위탁생산 물량이 엔비디아와 비슷할 것으로 본다고 로이터가 전했다.",
+     "body_en": "Google expects its 2027 foundry output to roughly match Nvidia's, Reuters reported.",
+     "src": "Reuters",
+     "time": "12/29"
+    },
+    {
+     "headline_ko": "BNK금융, 국산 AI칩 서버 도입",
+     "headline_en": "BNK Adopts Korean AI Chip Servers",
+     "body_ko": "퓨리오사AI의 레니게이드를 쓴다. 국내 금융지주 중 처음이다.",
+     "body_en": "It uses FuriosaAI's RNGD, a first for a Korean financial group.",
+     "src": "Press",
+     "time": "12/30"
+    },
+    {
+     "headline_ko": "中 무어스레드, 새 GPU 공개",
+     "headline_en": "China's Moore Threads Unveils GPU",
+     "body_ko": "베이징 행사에서 AI용 MTT S6000과 256개 GPU를 잇는 시스템을 내놨다.",
+     "body_en": "It showed the MTT S6000 AI chip and a system linking 256 GPUs.",
+     "src": "Caixin",
+     "time": "12/29"
+    }
+   ]
+  },
+  {
+   "title_ko": "주요 소식",
+   "title_en": "Top Stories",
+   "color": "#e0a850",
+   "items": [
+    {
+     "headline_ko": "올해 코스피 22.9% 상승",
+     "headline_en": "KOSPI Gained 22.9% in 2026",
+     "body_ko": "지난해 말 4,214.17에서 5,177.80으로 올랐다. 코스닥은 15.8% 내렸다.",
+     "body_en": "It rose from 4,214.17 to 5,177.80. The KOSDAQ lost 15.8%.",
+     "src": "KRX",
+     "time": "12/30"
+    },
+    {
+     "headline_ko": "일·중·대만 오를 때 코스피 하락",
+     "headline_en": "Japan, China Rise as KOSPI Falls",
+     "body_ko": "닛케이 0.50%, 상하이 0.59%, 항셍 1.01%, 대만 0.78% 올랐다.",
+     "body_en": "Nikkei +0.50%, Shanghai +0.59%, Hang Seng +1.01%, Taiwan +0.78%.",
+     "src": "Yahoo Finance",
+     "time": "12/30"
+    },
+    {
+     "headline_ko": "트럼프, 이란 공격 재개 검토",
+     "headline_en": "Trump Weighs New Iran Strikes",
+     "body_ko": "악시오스 보도다. 결정은 나오지 않았고 유가는 내렸다.",
+     "body_en": "Axios reports no decision yet. Oil prices fell anyway.",
+     "src": "Axios",
+     "time": "12/29"
+    },
+    {
+     "headline_ko": "포스코퓨처엠, 4,251억 계약",
+     "headline_en": "POSCO Future M Wins ₩425B Deal",
+     "body_ko": "포스코에 생석회 등을 1년간 공급한다. 지난해 매출의 14.5%다.",
+     "body_en": "It will supply lime and other materials to POSCO, worth 14.5% of 2025 sales.",
+     "src": "DART",
+     "time": "12/30"
+    },
+    {
+     "headline_ko": "원/달러 1,333원에 마감",
+     "headline_en": "Won Ends 2026 at 1,333",
+     "body_ko": "작년 마지막 종가 1,439원보다 106원 낮다.",
+     "body_en": "That is 106 won below 2025's last close of 1,439.",
+     "src": "Press",
+     "time": "12/30"
+    }
+   ]
+  }
+ ],
+ "schedule": [
+  {
+   "time": "12/30 23:45",
+   "title_ko": "美 12월 시카고 PMI",
+   "title_en": "US Chicago PMI",
+   "detail_ko": "예상 56.6 · 이전 57.4",
+   "detail_en": "Est. 56.6 · prior 57.4",
+   "importance": "mid"
+  },
+  {
+   "time": "12/31 04:00",
+   "title_ko": "美 FOMC 의사록",
+   "title_en": "FOMC Minutes",
+   "detail_ko": "12월 8~9일 회의",
+   "detail_en": "Dec 8-9 meeting",
+   "importance": "high"
+  },
+  {
+   "time": "12/31 08:00",
+   "title_ko": "韓 12월 소비자물가",
+   "title_en": "Korea Dec CPI",
+   "detail_ko": "직전 전년비 2.7%",
+   "detail_en": "Prior 2.7% YoY",
+   "importance": "high"
+  },
+  {
+   "time": "12/31 09:00",
+   "title_ko": "韓 증시 연말 휴장",
+   "title_en": "Korea Market Holiday",
+   "detail_ko": "다음 거래일 1/4(10:00 개장)",
+   "detail_en": "Seoul reopens Jan 4, late open",
+   "importance": "high"
+  },
+  {
+   "time": "12/31 10:30",
+   "title_ko": "中 12월 PMI",
+   "title_en": "China Dec PMIs",
+   "detail_ko": "제조업 예상 49.5 · 비제조업 49.7",
+   "detail_en": "Mfg est. 49.5 · non-mfg 49.7",
+   "importance": "high"
+  },
+  {
+   "time": "12/31 22:30",
+   "title_ko": "美 신규 실업수당청구",
+   "title_en": "US Jobless Claims",
+   "detail_ko": "예상 18.5만 · 이전 18.1만",
+   "detail_en": "Est. 185K · prior 181K",
+   "importance": "mid"
+  }
+ ],
+ "market_hours": {
+  "title_ko": "미국 증시 운영시간",
+  "title_en": "US Market Hours",
+  "lines_ko": [
+   "정규장 23:30 ~ 익일 06:00 · 프리마켓 18:00 ~ 23:30"
+  ],
+  "lines_en": [
+   "Regular 23:30-06:00 · Pre-market 18:00-23:30 (winter)"
+  ]
+ },
+ "next_brief_ko": "☀️ 다음 브리핑 — 내일 아침 8시, 미국장 마감 정리",
+ "next_brief_en": "🌙 Next brief — 6 PM ET, US close wrap-up",
+ "card_photos": {
+  "1": "Seoul financial district at dusk on the last trading day of the year, towers with warm windows, winter sky, no text",
+  "3": "A dark trading floor with screens showing a line chart, year-end calm, no text"
+ },
+ "caption_ko": "📊 luckyon 브리핑 · 2026.12.30(수) 저녁\n\n올해 마지막 거래일, 코스피는 1.16% 내린 5,177.80, 코스닥은 2.27% 오른 779.11에 마감했습니다. 코스피는 올해 22.9% 올랐습니다.\n\n반도체가 내리고 제약이 크게 올랐습니다. 원/달러는 1,333원에 마감했습니다.\n\n31일은 증시가 쉽니다. 저장해 두고 내일 아침 8시 브리핑에서 이어서 확인하세요.\n\n#코스피 #코스닥 #주식 #증시 #폐장 #제약 #바이오 #삼성전자 #SK하이닉스 #반도체 #AI #원달러 #투자 #경제 #luckyon\n\n☀️ 다음 브리핑 — 내일 아침 8시, 미국장 마감 정리",
+ "caption_en": "📊 luckyon Briefing · Wed, Dec 30, 2026 · Morning\n\nSeoul's last session of 2026: the KOSPI fell 1.16% to 5,177.80 and the KOSDAQ rose 2.27% to 779.11. The KOSPI gained 22.9% on the year.\n\nChip stocks fell while drugmakers jumped, and the dollar closed at 1,333 won.\n\nKorea's market is shut Thursday. Save this and catch the 6 PM ET brief.\n\n#KOSPI #KOSDAQ #stocks #markets #yearend #pharma #biotech #Samsung #SKhynix #semiconductors #AI #KRW #investing #economy #luckyon\n\n🌙 Next brief — 6 PM ET, US close wrap-up",
+ "sources": [
+  "Yahoo Finance",
+  "KRX",
+  "Naver",
+  "US Treasury",
+  "CNN Fear & Greed",
+  "FXStreet",
+  "DART",
+  "National Data Office",
+  "ECB",
+  "Reuters",
+  "Axios",
+  "Caixin",
+  "Korean press"
+ ],
+ "cover_photo": "seoul.jpg"
+}
