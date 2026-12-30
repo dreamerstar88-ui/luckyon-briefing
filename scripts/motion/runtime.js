@@ -22,6 +22,28 @@
   };
   // 숫자가 0 에서 올라간다. 끝나면 원래 글자로 정확히 돌려놓는다. 옆 글자가 밀리지 않게 최종 폭을 미리 잡는다.
   // 「A → B」(이전 → 현재)는 A 와 화살표를 먼저 보이고 B 만 센다(2026-12-07).
+  // 세는 동안 숫자 칸 고정(2026-12-30 사용자 「다른 페이지에서도 이런 류의 일이 발생하지 않게」): 숫자마다 글자 폭이 달라(「1」은 좁다) 끝 숫자보다 넓어지는 순간이 있다.
+  // 최소 폭만 잡으면 그때마다 옆 글자가 밀리고(3장 등락률이 좌우로 14px), 줄이 꽉 찬 날은 줄 끝 낱말이 다음 줄로 넘어갔다 돌아와 제목이 위아래로 튄다(12-30 저녁 1장 13번).
+  // → 칸 폭을 끝 숫자 폭으로 묶고, 세는 동안은 모든 숫자의 폭이 같은 글자꼴(tabular-nums)로 쓴다. 그 글자꼴로 쓴 끝 숫자가 칸보다 넓으면 그 비율만큼 가로로 줄인다 —
+  //   비율이 하나라 세는 동안 글자 크기가 흔들리지 않는다(글자 사이를 좁히면 「0.54%」처럼 숫자끼리 겹쳐 뭉개졌다). 끝 숫자가 되면 원래 글자 그대로.
+  const holdW = el => {
+    const cs = getComputedStyle(el), inl = cs.display === 'inline', w = inl ? el.getBoundingClientRect().width : parseFloat(cs.width), fin = el.textContent;
+    const keys = ['display', 'width', 'whiteSpace'], old = keys.map(q => el.style[q]);
+    let box = null, r = 1;
+    return {
+      set: txt => {
+        if (inl) el.style.display = 'inline-block';
+        el.style.width = w + 'px'; el.style.whiteSpace = 'nowrap';
+        if (txt === fin) { if (box || el.textContent !== fin) { el.textContent = fin; box = null; } return; }
+        if (!box) {
+          box = document.createElement('span'); Object.assign(box.style, { display: 'inline-block', fontVariantNumeric: 'tabular-nums', transformOrigin: '0 50%' });
+          box.textContent = fin; el.replaceChildren(box); r = Math.min(1, w / parseFloat(getComputedStyle(box).width)); if (r < 1) box.style.scale = `${r.toFixed(4)} 1`;
+        }
+        box.textContent = txt;
+      },
+      done: () => { box = null; keys.forEach((q, i) => { el.style[q] = old[i]; }); },
+    };
+  };
   const count = (el, s, d = 0.9) => {
     const txt = el.textContent;
     const ar = txt.indexOf('→'), head = ar >= 0 ? txt.slice(0, ar + 1) + ' ' : '', body = ar >= 0 ? txt.slice(ar + 1).trim() : txt.trim();
@@ -29,13 +51,12 @@
     if (!m) return fadeUp(el, s, 0.4);
     const dec = (m[3].split('.')[1] || '').length, comma = m[3].includes(','), num = +m[3].replace(/,/g, '');
     const f = v => comma ? v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) : v.toFixed(dec);
-    const w = el.getBoundingClientRect().width;
+    const hw = holdW(el);
     const k = span(s, d);
     T.push(t => {
       const p = k(t);
-      if (p >= 1) { el.textContent = txt; el.style.minWidth = ''; el.style.opacity = ''; return; }
-      el.style.minWidth = w + 'px';
-      el.textContent = head + m[1] + m[2] + f(num * out(p)) + m[4];
+      if (p >= 1) { hw.done(); el.textContent = txt; el.style.opacity = ''; return; }
+      hw.set(head + m[1] + m[2] + f(num * out(p)) + m[4]);
       el.style.opacity = cl((t - s) / 0.12);
     });
   };
@@ -58,6 +79,21 @@
     }
     return res;
   };
+  // 글을 칸(낱말 · 숫자)으로 나눠 넣는다 — 빈칸이 아닌 조각의 칸을 돌려준다.
+  // 원래 글이 줄을 바꾸던 자리에 줄바꿈을 넣는다 — 낱말 칸(inline-block)은 안에서 줄이 안 갈려, 붙어 있는 덩어리(「0.16%↑…마이크론」)가
+  // 통째로 다음 줄로 밀려 움직이는 동안만 3줄이 됐다(2026-12-10 아침 1장 · 끝나면 2줄). 그 자리 말고는 줄이 바뀌지 않게 nowrap(2026-12-30) — 끝나면 unsplit 으로 원래 글.
+  const splitLines = (el, parts, brk) => {
+    el.textContent = ''; if (getComputedStyle(el).whiteSpace === 'normal') { el.dataset.ws = el.style.whiteSpace; el.style.whiteSpace = 'nowrap'; }
+    let at = 0; const sp = [];
+    const add = w => { if (!w) return; const x = document.createElement('span'); x.textContent = w; if (w.trim()) { x.style.display = 'inline-block'; sp.push(x); } el.appendChild(x); };
+    for (const w of parts) {
+      let a = 0;
+      for (const b of brk) if (b > 0 && b >= at + a && b < at + w.length) { add(w.slice(a, b - at)); el.appendChild(document.createElement('br')); a = b - at; }
+      add(w.slice(a)); at += w.length;
+    }
+    return sp;
+  };
+  const unsplit = (el, txt) => { el.textContent = txt; if (el.dataset.ws != null) { el.style.whiteSpace = el.dataset.ws; delete el.dataset.ws; } };
   const words =(el, s, gap = 0.06, d = 0.35, o = {}) => {
     const txt = el.textContent, parts = txt.split(/([^\S ]+)/), nW = parts.filter(w => w.trim()).length;   // 줄바꿈 없는 공백(U+00A0)으로 붙인 말은 한 덩어리로 등장(12-08 — 「반도체 / -1.69%」 갈라짐)
     const wg = 0.045, wd = 0.4, brk = lineStarts(el);
@@ -67,24 +103,15 @@
     const k = span(s, endT - s);
     let on = false, sp = [];
     T.push(t => {
-      if (k(t) >= 1) { if (on) { el.textContent = txt; on = false; } return; }
+      if (k(t) >= 1) { if (on) { unsplit(el, txt); on = false; } return; }
       if (!on) {
-        el.textContent = '';
-        // 원래 글이 줄을 바꾸던 자리에 줄바꿈을 넣는다 — 낱말 칸(inline-block)은 안에서 줄이 안 갈려, 붙어 있는 덩어리(「0.16%↑…마이크론」)가
-        // 통째로 다음 줄로 밀려 움직이는 동안만 3줄이 됐다(2026-12-10 아침 1장 · 끝나면 2줄)
-        let at = 0; sp = [];
-        const add = w => { if (!w) return; const x = document.createElement('span'); x.textContent = w; if (w.trim()) { x.style.display = 'inline-block'; sp.push(x); } el.appendChild(x); };
-        for (const w of parts) {
-          let a = 0;
-          for (const b of brk) if (b > 0 && b >= at + a && b < at + w.length) { add(w.slice(a, b - at)); el.appendChild(document.createElement('br')); a = b - at; }
-          add(w.slice(a)); at += w.length;
-        }
-        if (o.count) sp.forEach(x => { const m = x.textContent.match(NUM); if (m) { x._o = x.textContent; x._m = m; x.style.minWidth = x.getBoundingClientRect().width + 'px'; } });
+        sp = splitLines(el, parts, brk);
+        if (o.count) sp.forEach(x => { const m = x.textContent.match(NUM); if (m) { x._o = x.textContent; x._m = m; x._h = holdW(x); } });
         on = true;
       }
       sp.forEach((x, i) => {
         const p = cl((t - s - i * gap) / d), bw = o.wave ? Math.sin(Math.PI * cl((t - o.wave - i * wg) / wd)) : 0; x.style.opacity = out(p); x.style.translate = `0 ${((1 - out(p)) * 14 - 6 * bw).toFixed(2)}px`;
-        if (x._m) { const q = cl((t - s - i * gap) / 0.6), m = x._m, dec = (m[3].split('.')[1] || '').length, v = parseFloat(m[3].replace(/,/g, '')) * out(q); x.textContent = q >= 1 ? x._o : m[1] + m[2] + (m[3].includes(',') ? v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) : v.toFixed(dec)) + m[4]; }   // 세는 동안에도 천 단위 쉼표(12-08 — 「5,241」이 「5241」로 보였다)
+        if (x._m) { const q = cl((t - s - i * gap) / 0.6), m = x._m, dec = (m[3].split('.')[1] || '').length, v = parseFloat(m[3].replace(/,/g, '')) * out(q); x._h.set(q >= 1 ? x._o : m[1] + m[2] + (m[3].includes(',') ? v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) : v.toFixed(dec)) + m[4]); }   // 세는 동안에도 천 단위 쉼표(12-08 — 「5,241」이 「5241」로 보였다)
         if (o.wave) x.style.color = bw > 0.001 ? mixRGB(o.base, o.acc, bw) : '';
       });
     });
@@ -95,11 +122,13 @@
   const countPct = (el, s, d = 0.7) => {
     const txt = el.textContent, re = /([+\-−]?)(\d[\d,]*(?:\.\d+)?)%/g;
     if (el.children.length || !re.test(txt)) return;
-    const k = span(s, d);
+    const k = span(s, d), brk = lineStarts(el), parts = txt.split(/([+\-−]?\d[\d,]*(?:\.\d+)?%)/);   // 퍼센트 숫자마다 칸을 만들어 폭을 묶는다 — 뒤 글자가 밀리지 않고 줄도 안 바뀐다(2026-12-30)
+    let sp = null;
     T.push(t => {
       const p = k(t);
-      if (p >= 1) { el.textContent = txt; return; }
-      el.textContent = txt.replace(re, (a, sg, n) => sg + (parseFloat(n.replace(/,/g, '')) * out(p)).toFixed((n.split('.')[1] || '').length) + '%');
+      if (p >= 1) { if (sp) { unsplit(el, txt); sp = null; } return; }
+      if (!sp) sp = splitLines(el, parts, brk).map(x => ({ x, m: x.textContent.match(/^([+\-−]?)(\d[\d,]*(?:\.\d+)?)%$/) })).filter(q => q.m).map(q => ({ ...q, h: holdW(q.x) }));
+      sp.forEach(({ m, h }) => h.set(m[1] + (parseFloat(m[2].replace(/,/g, '')) * out(p)).toFixed((m[2].split('.')[1] || '').length) + '%'));
     });
   };
   // 「넘겨보세요 →」: 오른쪽으로 두 번 톡톡
@@ -353,21 +382,20 @@
     // 결론 글: 낱말이 차례로 오르고, 마지막 퍼센트 숫자는 아래 막대와 함께 센다
     const labelIn = s => {
       if (!label) return;
-      const parts = lt.split(/([^\S ]+)/), nW = parts.filter(w => w.trim()).length;
+      const parts = lt.split(/([^\S ]+)/), nW = parts.filter(w => w.trim()).length, brk = lineStarts(label);
       const k = span(s, Math.max(0.04 * nW + 0.35, pctEnd - s));
       let on = false, sp = [];
       T.push(t => {
-        if (k(t) >= 1) { if (on) { label.textContent = lt; on = false; } return; }
+        if (k(t) >= 1) { if (on) { unsplit(label, lt); on = false; } return; }
         if (!on) {
-          label.textContent = '';
-          sp = parts.map(w => { const x = document.createElement('span'); x.textContent = w; if (w.trim()) x.style.display = 'inline-block'; label.appendChild(x); return x; }).filter(x => x.textContent.trim());
+          sp = splitLines(label, parts, brk);
           const pw = [...sp].reverse().find(x => /\d%/.test(x.textContent));
-          if (pw && pctV) { const m = pw.textContent.match(/^(\D*)(\d+(?:\.\d+)?)(%.*)$/); if (m) { pw._m = m; pw.style.minWidth = pw.getBoundingClientRect().width + 'px'; } }
+          if (pw && pctV) { const m = pw.textContent.match(/^(\D*)(\d+(?:\.\d+)?)(%.*)$/); if (m) { pw._m = m; pw._h = holdW(pw); } }
           on = true;
         }
         sp.forEach((x, i) => {
           const p = cl((t - s - i * 0.04) / 0.35); x.style.opacity = out(p); x.style.translate = `0 ${((1 - out(p)) * 12).toFixed(2)}px`;
-          if (x._m) { x.textContent = x._m[1] + pctV(t).toFixed((x._m[2].split('.')[1] || '').length) + x._m[3]; x.style.opacity = Math.min(out(p), cl((t - pctFrom) / 0.1)).toFixed(3); }
+          if (x._m) { x._h.set(x._m[1] + pctV(t).toFixed((x._m[2].split('.')[1] || '').length) + x._m[3]); x.style.opacity = Math.min(out(p), cl((t - pctFrom) / 0.1)).toFixed(3); }
         });
       });
     };

@@ -32,6 +32,7 @@ if (process.env.MOTION_CONTENT) { const C = JSON.parse(fs.readFileSync(process.e
   // 다음 브리핑 자리(2026-12-20 — 휴장으로 다음 회차를 건너뛰는 날도 맞게): 10장 시계 · 9장 노란 점이 쓴다. 파일 이름 content/<DATE>-<SESSION>.json
   const m = path.basename(process.env.MOTION_CONTENT).match(/^(\d{4}-\d{2}-\d{2})-(am|pm)\.json$/);
   if (m) { const { nextBrief } = await import('../skip-session.mjs'); const n = nextBrief(m[1], m[2]); if (n) await pg.evaluate(v => { window.MOTION_NEXT = v; }, { fromHour: n.fromHour, minutes: n.minutes }); } }
+await pg.addScriptTag({ path: path.join(path.dirname(runtime), 'layout-watch.js') });   // 글 떨림 검사 — 원래 카드의 글자리를 적어 두려고 runtime 보다 먼저(2026-12-30)
 await pg.addScriptTag({ path: runtime });
 const end0 = await pg.evaluate(() => window.MOTION_END);
 // --end N: 움직임이 N초보다 일찍 끝나면 시간표 전체를 같은 비율로 늘려 N초에 끝나게 한다(--fit 이 없으면 늦게 끝나는 장은 그대로).
@@ -59,16 +60,18 @@ for (let i = 0; i <= n - 1; i++) {
   const t = i / FPS;
   // 움직임이 끝난 뒤는 게시 카드 그림 그대로(12-08 — 저녁 1장 지구본 아이콘을 다시 그리면 화소 11개가 밝기 최대 29 달라졌다)
   if (t >= end) { if (!KEEP) last = still; else { if (!endShot) { await pg.evaluate(tt => window.render(tt), end0); endShot = await pg.screenshot({ type: 'png' }); } last = endShot; } }
-  else { await pg.evaluate(tt => window.render(tt), t * K); last = await pg.screenshot({ type: 'png' }); }
+  else { await pg.evaluate(([tt, s]) => { window.render(tt); window.LAYOUT_STEP(s); }, [t * K, t]); last = await pg.screenshot({ type: 'png' }); }
   await write(last);
   for (const s of stills) if (Math.abs(s - t) < 0.5 / FPS) fs.writeFileSync(outMp4.replace(/\.mp4$/, `_${s.toFixed(1)}s.png`), last);
 }
 ff.stdin.end();
 await new Promise((r, j) => ff.on('close', c => (c ? j(new Error('ffmpeg ' + c)) : r())));
-await pg.evaluate(tt => window.render(tt), DUR);
+await pg.evaluate(tt => { window.render(tt); window.LAYOUT_STEP(tt); }, DUR);
+const shaky = await pg.evaluate(() => window.LAYOUT_BAD());
 const fin = await pg.screenshot({ type: 'png' });
 await browser.close();
 const same = Buffer.compare(fin, still) === 0;
 if (!same) { fs.writeFileSync(outMp4.replace(/\.mp4$/, '_final.png'), fin); fs.writeFileSync(outMp4.replace(/\.mp4$/, '_card.png'), still); }
 console.log(`${path.basename(outMp4)} — ${n}화면 · ${DUR}초 · 움직임 끝 ${end.toFixed(2)}초${K !== 1 ? `(원래 ${end0.toFixed(2)}초 → ×${(1 / K).toFixed(3)} ${K < 1 ? '늘림' : '줄임'})` : ''} ·${((Date.now() - t0) / 1000).toFixed(1)}초 걸림 · 마지막 화면 = 게시 카드: ${same ? '같음' : '다름'}`);
-process.exitCode = same || KEEP ? 0 : 1;   // --keep-end 는 끝 장면이 게시 카드와 다른 것이 정상
+if (shaky.length) console.log(`글 떨림 ${shaky.length}곳 — ${shaky.slice(0, 3).join(' · ')}`);   // animate-day 는 마지막 줄을 보여 준다
+process.exitCode = !shaky.length && (same || KEEP) ? 0 : 1;   // --keep-end 는 끝 장면이 게시 카드와 다른 것이 정상
