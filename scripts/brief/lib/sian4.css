@@ -1,0 +1,63 @@
+@font-face{font-family:Wanted;src:url(/fonts/WantedSans.woff2) format('woff2');font-weight:400 1000}
+/* 한자(美 · 韓 · 中 …): 위 글꼴들에 없어서 따로 싣는다 — 노토 산스 · 세리프 KR(OFL)에서 한자만 */
+@font-face{font-family:Han;src:url(/fonts/HanSans-800.woff2) format('woff2');font-weight:100 1000}
+@font-face{font-family:HanS;src:url(/fonts/HanSerif-700.woff2) format('woff2');font-weight:100 1000}
+@font-face{font-family:Pret;src:url(/fonts/Pretendard-Bold.woff2) format('woff2');font-weight:700}
+@font-face{font-family:Maru;src:url(/fonts/MaruBuri-B.woff2);font-weight:700}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#050a1e}
+body{font-family:Wanted,Pret,Han,'Malgun Gothic',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;letter-spacing:-.02em}
+#gl,#css{position:absolute;inset:0}
+/* 밤 글자(하늘 위 · 남색 판) / 아침 글자(흰 판) */
+.nt{--ink:#fff;--sub:rgba(224,232,255,.78);--up:#ff9480;--down:#93bcff;--fl:#c3cbe4;--gold:#ffd88a;color:var(--ink)}
+.dy{--ink:#171a2b;--sub:#565d76;--up:#d92a1a;--down:#1f57e7;--fl:#8a90a3;--gold:#b87800;color:var(--ink)}
+.pg{width:1080px;height:1920px;position:relative}.pg>*{position:absolute}
+.hd{left:56px;right:56px;top:150px;display:flex;justify-content:space-between;align-items:center;font-size:28px;font-weight:600;color:var(--sub)}
+.hd img{height:33px;display:block}.hd b{color:var(--ink);font-weight:800}
+.kick{left:56px;top:222px;font-size:24px;font-weight:700;letter-spacing:.14em;color:var(--gold)}
+.ttl{left:56px;right:56px;font-family:Maru,HanS,Pret;font-weight:700;line-height:1.26;letter-spacing:-.045em;text-shadow:0 2px 24px rgba(4,8,30,.6)}
+.sub{left:56px;font-size:30px;font-weight:500;color:var(--sub);line-height:1.35}
+.note{left:56px;width:900px;font-size:23px;line-height:1.4;font-weight:500;color:var(--sub);text-shadow:0 1px 12px rgba(4,8,30,.55)}
+.u{color:var(--up)}.d{color:var(--down)}.f{color:var(--fl)}
+.num{font-variant-numeric:tabular-nums}
+.tile{width:100%;height:100%;padding:16px 24px;display:flex;flex-direction:column;justify-content:center;position:relative}
+.tile .l{font-size:27px;font-weight:700;color:var(--sub)}
+.tile .v{font-size:50px;font-weight:900;letter-spacing:-.035em;line-height:1.08;white-space:nowrap}
+.tile .v i{font-style:normal;font-size:24px;font-weight:700;color:var(--sub);letter-spacing:-.02em}
+.tile .p{font-size:34px;font-weight:800;white-space:nowrap}
+.tile .n{font-size:23px;font-weight:500;color:var(--sub);white-space:nowrap}
+.row{display:flex;align-items:center}
+.chip{font-size:21px;background:rgba(255,255,255,.16);border-radius:8px;padding:3px 10px;white-space:nowrap;font-weight:700;letter-spacing:-.02em}
+.dy .chip{background:#e4e7f0;color:var(--sub)}
+/* 낮 하늘 위 글자(저녁판 전부 · 해가 일찍 뜨는 때의 아침판 뒤쪽) */
+.pg.lit{--up:#ffc3b4;--down:#cbe0ff;--sub:rgba(240,246,255,.9);--gold:#ffe19a}
+.pg.lit.night{--up:#ff9480;--down:#93bcff;--sub:rgba(224,232,255,.78);--gold:#ffd88a}
+.pg.lit:not(.night)>*{text-shadow:0 1px 3px rgba(6,20,66,.45),0 2px 16px rgba(6,20,66,.55)}
+/* 1장 = 시안 3 의 1장 그대로 */
+@font-face{font-family:P3;src:url(/fonts/Pretendard-Regular.woff2);font-weight:400}
+@font-face{font-family:P3;src:url(/fonts/Pretendard-Medium.woff2);font-weight:500}
+@font-face{font-family:P3;src:url(/fonts/Pretendard-Bold.woff2);font-weight:700}
+#p1{position:absolute;left:0;top:0;width:1080px;height:1920px;font-family:P3,Han,'Malgun Gothic',sans-serif;letter-spacing:-.022em;color:#fff;--up:#ff9a84;--down:#93bdff;--gold:#ffd88a;--dim:rgba(232,238,255,.74)}
+.day #p1{--up:#ffb3a0;--down:#bcd6ff;--dim:rgba(240,245,255,.88)}
+#p1 canvas,#p1 .sc{position:absolute;left:0;top:0;width:1080px;height:1920px}#p1 .sc>*{position:absolute}
+#p1 .hd{left:56px;right:56px;top:148px;font-size:28px;font-weight:500;color:var(--dim)}#p1 .hd b{color:#fff;font-weight:700}
+#p1 .t{left:56px;font-family:Maru,HanS,P3;font-weight:700;letter-spacing:-.045em;line-height:1.28;white-space:nowrap;text-shadow:0 2px 24px rgba(4,8,30,.55)}
+#p1 .s{left:56px;font-size:30px;font-weight:500;color:var(--dim);white-space:nowrap}
+#p1 .g{background:linear-gradient(160deg,rgba(16,26,66,.52),rgba(10,16,46,.42));border:1.5px solid rgba(255,255,255,.17);border-radius:30px;backdrop-filter:blur(22px) saturate(1.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 24px 60px rgba(2,5,22,.28)}
+#p1 .v{font-weight:400;letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.lay{left:0;top:0;width:1080px;height:1920px}.lay>*{position:absolute}.pg.lit:not(.night)>.lay,.lay .note{text-shadow:none}
+/* 배경 위에 바로 놓이는 주석: 산 · 나무 · 건물 위에 와도 읽히게 옅은 바탕 */
+.pg>.note{background:rgba(9,20,62,.60);border-radius:14px;padding:6px 14px;margin:-3px 0 0 -14px;width:fit-content !important;max-width:914px}
+/* 맨 앞 1초: 언제부터 언제까지 */
+#op{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;color:#fff;font-family:Pret,Han,'Malgun Gothic',sans-serif}
+#op>*{position:absolute;left:0;top:0}#op>.a{left:72px;top:0;width:940px;height:900px}#op .kk{white-space:nowrap;position:absolute;right:4px;top:270px;font-size:46px;font-weight:700;color:#ffd047;letter-spacing:-.04em}
+#op b{position:absolute;font-family:Wanted;font-weight:900;letter-spacing:-.045em;line-height:.95;white-space:nowrap}#op p{position:absolute;margin:0;font-weight:800;letter-spacing:-.05em;line-height:1.2;white-space:nowrap}#op i{font-style:normal;font-weight:500;font-size:.81em}
+#op .a,#op .z,#op .h{text-shadow:0 4px 30px rgba(3,8,34,.6),0 2px 6px rgba(3,8,34,.45)}
+#op .a b{left:0;top:420px;font-size:232px}#op .a p{left:0;top:664px;font-size:86px}
+#op>.z{width:966px;height:1920px}#op .z b{right:0;top:1050px;font-size:262px;color:#ffd047}#op .z p{right:0;top:1322px;font-size:94px}
+#op>.h{left:650px;top:899px;font-size:58px;font-weight:800;letter-spacing:-.045em;line-height:1.2}
+#op>.ba{filter:drop-shadow(0 10px 20px rgba(0,0,0,.4))}
+/* 영어판: 낱말 사이에서만 줄을 바꾸고 글자 사이를 덜 좁힌다 */
+.en{word-break:normal}.en .ttl,.en #p1 .t{letter-spacing:-.03em}
+.nw{white-space:nowrap}

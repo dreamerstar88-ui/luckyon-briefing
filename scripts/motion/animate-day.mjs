@@ -67,9 +67,16 @@ async function findFfmpeg() {
 }
 const t0 = Date.now();
 const [ffFrom, ffPath] = await findFfmpeg();
-if (!ffPath) { console.log('움직이는 카드 0/10 — 영상 변환 도구(ffmpeg · H.264)를 찾지도 받지도 못함(PNG 로 발행)'); process.exit(0); }
+if (!ffPath) { console.log('❌ 릴스 못 만듦 — 영상 변환 도구(ffmpeg · H.264)를 찾지도 받지도 못함 → 도구를 갖추고 다시 돌린다'); process.exit(date >= '2027-01-01' ? 1 : 0); }
 process.env.FFMPEG_PATH = ffPath;
 console.log(`· 영상 변환 도구: ${ffFrom} — ${ffPath}`);
+// 2027-01-01 회차부터 평일 릴스는 새 폼(밤하늘 · 클로버볼 — scripts/brief/build.mjs)만 쓴다(2026-12-31 사용자 결정).
+// 실패하면 옛 폼으로 넘기지 않고 새 폼으로 다시 한다(build.mjs 안에서 3번까지). 아래의 옛 폼은 2026년 회차를 다시 뽑을 때만 쓴다.
+// 새 폼은 60초를 통째로 그리므로 card<N>.mp4 는 생기지 않는다. BRIEF_FORM=new 면 2026년 회차도 새 폼으로 뽑는다(시험용).
+if ((date >= '2027-01-01' || process.env.BRIEF_FORM === 'new') && !only) {
+  console.log('▶ 새 폼 릴스를 만드는 중 — 한 언어에 10분 안팎. 마지막 줄에 「릴스 reel.mp4 — …」 가 찍혀야 끝난 것이다');
+  process.exit(await new Promise(res => { const p = spawn(process.execPath, [path.join(root, 'scripts', 'brief', 'build.mjs'), date, lang, session], { cwd: root, env: process.env, stdio: 'inherit' }); p.on('close', c => res(c ?? 1)); p.on('error', () => res(1)); }));
+}
 // 릴스용 늘린 판(2026-12-22 사용자 「10장 모두 바꿔」): 카드 1388 높이로 그린다 — 그 PNG 는 임시 폴더에(사진 카드 1350 은 덮지 않는다)
 const REEL_H = 1388;
 const r = await run(process.execPath, [path.join(root, 'scripts', 'render-cards-day.mjs'), date, lang, session], { KEEP_CARD_HTML: '1', CARD_TMP: tmp, CARD_H: String(REEL_H), CARD_PNG_DIR: path.join(root, 'cards', tmp, 'png') });
