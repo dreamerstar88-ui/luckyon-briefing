@@ -11,6 +11,13 @@ export const kstToday = () => new Date(Date.now() + 9 * 3600e3).toISOString().sl
 export const isEnAccount = (lang, day = kstToday()) => lang === 'en' && day >= EN_ACCOUNT_SINCE;
 export const igHandle = (lang, day = kstToday()) => (isEnAccount(lang, day) ? '@luckyon_invest_en' : '@luckyon_invest');
 
+/** 본문 끝에 붙이는 상대 언어 계정 한 줄 — 2026-12-31 사용자 결정(본문의 @이름은 눌리는 링크가 된다). 계정을 나눈 회차부터. 이미 적혀 있으면 그대로 둔다. */
+export const withPartner = (caption, lang, day = kstToday()) => {
+  if (!caption || day < EN_ACCOUNT_SINCE) return caption;
+  const [who, line] = lang === 'ko' ? ['@luckyon_invest_en', '🌎 English → @luckyon_invest_en'] : ['@luckyon_invest', '🇰🇷 한국어 → @luckyon_invest'];
+  return new RegExp(who + '(?![\\w.])').test(caption) ? caption : caption.trimEnd() + '\n' + line;
+};
+
 /** day = 회차 날짜(한국 날짜 YYYY-MM-DD). 회차 날짜로 가르므로 12-31 회차를 1-1 에 다시 올려도 원래 계정으로 간다. */
 export function igAccount(lang, day = kstToday()) {
   const en = isEnAccount(lang, day), key = en ? 'IG_ACCESS_TOKEN_EN' : 'IG_ACCESS_TOKEN';

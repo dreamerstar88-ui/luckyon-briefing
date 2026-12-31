@@ -22,7 +22,7 @@ import path from 'node:path';
 import { buildAltTexts } from './lib/alt-text.mjs';
 
 import { fileURLToPath } from 'node:url';
-import { igAccount } from './lib/ig-account.mjs';
+import { igAccount, withPartner } from './lib/ig-account.mjs';
 const date = process.argv[2];
 const lang = process.argv[3] || 'ko';
 const session = process.argv[4] || '';
@@ -46,7 +46,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const contentFile = session ? `${date}-${session}.json` : `${date}.json`;
 const content = JSON.parse(fs.readFileSync(path.join(root, 'content', contentFile), 'utf8'));
-let caption = lang === 'ko' ? content.caption_ko : content.caption_en;
+let caption = withPartner(lang === 'ko' ? content.caption_ko : content.caption_en, lang, date);
 
 // ─── 인스타 캡션 2,200자 맞추기 ─────────────────────────────────────
 // 인스타 캡션 상한은 2,200자다. 넘으면 인스타가 뒤를 잘라 끝에 둔 해시태그가 통째로 빠진다
