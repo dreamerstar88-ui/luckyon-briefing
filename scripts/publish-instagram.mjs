@@ -242,8 +242,10 @@ async function publishReel(t0) {
   else if (!(await headOk(reelUrl, 40))) throw new Error(`릴스 영상이 아직 공개되지 않음: ${reelUrl}`);   // 최대 ~4분
   const params = { media_type: 'REELS', video_url: reelUrl, caption, share_to_feed: 'true' };
   // 표지(피드 · 프로필 격자 그림)는 첫 화면(움직임 시작 전 — 거의 빈 화면)이 아니라 1장이 다 뜬 5초 화면. 받지 않으면 빼고 다시 만든다
+  // 새 폼(2027-01-01 부터)은 첫 화면(날짜와 기간)이 표지다 — scripts/brief/build.mjs 가 reel.json 에 적어 둔 시각을 쓴다
+  const metaFile = path.join(localCardDir, 'reel.json'), thumb = fs.existsSync(metaFile) ? JSON.parse(fs.readFileSync(metaFile, 'utf8')).thumb_offset : 5000;
   let c;
-  try { c = await api(`${IG_USER}/media`, { ...params, thumb_offset: '5000' }); }
+  try { c = await api(`${IG_USER}/media`, { ...params, thumb_offset: String(thumb) }); }
   catch (e) { console.log(`· thumb_offset 거절 → 빼고 다시 (${e.message})`); c = await api(`${IG_USER}/media`, params); }
   console.log(`· 릴스 컨테이너 생성: ${c.id}`);
   await waitFinished(c.id, '릴스', 120, 5000);   // 60초 영상 — 10분까지 기다린다
