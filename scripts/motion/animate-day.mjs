@@ -74,7 +74,7 @@ console.log(`· 영상 변환 도구: ${ffFrom} — ${ffPath}`);
 // 실패하면 옛 폼으로 넘기지 않고 새 폼으로 다시 한다(build.mjs 안에서 3번까지). 아래의 옛 폼은 2026년 회차를 다시 뽑을 때만 쓴다.
 // 새 폼은 60초를 통째로 그리므로 card<N>.mp4 는 생기지 않는다. BRIEF_FORM=new 면 2026년 회차도 새 폼으로 뽑는다(시험용).
 if ((date >= '2027-01-01' || process.env.BRIEF_FORM === 'new') && !only) {
-  console.log('▶ 새 폼 릴스를 만드는 중 — 한 언어에 10분 안팎. 마지막 줄에 「릴스 reel.mp4 — …」 가 찍혀야 끝난 것이다');
+  console.log('▶ 새 폼 릴스를 만드는 중 — 한 언어에 7분 안팎. 마지막 줄에 「릴스 reel.mp4 — …」 가 찍혀야 끝난 것이다');
   process.exit(await new Promise(res => { const p = spawn(process.execPath, [path.join(root, 'scripts', 'brief', 'build.mjs'), date, lang, session], { cwd: root, env: process.env, stdio: 'inherit' }); p.on('close', c => res(c ?? 1)); p.on('error', () => res(1)); }));
 }
 // 릴스용 늘린 판(2026-12-22 사용자 「10장 모두 바꿔」): 카드 1388 높이로 그린다 — 그 PNG 는 임시 폴더에(사진 카드 1350 은 덮지 않는다)
