@@ -133,7 +133,8 @@ function classifyLevel(bars, sh, { tolPct = 0.02, minTouches = 3, liveMult = 2, 
   const sup = findTouchZone(lows, tolPct, minTouches);
   if (sup && (sup.level - lo) / range <= extremityPct) {
     const band = (sup.level * tolPct) / 100;
-    if (lastClose < sup.level) {
+    // 이탈 뒤 최근 5봉 안에 종가가 레벨 위로 다시 올라왔으면 '뚫렸다'고 쓰지 않는다(2026-12-31).
+    if (lastClose < sup.level && bars.slice(-5).every((b) => b.c < sup.level)) {
       return { type: 'supportBreakdown', level: sup.level, touches: sup.touches };
     }
     if (Math.abs(lastClose - sup.level) <= band * liveMult) {

@@ -14,7 +14,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const SYMBOLS = [
+// --cash: 선물 1분봉이 비어 있을 때의 대체 — 현물 지수로 받고 화면에도 '선물'이라 적지 않는다(2026-12-31).
+const CASH = process.argv.includes('--cash');
+const SYMBOLS = CASH ? [
+  { key: 'nasdaq', yahoo: '^NDX', label_ko: '나스닥 100', label_en: 'Nasdaq 100' },
+  { key: 'sp500', yahoo: '^GSPC', label_ko: 'S&P 500', label_en: 'S&P 500' },
+] : [
   { key: 'nasdaq', yahoo: 'NQ=F', label_ko: '나스닥 선물', label_en: 'Nasdaq Futures' },
   { key: 'sp500', yahoo: 'ES=F', label_ko: 'S&P 500 선물', label_en: 'S&P 500 Futures' },
 ];
@@ -121,7 +126,7 @@ function summarize(bars) {
 async function main() {
   const endSec = Math.floor(endMs / 1000);
   const endEt = etParts(endSec);
-  const out = { generatedAt: new Date(endMs).toISOString(), symbols: {} };
+  const out = { generatedAt: new Date(endMs).toISOString(), ...(CASH ? { source: 'cash' } : {}), symbols: {} };
   let stamp = null, meta = null;
 
   // 개장 기준 모드에서는 그날 09:30 ET 부터 지금까지를 담는다.

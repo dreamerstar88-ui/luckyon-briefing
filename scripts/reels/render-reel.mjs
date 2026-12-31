@@ -68,8 +68,8 @@ function altText() {
       : 'A chart of last week’s Nasdaq futures with a handwritten note over it.');
   } else {
     parts.push(ko
-      ? `미국 증시 ${data.atOpen ? '개장 직후' : '장중'} 나스닥 선물 1분봉 차트에 손글씨 메모를 얹은 이미지입니다. 전일 종가는 점선으로 표시돼 있습니다.`
-      : `Nasdaq futures 1-minute chart ${data.atOpen ? 'just after the US open' : 'during the US session'}, with a handwritten note over it. The dashed line marks the previous close.`);
+      ? `미국 증시 ${data.atOpen ? '개장 직후' : '장중'} ${nasdaq.label_ko} 1분봉 차트에 손글씨 메모를 얹은 이미지입니다. 전일 종가는 점선으로 표시돼 있습니다.`
+      : `${nasdaq.label_en} 1-minute chart ${data.atOpen ? 'just after the US open' : 'during the US session'}, with a handwritten note over it. The dashed line marks the previous close.`);
   }
   parts.push(ko ? `메모: ${lines.join(' ')}` : `Note: ${lines.join(' ')}`);
   const c = ctx.recentNews || ctx.pendingEvent;
@@ -300,8 +300,8 @@ function html(frame) {
     <!-- 상단: 앱 화면처럼 종목/현재가 -->
     <div style="padding:126px 34px 0;">
       <div style="display:flex;align-items:baseline;gap:16px;">
-        <div style="font-size:46px;font-weight:800;letter-spacing:-0.01em;">${t('나스닥 선물', 'Nasdaq Futures')}</div>
-        <div style="font-size:28px;color:#6b6b6b;font-weight:700;">NQ · ${isWeek ? '30m' : '1m'}</div>
+        <div style="font-size:46px;font-weight:800;letter-spacing:-0.01em;">${t(nasdaq.label_ko, nasdaq.label_en)}</div>
+        <div style="font-size:28px;color:#6b6b6b;font-weight:700;">${data.source === 'cash' ? 'NDX' : 'NQ'} · ${isWeek ? '30m' : '1m'}</div>
         <div style="margin-left:auto;font-size:28px;color:#6b6b6b;font-weight:700;font-variant-numeric:tabular-nums;">${clock}</div>
       </div>
       <div style="display:flex;align-items:baseline;gap:20px;margin-top:8px;">
@@ -317,7 +317,7 @@ function html(frame) {
       </div>
       <!-- 차트 하단: S&P 한 줄 -->
       <div style="position:absolute;left:34px;bottom:16px;display:flex;align-items:baseline;gap:14px;">
-        <div style="font-size:31px;font-weight:700;color:#8e8e8e;">${t('S&P 500 선물', 'S&P 500 Futures')}</div>
+        <div style="font-size:31px;font-weight:700;color:#8e8e8e;">${t(sp500.label_ko, sp500.label_en)}</div>
         <div style="font-size:33px;font-weight:800;font-variant-numeric:tabular-nums;color:#ddd;">${fmt(spShown[spShown.length - 1].c, 2)}</div>
       </div>
     </div>
