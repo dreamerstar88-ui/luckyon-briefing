@@ -11,6 +11,12 @@ export const kstToday = () => new Date(Date.now() + 9 * 3600e3).toISOString().sl
 export const isEnAccount = (lang, day = kstToday()) => lang === 'en' && day >= EN_ACCOUNT_SINCE;
 export const igHandle = (lang, day = kstToday()) => (isEnAccount(lang, day) ? '@luckyon_invest_en' : '@luckyon_invest');
 
+/** 영어 브리핑의 공동 작성자 — 2027-01-01 사용자 결정(「당분간」): 한국어 계정만 보는 사람도 영어 브리핑을 보게 한국어 계정을 초대한다.
+ *  평일 · 주간 브리핑만(publish-instagram.mjs). 초대 수락은 사용자 PC 예약 작업이 한다 — 인스타 로그인 토큰으로는 수락할 수 없다.
+ *  그만두려면 빈 배열 [] 로. */
+export const EN_BRIEF_COLLABORATORS = ['luckyon_invest'];
+export const briefCollaborators = (lang, day = kstToday()) => (isEnAccount(lang, day) ? EN_BRIEF_COLLABORATORS : []);
+
 /** 본문 끝에 붙이는 상대 언어 계정 한 줄 — 2026-12-31 사용자 결정(본문의 @이름은 눌리는 링크가 된다). 계정을 나눈 회차부터. 이미 적혀 있으면 그대로 둔다. */
 export const withPartner = (caption, lang, day = kstToday()) => {
   if (!caption || day < EN_ACCOUNT_SINCE) return caption;

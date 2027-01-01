@@ -22,7 +22,7 @@ import path from 'node:path';
 import { buildAltTexts } from './lib/alt-text.mjs';
 
 import { fileURLToPath } from 'node:url';
-import { igAccount, withPartner } from './lib/ig-account.mjs';
+import { briefCollaborators, igAccount, withPartner } from './lib/ig-account.mjs';
 const date = process.argv[2];
 const lang = process.argv[3] || 'ko';
 const session = process.argv[4] || '';
@@ -235,7 +235,7 @@ async function publish(parentId) {
 }
 
 // 릴스 한 편 — 게시하면 media id, --dry-run 이면 null. 게시 전에 실패하면 throw(→ 캐러셀로), 게시 단계 오류인데 새 게시물이 이미 있으면 'posted'.
-async function publishReel(t0) {
+async function publishReel(t0, collab = true) {
   console.log(`\n▶ Instagram 릴스 발행 [${lang.toUpperCase()} ${session.toUpperCase()}] ${date} (${(fs.statSync(reelLocal).size / 1048576).toFixed(1)}MB)${DRY ? ' — 시험(게시 안 함)' : ''}`);
   console.log(`  video: ${reelUrl}`);
   if (process.env.SKIP_PAGES_WAIT === '1') console.log('· SKIP_PAGES_WAIT=1 → Pages 반영 확인 생략');
@@ -244,9 +244,18 @@ async function publishReel(t0) {
   // 표지(피드 · 프로필 격자 그림)는 첫 화면(움직임 시작 전 — 거의 빈 화면)이 아니라 1장이 다 뜬 5초 화면. 받지 않으면 빼고 다시 만든다
   // 새 폼(2027-01-01 부터)은 첫 화면(날짜와 기간)이 표지다 — scripts/brief/build.mjs 가 reel.json 에 적어 둔 시각을 쓴다
   const metaFile = path.join(localCardDir, 'reel.json'), thumb = fs.existsSync(metaFile) ? JSON.parse(fs.readFileSync(metaFile, 'utf8')).thumb_offset : 5000;
-  let c;
-  try { c = await api(`${IG_USER}/media`, { ...params, thumb_offset: String(thumb) }); }
-  catch (e) { console.log(`· thumb_offset 거절 → 빼고 다시 (${e.message})`); c = await api(`${IG_USER}/media`, params); }
+  const makeReel = async (p) => {
+    try { return await api(`${IG_USER}/media`, { ...p, thumb_offset: String(thumb) }); }
+    catch (e) { console.log(`· thumb_offset 거절 → 빼고 다시 (${e.message})`); return api(`${IG_USER}/media`, p); }
+  };
+  // 영어 브리핑은 한국어 계정을 공동 작성자로 초대한다(2027-01-01 사용자 결정). 거절되면 초대 없이 올린다 — 브리핑이 빠지는 것이 더 나쁘다
+  const co = collab ? briefCollaborators(lang, date) : [];
+  let c = null;
+  if (co.length) {
+    try { c = await makeReel({ ...params, collaborators: JSON.stringify(co) }); console.log(`· 공동 작성자 초대: ${co.join(' · ')}`); }
+    catch (e) { console.log(`⚠️ 공동 작성자 거절 → 초대 없이 올린다 (${e.message})`); }
+  }
+  c ??= await makeReel(params);
   console.log(`· 릴스 컨테이너 생성: ${c.id}`);
   await waitFinished(c.id, '릴스', 120, 5000);   // 60초 영상 — 10분까지 기다린다
   console.log('· 릴스 인코딩 완료 ✅');
@@ -265,7 +274,7 @@ async function main() {
     const t0 = Date.now();
     for (let k = 1; ; k++) {
       try {
-        const id = await publishReel(t0);
+        const id = await publishReel(t0, k < 3);   // 두 번 실패하면 마지막은 공동 작성자 초대를 빼고 올린다
         if (id && id !== 'posted') console.log(`\n✅ 발행 완료! media id = ${id} [${lang.toUpperCase()} ${session.toUpperCase()}] · 릴스`);
         return id;
       } catch (e) {

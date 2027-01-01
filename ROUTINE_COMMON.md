@@ -321,6 +321,7 @@ node scripts/check-ig-token.mjs          # 읽기 전용 — 발행 축이면 �
 ## 6. Instagram 발행
 
 - **2027-01-01 회차부터 영어판은 새 계정 `@luckyon_invest_en` 에 올린다**(2026-12-22 사용자 결정). 한국어판은 `@luckyon_invest`(옛 `@luckyon_77`) 그대로. **명령은 바뀌지 않는다** — 발행 스크립트가 회차 날짜와 언어로 계정을 고른다(`scripts/lib/ig-account.mjs`). 12-31 회차까지는 두 언어 모두 `@luckyon_invest`. 영어 토큰이 없으면 스크립트가 멈춘다 — 그때 `IG_ACCESS_TOKEN` 으로 바꿔 한국어 계정에 올리지 말고 사용자에게 알린다. 영상 마지막 장면의 핸들도 같은 파일이 고른다.
+- **영어 브리핑(평일 · 주간)은 `@luckyon_invest` 를 공동 작성자로 초대해 올린다**(2027-01-01 사용자 결정 · 당분간). `publish-instagram.mjs` 가 알아서 넣으니 명령은 그대로다. 로그에 `⚠️ 공동 작성자 거절` 이 나오면 브리핑은 초대 없이 올라간 것이다 — 다시 올리지 말고 마지막 알림에 한 줄 적는다. 수락은 사용자 PC 예약 작업이 하므로 루틴은 기다리지 않는다.
 - `PAGES_BASE_URL` 환경변수가 설정돼 있어야 한다 (예: `https://dreamerstar88-ui.github.io/luckyon-briefing`).
 - **축별 발행 명령** — 인자 순서를 추측하지 않는다. 브리핑에서 `<SESSION>` 을 빼면 스크립트가 구버전 경로(`content/<DATE>.json`)로 떨어져 ENOENT 로 죽는다.
 
