@@ -372,6 +372,10 @@ node scripts/fetch-sat-indexes.mjs <금요일 날짜> > /tmp/sat-idx.json
     `treasury-rates` 는 정상), 세션에서 `node scripts/fetch-econ-calendar.mjs 6 1` 을 돌리면
     FXStreet 이 막혀 mirror 로 떨어지는데 **미국 전용에 실제치·이전치가 전부 `null`** 이라 카드 ⑤를
     못 채운다. 결국 WebSearch 가 유일한 보강 수단이다.
+  - **먼저 달력 파일의 지난 커밋을 읽는다 — 빈 날이 대부분 채워진다** (2027-01-02 sat 실측: 10개 커밋을 합쳐 12/28~1/1 의
+    예상 · 실제 · `impact` 를 얻었다). `gh api "repos/<저장소>/commits?path=data/econ-calendar.json&sha=main&since=<월요일>T00:00:00Z"`
+    로 SHA 를 뽑고, `contents/data/econ-calendar.json?ref=<SHA>` 를 raw 로 받아 같은 날짜 · 국가 · 이름끼리 합친다(실제치가 있는 나중 것 우선).
+    실제치가 직전치 그대로 남은 줄이 있으니(日 산업생산) 평일 회차와 대조하고, 한국 지표의 예상치는 달력에 없어 WebSearch 「Reuters poll」로 찾는다.
   - 빈 날 채우기에 잘 걸리는 것: **중국 월간 활동지표(산업생산·소매판매·고정자산투자)는 매월 15일**,
     미국 소매판매·NAHB·기업재고는 같은 날 몰려 나온다. 한 날에 한 건만 찾고 끝내지 않는다.
   (2026-08-29 sat 은 이렇게 확인해 월요일은 실제로 주요 발표가 없었음을 알아내 4칼럼으로 냈고,
